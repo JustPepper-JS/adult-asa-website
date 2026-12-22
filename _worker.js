@@ -37,9 +37,7 @@ const PLAYTIME_ROUTE = '/api/community/playtime';
 const ACTIVITY_ROUTE = '/api/community/activity';
 const COMMUNITY_ROUTES = new Set(['/api/community/players','/api/community/players/history',PLAYTIME_ROUTE,ACTIVITY_ROUTE]);
 const STATUS_ROUTE = '/api/status';
-// The old Legacy address is an alias of the one Adult ASA answer. Limited is retired.
-const STATUS_ALIASES = new Set([STATUS_ROUTE, '/api/status/legacy']);
-const STATUS_RETIRED = '/api/status/limited';
+const STATUS_RETIRED = new Set(['/api/status/legacy', '/api/status/limited']);
 // BEGIN GENERATED PAGES: run `npm run build` to change this block.
 const PAGES = new Map([
   ['/', '/index.html'],
@@ -587,7 +585,7 @@ export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000,
     }
     if (isControl || isApi) {
       if (isControl && url.origin !== CANONICAL) return errorResponse('USE_CANONICAL_LOGIN', 403);
-      const isStatus = STATUS_ALIASES.has(pathname) || pathname === STATUS_RETIRED;
+      const isStatus = pathname === STATUS_ROUTE || STATUS_RETIRED.has(pathname);
       const isCommunity = COMMUNITY_ROUTES.has(pathname);
       const isLogout = pathname === '/control/api/logout';
       const isDevicePost = BEACON_DEVICE_POST.has(pathname);
@@ -612,7 +610,7 @@ export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000,
           (needsCsrf&&!/^[A-Za-z0-9_-]{43}$/.test(request.headers.get('X-CSRF-Token') || '')) ||
           !/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type') || '')))
         return errorResponse('CSRF_DENIED', 403);
-      if (pathname === STATUS_RETIRED) return errorResponse('RETIRED', 410);
+      if (STATUS_RETIRED.has(pathname)) return errorResponse('RETIRED', 410);
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {

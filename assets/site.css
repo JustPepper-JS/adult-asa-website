@@ -44,6 +44,7 @@ h3 { font-size: 20px; font-weight: 720; line-height: 1.2; }
 p { margin: 0; text-wrap: pretty; }
 code { font: 600 .92em/1.4 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
 img, svg { display: block; }
+main { min-height: 100vh; } /* keeps the footer from jumping while lists load */
 :focus-visible { outline: 3px solid #ffd27a; outline-offset: 3px; border-radius: 8px; }
 .pale :focus-visible, .join :focus-visible, .answers :focus-visible { outline-color: #0a2230; }
 .nb { white-space: nowrap; }
@@ -119,6 +120,7 @@ textarea.field { resize: vertical; line-height: 1.5; }
 .tools .grow { flex: 1 1 280px; }
 .tools label, form label { display: block; margin-bottom: 6px; }
 .find { flex: 0 1 300px; }
+#playtime-seasons { min-height: 44px; }
 .sess { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--well); border-radius: 9px; padding: 8px 8px 8px 14px; }
 .sess code { color: #fff; font-size: 15px; user-select: all; }
 .sess.large code { font-size: 19px; }
@@ -337,7 +339,7 @@ section > h2.mid + .faq, section > h2.mid + .recipes { margin-top: 16px; }
 .rewards:has(#pick-creatures:checked) .reward.rubies, .rewards:has(#pick-rubies:checked) .reward.creatures { display: none; }
 
 /* ---------- leaderboard, profiles, Get Help */
-.profiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.profiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; align-content: start; min-height: 60vh; }
 .profile { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 22px 24px 14px; border-radius: 14px; background: var(--panel); }
 .profile h2 { font-size: 22px; line-height: 1.2; letter-spacing: 0; overflow-wrap: anywhere; }
 .profile dl { margin: 4px 0 0; display: flex; flex-direction: column; gap: 6px; }
@@ -408,6 +410,8 @@ form label + .note { margin-bottom: 8px; }
   .hero .wrap { padding-top: 28px; padding-bottom: 222px; }
   .hero .copy { gap: 16px; }
   .hero .copy > p:not(.small) { font-size: 18px; }
+  .now { min-height: 64px; align-content: flex-start; }
+  #playtime-title { min-height: 2.16em; }
   .rates .wrap { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; }
   .rates b, .rates.strong b { font-size: 32px; }
   .rates span { font-size: 15px; }

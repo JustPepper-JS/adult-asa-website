@@ -11,7 +11,7 @@ const live = (heading = 'b') => `<${heading} class="big" data-live="total">Live 
 const restart = '<b class="big" data-restart>6 AM Central</b>';
 
 const liveStrip = () => `<div class="live">
-<div>${average('sub small')}${live()}<button class="linkbtn" type="button" data-live-retry hidden>Try again</button></div>
+<div><span class="sub small" data-average>Players online</span>${live()}<button class="linkbtn" type="button" data-live-retry hidden>Try again</button></div>
 <div><span class="sub small">Daily restart, 6 AM Central</span>${restart}<span class="note">Every map restarts at the same time.</span></div>
 <div><span class="sub small">Full wipe</span><b class="big">Every November</b><span class="note">Everyone starts fresh.</span></div>
 </div>`;
