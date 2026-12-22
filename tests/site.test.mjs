@@ -112,6 +112,17 @@ test('help form lists the same maps and keeps the values staff tools compare',()
   assert.match(form,/value="Genesis">Genesis 1</);assert.match(form,/value="Unknown">Not sure</);
   assert.match(read('assets/recovery.js'),/cluster:'unknown'/);
 });
+test('a report typed over several lines arrives as one line the report service accepts',async()=>{
+  const {runInNewContext}=await import('node:vm');
+  const typed={'survivor-name':'Test Survivor','discord-contact':'test.player','map-choice':'Ragnarok',website:'',
+    description:'Dec 22, 3 PM Central\r\nLost a level > 200 Rex\n\nin a <transfer>'};
+  let submit,sent;
+  const field=id=>({value:typed[id]||'',options:[],dataset:{},reset(){},addEventListener:(_,run)=>{submit=run;}});
+  runInNewContext(read('assets/recovery.js'),{location:{search:''},URLSearchParams,AbortController,setTimeout,clearTimeout,
+    document:{getElementById:field},fetch:async(_,options)=>{sent=JSON.parse(options.body);return {ok:true,json:async()=>({id:'abcdef12-0000'})};}});
+  await submit({preventDefault(){}});
+  assert.equal(sent.description,'Dec 22, 3 PM Central Lost a level › 200 Rex in a ‹transfer›');
+});
 test('old private screens and source files stay out of the published files',()=>{
   const ignore=read('.assetsignore').split('\n');
   for(const file of ['movement.html','heatmap.html','players.html','rexy-ai.js','shared-nav.js','data/**','tools/**','tests/**','_worker.js'])assert.ok(ignore.includes(file),file);
