@@ -52,11 +52,12 @@ test('only redesigned public files are served, with safe legacy redirects', asyn
     assert.match(res.headers.get('Content-Security-Policy'), /script-src 'self'/, path);
     assert.ok(fs.existsSync(new URL('..' + (await res.text()).replace('asset:', ''), import.meta.url)), path);
   }
-  for (const path of ['/assets/fonts/archivo.woff2','/assets/logo-60.webp','/assets/share.png','/assets/maps/dragontopia.svg']) {
+  for (const path of ['/assets/fonts/archivo.woff2','/assets/logo-60.webp','/assets/share.jpg','/assets/maps/dragontopia.webp','/assets/maps/dragontopia-card.webp',
+    '/assets/hero/adult-asa-twilight.webp','/assets/hero/adult-asa-twilight-mobile.webp']) {
     const res = await handle(request(path), env); assert.equal(res.status, 200, path);
     assert.equal(res.headers.get('Cache-Control'), 'public, max-age=86400', path);
   }
-  for (const [path, destination] of [['/movement.html','/servers'],['/heatmap.html','/servers'],['/players.html','/servers'],['/tracker.html','/servers'],['/link-survivor.html','/'],['/tribe.html','/']]) {
+  for (const [path, destination] of [['/movement.html','/servers'],['/heatmap.html','/servers'],['/players.html','/servers'],['/tracker.html','/servers'],['/link-survivor.html','/'],['/tribe.html','/'],['/assets/share.png','/assets/share.jpg']]) {
     const res = await handle(request(path), env); assert.equal(res.status, 302, path); assert.equal(res.headers.get('Location'), destination);
   }
   for (const path of ['/','/servers','/mods','/meet-the-players']) {
@@ -70,7 +71,7 @@ test('source files, unreviewed APIs and arbitrary proxy targets are not publishe
     '/api/player-profiles/admin', '/control/api/actions/execute', '/api/status/primal']) {
     const res = await handle(request(path), env); assert.equal(res.status, 404, path); noCache(res);
   }
-  for (const path of ['/data/site.json', '/data/faq.json', '/tools/build-pages.mjs', '/404.html', '/servers/unknown', '/mods/1', '/assets/maps/', '/assets/icon.svg'])
+  for (const path of ['/data/site.json', '/data/faq.json', '/tools/build-pages.mjs', '/404.html', '/servers/unknown', '/mods/1', '/assets/maps/', '/assets/hero/', '/assets/maps/dragontopia.svg', '/assets/maps/dragontopia.png', '/assets/icon.svg'])
     assert.equal((await handle(request(path), env)).status, 404, path);
   // A person following a bad link gets a page, still with status 404.
   const lost = await handle(request('/servers/unknown', { headers: { Accept: 'text/html' } }), env);

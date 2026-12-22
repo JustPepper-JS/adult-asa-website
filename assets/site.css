@@ -139,10 +139,14 @@ textarea.field { resize: vertical; line-height: 1.5; }
 .nav [aria-current=page], .helpl[aria-current=page] { color: var(--sky); }
 
 /* ---------- home: opening */
-.hero { position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 690px; background: #0d3247; }
-.hero > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hero .wrap { position: relative; padding-top: 68px; padding-bottom: 220px; }
-.hero .copy { max-width: 700px; display: flex; flex-direction: column; gap: 22px; }
+/* The left 40% of the picture is kept dark for the text. On wide screens the picture starts
+   further right, so that dark part stays behind the text instead of beside it. */
+.hero { --art-left: max(0px, (100vw - 1376px) / 2); position: relative; overflow: hidden; display: flex; align-items: center; min-height: clamp(520px, 43vw, 760px); background: #04101f; }
+.hero img { position: absolute; top: 0; left: var(--art-left); width: calc(100% - var(--art-left)); height: 100%; object-fit: cover; }
+.hero picture::after { content: ""; position: absolute; inset: 0 auto 0 var(--art-left); width: 45%; background: linear-gradient(90deg, #04101f, #04101fb3 30%, #04101f80 70%, #04101f00); }
+.hero .wrap { position: relative; padding-top: 48px; padding-bottom: 48px; }
+.hero .copy { width: max(340px, 33vw); max-width: 510px; display: flex; flex-direction: column; gap: 22px; }
+.hero h1 { font-size: clamp(36px, 3.4vw, 54px); }
 .hero .copy > p:not(.small) { font-size: 20px; max-width: 46ch; color: #e2f1f8; }
 .status { display: flex; flex-direction: column; gap: 22px; }
 .now { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
@@ -173,9 +177,8 @@ textarea.field { resize: vertical; line-height: 1.5; }
 .tile .cap b { font-size: 16px; line-height: 1.2; }
 .tile .cap span { font-size: 14px; color: var(--soft); }
 .busy .cap span, .busy .load b { color: var(--gold); font-weight: 660; }
-.art { width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; }
+.art { width: 100%; height: auto; aspect-ratio: 432 / 220; object-fit: cover; background: #0d2c40; }
 .pick { position: sticky; top: 100px; overflow: hidden; border-radius: 14px; background: var(--panel); }
-.pick .art { aspect-ratio: 2 / 1; }
 .pick .body { padding: 22px 24px 26px; display: flex; flex-direction: column; gap: 16px; }
 .pick h3 { font-size: 30px; }
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
@@ -195,10 +198,10 @@ textarea.field { resize: vertical; line-height: 1.5; }
 .load b { display: block; font-size: 18px; }
 .names { margin: 0; padding: 0; list-style: none; }
 .names li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
-.maphero { position: relative; overflow: hidden; min-height: 470px; display: flex; align-items: flex-end; }
-.maphero > .art { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
-.maphero .wrap { position: relative; padding-top: 180px; }
-.plate { max-width: 660px; margin-left: -32px; padding: 28px 32px 0; border-radius: 0 14px 0 0; background: var(--water); }
+.maphero { padding-top: 40px; }
+.maphero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 48px; align-items: center; }
+.maphero .art { order: 1; border-radius: 14px; }
+.maphero h1 { font-size: clamp(34px, 4.4vw, 60px); }
 .mapbody { padding: 32px 0 88px; }
 .bars { display: flex; flex-direction: column; gap: 3px; }
 .b { display: grid; grid-template-columns: 116px minmax(0, 1fr) 72px; gap: 14px; align-items: center; min-height: 32px; font-size: 15px; }
@@ -384,6 +387,7 @@ form label + .note { margin-bottom: 8px; }
 /* ---------- smaller screens */
 @media (max-width: 1080px) {
   .hdr .in { gap: 12px; }
+  .hdr .btn { flex: none; padding: 10px 14px; }
   .nav a, .helpl { padding: 0 9px; font-size: 15px; }
   .maps { grid-template-columns: minmax(0, 1fr) 330px; }
   .grid, .steps, .rules, .tiers, .profiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -391,6 +395,16 @@ form label + .note { margin-bottom: 8px; }
   .roster .sess { grid-column: 2 / -1; }
   .roster .art { grid-row: span 2; align-self: start; }
   .split { gap: 32px 48px; }
+}
+@media (max-width: 940px) {
+  .nav a, .helpl { padding: 0 6px; font-size: 14px; }
+  /* Text first in its own dark panel, then the picture. Nothing overlaps. */
+  .hero { flex-direction: column; align-items: stretch; min-height: 0; }
+  .hero picture { order: 1; }
+  .hero img { position: static; width: 100%; height: auto; max-height: 460px; object-position: 50% 30%; }
+  .hero picture::after { content: none; }
+  .hero .wrap { padding-top: 28px; padding-bottom: 28px; }
+  .hero .copy { width: auto; max-width: 640px; }
 }
 @media (max-width: 860px) {
   html { scroll-padding-top: 88px; }
@@ -406,9 +420,6 @@ form label + .note { margin-bottom: 8px; }
   .brand b { font-size: 16px; }
   .hdr .btn { min-height: 44px; padding: 8px 14px; font-size: 15px; }
   .barpos { display: block; }
-  .hero { min-height: 0; background: #06182a; }
-  .hero > svg { top: auto; height: 235px; }
-  .hero .wrap { padding-top: 28px; padding-bottom: 222px; }
   .hero .copy { gap: 16px; }
   .hero .copy > p:not(.small) { font-size: 18px; }
   .status { gap: 12px; min-height: 102px; } /* room for the average on its own line */
@@ -427,10 +438,9 @@ form label + .note { margin-bottom: 8px; }
   .rules b { font-size: 36px; }
   .support { padding: 26px 22px; }
   .ans { padding: 24px 20px; }
-  .maphero { min-height: 340px; }
-  .maphero > .art { bottom: auto; height: 225px; }
-  .maphero .wrap { padding-top: 190px; }
-  .plate { margin: 0 -20px; padding: 22px 20px 0; border-radius: 14px 14px 0 0; }
+  .maphero { padding-top: 0; }
+  .maphero .wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .maphero .art { order: 0; width: calc(100% + 40px); max-width: none; margin: 0 -20px; border-radius: 0; }
   .toc { position: static; flex-direction: row; flex-wrap: wrap; gap: 8px; }
   .toc a { padding: 6px 14px; border: 1.5px solid #35596d; border-radius: 22px; font-size: 15px; }
   .index a, .recipes > li, .mods > li { grid-template-columns: minmax(0, 1fr); }

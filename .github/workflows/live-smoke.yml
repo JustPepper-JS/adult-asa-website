@@ -19,13 +19,13 @@ jobs:
           for attempt in $(seq 1 20); do
             curl --fail --silent --show-error --location --retry 1 --max-time 25 \
               -D /tmp/asa-headers -o /tmp/asa-home https://adult-asa.org/
-            grep -qi "W4-redesign-20261222" /tmp/asa-headers && break
+            grep -qi "W5-artwork-20261222" /tmp/asa-headers && break
             sleep 15
           done
-          grep -qi "W4-redesign-20261222" /tmp/asa-headers
+          grep -qi "W5-artwork-20261222" /tmp/asa-headers
           grep -q "Pick a map, copy the name, get in." /tmp/asa-home
           grep -q "Get help" /tmp/asa-home
-          echo "PASS live home copy and Cloudflare worker W4 release"
+          echo "PASS live home copy and Cloudflare worker release"
       - name: Check the live player count covers all 12 maps without private fields
         run: |
           set -euo pipefail

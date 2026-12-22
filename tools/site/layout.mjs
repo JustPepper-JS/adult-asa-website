@@ -16,8 +16,9 @@ export function inline(text) {
 export const discordButton = (cls = 'btn go') => `<a class="${cls}" href="${DISCORD}">Join Discord · 18+</a>`;
 export const copyButton = (text, label = 'Copy', cls = 'btn go') =>
   `<button class="${cls}" type="button" data-copy="${esc(text)}"><span data-copy-label aria-live="polite">${esc(label)}</span></button>`;
-export const mapArt = (key, { cls = 'art', lazy = true } = {}) =>
-  `<img class="${cls}" src="/assets/maps/${key}.svg" alt="" width="320" height="200"${lazy ? ' loading="lazy"' : ''}>`;
+/** Map picture. The small card is for lists, the large one for a chosen map. The map's name always sits beside it, so alt stays empty. */
+export const mapArt = (key, { large = false, lazy = true } = {}) =>
+  `<img class="art" src="/assets/maps/${key}${large ? '' : '-card'}.webp" alt="" ${large ? 'width="872" height="445"' : 'width="432" height="220"'}${lazy ? ' loading="lazy"' : ''}>`;
 
 const NAV = [['Servers', '/servers'], ['Guides', '/guides'], ['Mods', '/mods'], ['Leaderboard', '/playtime'], ['Community', '/community']];
 const brand = (line) => `<a class="brand" href="/" aria-label="Adult ASA home"><img src="/assets/logo-60.webp" srcset="/assets/logo-60.webp 1x, /assets/logo-120.webp 2x, /assets/logo-180.webp 3x" alt="" width="60" height="60"><span><b>Adult ASA</b><span>${line}</span></span></a>`;
@@ -75,7 +76,7 @@ export function layout(page, data) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${ORIGIN}${path}">
-<meta property="og:image" content="${ORIGIN}/assets/share.png">
+<meta property="og:image" content="${ORIGIN}/assets/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
