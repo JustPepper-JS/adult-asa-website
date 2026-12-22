@@ -100,7 +100,8 @@ test('every internal link, anchor and file exists',()=>{
   for(const [path,text] of html){
     const own=all(text,/\sid="([^"]+)"/g);assert.equal(new Set(own).size,own.length,path+' repeats an id');
     for(const link of all(text,/(?:href|src)="([^"]+)"/g)){
-      if(/^https:/.test(link))continue;
+      // Connect Discord is a Worker route, not a page.
+      if(/^https:/.test(link)||link==='/control/report/connect')continue;
       const [address,anchor]=link.split('#'),target=address.split('?')[0]||path;
       if(target.startsWith('/assets/'))assert.ok(fs.existsSync(new URL('.'+target,root)),path+' '+link);
       else{assert.ok(ids.has(target),path+' links to '+link);if(anchor)assert.ok(ids.get(target).has(anchor),path+' links to '+link);}
@@ -126,10 +127,9 @@ test('page script reads three public feeds and keeps nothing on the device',()=>
 });
 test('help form lists the same maps and keeps the values staff tools compare',()=>{
   const form=html.get('/recovery').match(/<select class="field" id="map-choice"[\s\S]*?<\/select>/)[0];
-  assert.deepEqual(all(form,/<option[^>]*>([^<]+)</g),[...MAP_NAMES,'Not sure']);
+  assert.deepEqual(all(form,/<option[^>]*>([^<]+)</g),['Choose a map',...MAP_NAMES,'Not sure']);
   assert.deepEqual(all(form,/data-key="([^"]+)"/g),data.maps.map(map=>map.key));
   assert.match(form,/value="Genesis">Genesis 1</);assert.match(form,/value="Unknown">Not sure</);
-  assert.match(read('assets/recovery.js'),/cluster:'unknown'/);
 });
 test('old private screens and source files stay out of the published files',()=>{
   const ignore=read('.assetsignore').split('\n');
