@@ -1,10 +1,11 @@
 // Home, servers, map pages, joining, rules and the FAQ.
-import fs from 'node:fs';
 import { ACCESS, FREE_ACCESS, MAP_NOTES } from '../../data/content.mjs';
 import { DISCORD, copyButton, discordButton, esc, inline, mapArt, pageTop } from './layout.mjs';
 import { answerHtml, cleanTitle, count, listOf, times, where } from './facts.mjs';
 
-const HERO = fs.readFileSync(new URL('./hero.svg', import.meta.url), 'utf8').trim();
+// Below 941px the picture sits under the text, so phones get a tighter crop. Keep in step with site.css.
+const HERO = `<picture><source media="(max-width: 940px)" srcset="/assets/hero/adult-asa-twilight-mobile.webp" width="1080" height="836">
+<img src="/assets/hero/adult-asa-twilight.webp" alt="" width="1881" height="836" fetchpriority="high"></picture>`;
 
 const average = (cls = 'note') => `<span class="${cls}" data-average hidden></span>`;
 const live = (heading = 'b') => `<${heading} class="big" data-live="total">Live player count</${heading}><span class="note" data-live="note">Counts refresh every minute.<noscript> They need JavaScript. Everything else works without it.</noscript></span>`;
@@ -68,7 +69,7 @@ ${mapTools('home-map-search')}
 <div class="grid" data-map-list>${data.maps.map((map) => `<a class="tile" href="/servers/${map.key}" ${mapData(map)}${map === pick ? ' aria-current="true"' : ''}>${mapArt(map.key)}<span class="cap"><b>${esc(map.name)}</b><span data-map-count>${map.slots} slots</span></span></a>`).join('\n')}</div>
 <p class="sub" data-map-empty hidden>No map matches that. Clear the search to see all ${total}.</p>
 </div>
-<aside class="pick" aria-label="Selected map" data-pick="${pick.key}">${mapArt(pick.key, { cls: 'art wide' })}<div class="body" aria-live="polite">
+<aside class="pick" aria-label="Selected map" data-pick="${pick.key}">${mapArt(pick.key, { large: true })}<div class="body" aria-live="polite">
 <h3 data-pick-name>${esc(pick.name)}</h3>
 <div class="stack tight"><span class="note">Session name</span><div class="sess"><code data-pick-session>${esc(pick.session)}</code>${copyButton(pick.session)}</div></div>
 <dl class="facts"><div><dt>Playing</dt><dd data-pick-playing>–</dd></div><div><dt>Slots</dt><dd data-pick-slots>${pick.slots}</dd></div><div><dt>Mods</dt><dd data-pick-mods>${pick.mods.length}</dd></div></dl>
@@ -121,8 +122,8 @@ ${mapTools('server-map-search')}
 function mapPage({ data, mods }, map) {
   const rows = map.mods.map((id) => mods.byId.get(id));
   const special = rows.filter((mod) => mod.maps.length < data.maps.length).sort((a, b) => a.maps.length - b.maps.length || a.title.localeCompare(b.title));
-  return `<section class="maphero">${mapArt(map.key, { cls: 'art', lazy: false })}
-<div class="wrap"><div class="plate stack"><a class="link small" href="/servers">All ${data.maps.length} maps</a><h1>${esc(map.name)}</h1><p class="sub" data-map-line="${map.key}">${map.slots} slots</p></div></div></section>
+  return `<section class="maphero"><div class="wrap">${mapArt(map.key, { large: true, lazy: false })}
+<div class="stack"><a class="link small" href="/servers">All ${data.maps.length} maps</a><h1>${esc(map.name)}</h1><p class="sub" data-map-line="${map.key}">${map.slots} slots</p></div></div></section>
 <section class="mapbody"><div class="wrap two">
 <div class="stack wide">
 <div class="stack tight"><span class="note">Session name</span><div class="sess large"><code>${esc(map.session)}</code>${copyButton(map.session)}</div><p class="note">Password required. Find it in #ark-server-info in our <a class="link" href="${DISCORD}">18+ Discord</a>.</p></div>

@@ -176,7 +176,7 @@
       event.preventDefault();
       const { map, name, session, slots, mods } = tile.dataset;
       pick.dataset.pick = map;
-      $('img', pick).src = `/assets/maps/${map}.svg`;
+      $('img', pick).src = `/assets/maps/${map}.webp`;
       $('[data-pick-name]').textContent = name;
       $('[data-pick-session]').textContent = session;
       $('[data-copy]', pick).dataset.copy = session;

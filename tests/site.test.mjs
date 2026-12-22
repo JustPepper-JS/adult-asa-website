@@ -32,8 +32,27 @@ test('the 12 maps, slots and session names are complete and the Worker agrees',(
   for(const map of data.maps){
     assert.ok(html.get('/').includes(`data-session="${map.session}"`),map.name);
     for(const path of ['/servers','/join',`/servers/${map.key}`])assert.ok(html.get(path).includes(`data-copy="${map.session}"`),path+' '+map.name);
-    assert.ok(fs.existsSync(new URL(`assets/maps/${map.key}.svg`,root)),map.key);
   }
+});
+test('every map shows its own picture, and none of the old drawings are left',()=>{
+  // Reads the pixel size from the file itself, so a renamed or swapped picture fails here.
+  const size=(file)=>{
+    const bytes=fs.readFileSync(new URL(file.slice(1),root));
+    assert.equal(bytes.toString('latin1',0,4)+bytes.toString('latin1',8,15),'RIFFWEBPVP8',file);
+    return bytes[15]===0x20?[bytes.readUInt16LE(26)&0x3fff,bytes.readUInt16LE(28)&0x3fff]:null;
+  };
+  const card=(key)=>`/assets/maps/${key}-card.webp`,large=(key)=>`/assets/maps/${key}.webp`,keys=data.maps.map(map=>map.key);
+  for(const key of keys){assert.deepEqual(size(card(key)),[432,220],key);assert.deepEqual(size(large(key)),[872,445],key);}
+  assert.deepEqual(size('/assets/hero/adult-asa-twilight.webp'),[1881,836]);
+  assert.deepEqual(size('/assets/hero/adult-asa-twilight-mobile.webp'),[1080,836]);
+  assert.deepEqual(fs.readdirSync(new URL('assets/maps/',root)).sort(),keys.flatMap(key=>[`${key}.webp`,`${key}-card.webp`]).sort());
+  const pictures=(path)=>all(html.get(path),/src="(\/assets\/maps\/[^"]+)"/g);
+  assert.deepEqual(pictures('/servers'),keys.map(card));
+  assert.deepEqual(pictures('/'),[...keys.map(card),large('valguero')]);
+  for(const key of keys)assert.deepEqual(pictures(`/servers/${key}`),[large(key)]);
+  assert.match(read('assets/site.js'),/`\/assets\/maps\/\$\{map\}\.webp`/);
+  assert.match(html.get('/'),/media="\(max-width: 940px\)" srcset="\/assets\/hero\/adult-asa-twilight-mobile\.webp"/);
+  for(const text of [...html.values(),read('assets/site.js'),read('assets/site.css')])assert.doesNotMatch(text,/\.svg|share\.png/);
 });
 test('main facts are on the home page',()=>{
   for(const fact of ['<b>2×</b><span>XP','<b>5×</b><span>Harvesting','<b>6×</b><span>Taming','<b>200×</b><span>Baby growth','Full wipe every November','6 AM Central','18+'])
@@ -68,7 +87,7 @@ test('every page has a title, description, address, share card and the same menu
     const text=html.get(page.path);
     titles.add(all(text,/<title>([^<]+)</g)[0]);descriptions.add(all(text,/name="description" content="([^"]+)"/g)[0]);
     assert.ok(text.includes(`<link rel="canonical" href="https://adult-asa.org${page.path}">`),page.path);
-    assert.match(text,/property="og:image" content="https:\/\/adult-asa\.org\/assets\/share\.png"/);
+    assert.match(text,/property="og:image" content="https:\/\/adult-asa\.org\/assets\/share\.jpg"/);
     assert.equal(all(text,/<(h1)[ >]/g).length,1,page.path+' needs one main heading');
     assert.match(text,/^<!doctype html>\n<html lang="en">/);assert.match(text,/class="skip" href="#main"/);assert.match(text,/<nav class="nav" aria-label="Main">/);
     for(const link of ['/servers','/guides','/mods','/playtime','/community','/recovery','/rules','/faq'])assert.ok(text.includes(`href="${link}"`),page.path+' '+link);

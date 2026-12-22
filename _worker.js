@@ -1,6 +1,6 @@
 // W1A: explicit public-to-private routing. Discord authorization remains in AASA.
 // This module runs in Cloudflare Pages advanced mode and Workers static assets.
-export const RELEASE = 'W4-redesign-20261222';
+export const RELEASE = 'W5-artwork-20261222';
 export const CANONICAL = 'https://adult-asa.org';
 export const BACKEND = 'https://aasa-discord-bot-v-20-production.up.railway.app';
 const COOKIE_NAMES = new Set(['__Host-rexy_console', '__Host-rexy_oauth']);
@@ -113,11 +113,12 @@ const PAGES = new Map([
 ]);
 // END GENERATED PAGES
 const MAP_ART = ['island', 'scorched-earth', 'aberration', 'extinction', 'lost-colony', 'ragnarok', 'valguero',
-  'center', 'astraeos', 'genesis-1', 'bjarnheim', 'dragontopia'].map(key => `/assets/maps/${key}.svg`);
+  'center', 'astraeos', 'genesis-1', 'bjarnheim', 'dragontopia'].flatMap(key => [`/assets/maps/${key}.webp`, `/assets/maps/${key}-card.webp`]);
 // Fonts and pictures rarely change, so browsers may keep them for a day.
 const CACHED_FILES = new Set([
   '/assets/fonts/archivo.woff2', '/assets/logo-60.webp', '/assets/logo-120.webp', '/assets/logo-180.webp',
-  '/assets/logo-180.png', '/assets/favicon.png', '/assets/share.png', ...MAP_ART,
+  '/assets/logo-180.png', '/assets/favicon.png', '/assets/share.jpg', ...MAP_ART,
+  '/assets/hero/adult-asa-twilight.webp', '/assets/hero/adult-asa-twilight-mobile.webp',
 ]);
 const PUBLIC_FILES = new Set([
   ...PAGES.values(), ...CACHED_FILES, '/admin.html', '/gateway.css',
@@ -133,6 +134,7 @@ const LEGACY_REDIRECTS = new Map([
   ['/tracker.html', '/servers'], ['/profile.html', '/servers'],
   ['/profile.fixed.html', '/servers'], ['/link-survivor.html', '/'],
   ['/staff.html', '/'], ['/tribe.html', '/'], ['/boss-roles.html', '/'],
+  ['/assets/share.png', '/assets/share.jpg'],
 ]);
 const PUBLIC_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'";
 const ADMIN_ALIASES = new Set(['/admin.html', '/admin/', '/control/admin.html', '/staff-whitelist.html']);
