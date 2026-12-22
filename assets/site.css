@@ -397,6 +397,7 @@ form label + .note { margin-bottom: 8px; }
   .split { gap: 32px 48px; }
 }
 @media (max-width: 940px) {
+  .nav a, .helpl { padding: 0 6px; font-size: 14px; }
   /* Text first in its own dark panel, then the picture. Nothing overlaps. */
   .hero { flex-direction: column; align-items: stretch; min-height: 0; }
   .hero picture { order: 1; }

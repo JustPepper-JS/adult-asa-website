@@ -55,7 +55,7 @@ test('every map shows its own picture, and none of the old drawings are left',()
   for(const text of [...html.values(),read('assets/site.js'),read('assets/site.css')])assert.doesNotMatch(text,/\.svg|share\.png/);
 });
 test('main facts are on the home page',()=>{
-  for(const fact of ['<b>2×</b><span>XP','<b>5×</b><span>Harvesting','<b>6×</b><span>Taming','<b>200×</b><span>Baby growth','Full wipe every November','6 AM Central','18+'])
+  for(const fact of ['<b>1×</b><span>XP','<b>5×</b><span>Harvesting','<b>6×</b><span>Taming','<b>200×</b><span>Baby growth','Full wipe every November','6 AM Central','18+'])
     assert.ok(html.get('/').includes(fact),fact);
   for(const [path,page] of html)assert.doesNotMatch(page,/no scheduled (?:full )?wipes|15 maps|\bLegacy\b|undefined|NaN|\[object/,path);
 });

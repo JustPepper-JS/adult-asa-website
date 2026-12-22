@@ -63,6 +63,9 @@ const RATES = {
   shinyMin: 'Shiny.DinoLevelMin', shinyMax: 'Shiny.DinoLevelMax',
 };
 
+// Newer than the registry file: the owner set base XP back to 1x on 2026-12-22. Double XP is only a temporary event.
+const OWNER_RATES = { xp: 1 };
+
 function publicRules(rules) {
   return rules.map((rule) => {
     check(['discord', 'in-game'].includes(rule.scope), `rule ${rule.id} scope`);
@@ -139,7 +142,7 @@ export function buildPublicData(registry) {
     starterKit: pick(starterKit, ['holdRadial', 'menu'], 'starter kit'),
     rubies: pick(economy.periodic, ['amount', 'intervalMinutes'], 'rubies'),
     offlineCreatureCap: limit.maxCreaturesOutWhileOffline,
-    rates: Object.fromEntries(Object.entries(RATES).map(([name, key]) => [name, number(registry.sharedConfigStrings[key], key)])),
+    rates: { ...Object.fromEntries(Object.entries(RATES).map(([name, key]) => [name, number(registry.sharedConfigStrings[key], key)])), ...OWNER_RATES },
     maps, mods, recipes, rules,
     contributions: publicContributions(registry.contributions, registry.community),
   };

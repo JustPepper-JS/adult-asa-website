@@ -33,7 +33,7 @@
  },
  "offlineCreatureCap": 15,
  "rates": {
-  "xp": 2,
+  "xp": 1,
   "harvest": 5,
   "taming": 6,
   "mating": 6,
