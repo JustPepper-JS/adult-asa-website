@@ -4,16 +4,23 @@
   if(!form)return;
   const feedback=document.getElementById('recovery-feedback');
   const button=document.getElementById('recovery-submit');
+  // Map pages link here with their map already chosen.
+  const chosen=new URLSearchParams(location.search).get('map');
+  const match=chosen&&[...document.getElementById('map-choice').options].find(option=>option.dataset.key===chosen);
+  if(match)match.selected=true;
+  const say=(text,state='')=>{feedback.textContent=text;feedback.dataset.state=state;};
   form.addEventListener('submit',async event=>{
     event.preventDefault();
     if(button.disabled)return;
     const get=id=>document.getElementById(id).value.trim();
     const description=get('description');
     if(!get('survivor-name')||!get('discord-contact')||description.length<15){
-      feedback.textContent='Please add your survivor name, Discord contact and a few details about what happened.';
+      say('Add your in-game name, your Discord username and at least 15 characters about what happened.','problem');
+      const missing=['survivor-name','discord-contact','description'].find(id=>get(id).length<(id==='description'?15:1));
+      document.getElementById(missing).focus();
       return;
     }
-    button.disabled=true;feedback.textContent='Sending your report…';
+    button.disabled=true;say('Sending your report…');
     try{
       const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
       let response;
@@ -35,15 +42,15 @@
       }finally{clearTimeout(timer);}
       const data=await response.json().catch(()=>({}));
       if(response.ok&&data.id){
-        feedback.textContent='Request sent. Your ticket is '+data.id.slice(0,8)+'. Staff will review it and contact you on Discord.';
+        say('Report sent. Your receipt is '+data.id.slice(0,8)+'. Staff will review it and contact you on Discord.','sent');
         form.reset();
       }else if(response.status===429){
-        feedback.textContent='Too many requests from this connection. Please try later or contact staff in Discord.';
+        say('Too many reports from this connection. Try again later, or ask staff in Discord.','problem');
       }else{
-        feedback.textContent='Could not send the request. Please try again or contact staff in Discord.';
+        say('That didn’t send. Try again, or ask staff in Discord.','problem');
       }
     }catch(_){
-      feedback.textContent='Connection lost. We could not confirm your request. Please contact staff before submitting it again.';
+      say('The connection dropped, so we can’t tell if your report arrived. Check with staff in Discord before you send it again.','problem');
     }finally{button.disabled=false;}
   });
 })();

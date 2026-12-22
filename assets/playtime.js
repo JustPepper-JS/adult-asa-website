@@ -28,7 +28,7 @@ export function seasonDates(season) {
 }
 
 function init() {
-  const select = $('playtime-season'), search = $('playtime-search'), status = $('playtime-status');
+  const seasons = $('playtime-seasons'), search = $('playtime-search'), status = $('playtime-status');
   const table = $('playtime-table'), body = $('playtime-rows'), retry = $('playtime-retry');
   let data = null, request = 0;
 
@@ -36,20 +36,21 @@ function init() {
     const shown = filterPlayers(data.players, search.value);
     body.replaceChildren(...shown.map((player) => {
       const row = document.createElement('tr');
-      if (player.rank <= 3) row.className = 'podium';
-      for (const value of [player.rank, player.name, formatTime(player.seconds)]) {
-        const cell = document.createElement('td');
+      if (player.rank <= 3) row.className = 'lead';
+      [player.rank, player.name, formatTime(player.seconds)].forEach((value, i) => {
+        const cell = document.createElement(i === 1 ? 'th' : 'td');
+        if (i === 1) cell.scope = 'row';
         cell.textContent = String(value);
         row.append(cell);
-      }
+      });
       return row;
     }));
     table.hidden = !shown.length;
     const updated = new Date(data.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     const total = data.totalPlayers.toLocaleString('en-US');
     if (!data.totalPlayers) status.textContent = 'No playtime has been recorded for this season yet.';
-    else if (search.value.trim()) status.textContent = shown.length ? `${shown.length.toLocaleString('en-US')} of ${total} players match.` : 'No player by that name this season.';
-    else status.textContent = `${total} players${data.season.current ? `. Updated ${updated}.` : '.'}${data.players.length < data.totalPlayers ? ` Showing the top ${data.players.length.toLocaleString('en-US')}.` : ''}`;
+    else if (search.value.trim()) status.textContent = shown.length ? `${shown.length.toLocaleString('en-US')} of ${total} survivors match.` : 'No survivor by that name this season.';
+    else status.textContent = `${total} survivors${data.season.current ? `. Updated ${updated}.` : '.'}${data.players.length < data.totalPlayers ? ` Showing the top ${data.players.length.toLocaleString('en-US')}.` : ''}`;
   }
 
   async function load(season) {
@@ -62,19 +63,27 @@ function init() {
       });
       if (ticket !== request) return;
       // A link to a season that is not on record opens the current one.
-      if (response.status === 404 && season) return load('');
+      if (response.status === 404 && season) {
+        history.replaceState(null, '', location.pathname);
+        return load('');
+      }
       if (!response.ok) throw new Error('Playtime unavailable');
       const next = await response.json();
       if (ticket !== request) return;
       data = next;
-      select.replaceChildren(...data.seasons.map((row) => {
-        const option = document.createElement('option');
-        option.value = String(row.number);
-        option.textContent = `Season ${row.number}${row.current ? ' (current)' : ''}`;
-        return option;
+      seasons.replaceChildren(...data.seasons.map((row) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chip';
+        chip.textContent = `Season ${row.number}`;
+        chip.setAttribute('aria-pressed', String(row.number === data.season.number));
+        chip.addEventListener('click', () => {
+          history.replaceState(null, '', row.current ? location.pathname : `?season=${row.number}`);
+          load(row.current ? '' : String(row.number));
+        });
+        return chip;
       }));
-      select.value = String(data.season.number);
-      select.disabled = false;
+      $('playtime-title').textContent = `Season ${data.season.number} playtime`;
       $('playtime-season-dates').textContent = seasonDates(data.season);
       render();
     } catch {
@@ -86,10 +95,6 @@ function init() {
     }
   }
 
-  select.addEventListener('change', () => {
-    history.replaceState(null, '', `?season=${select.value}`);
-    load(select.value);
-  });
   search.addEventListener('input', () => { if (data) render(); });
   retry.addEventListener('click', () => load(seasonFromSearch(location.search)));
   load(seasonFromSearch(location.search));

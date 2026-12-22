@@ -3,6 +3,8 @@
 .ci-evidence/**
 node_modules/**
 tests/**
+tools/**
+data/**
 docs/**
 bootstrap-parts/**
 _worker.js

@@ -1,7 +1,246 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081321"><meta name="description" content="Explore the Adult ASA ARK mod research library with author links, searchable features and clearly labelled installation evidence."><link rel="canonical" href="https://adult-asa.org/mods"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script><title>Mod Research Library — Adult ASA</title></head>
-<body data-page="mods"><a class="skip-link" href="#main">Skip to content</a><header class="site-header"><div class="nav-shell container"><a class="brand" href="/" aria-label="Adult ASA home"><span class="brand-icon" aria-hidden="true">A</span><span class="brand-wordmark">ADULT ASA<small>PVE CLUSTER</small></span></a><button class="menu-button" type="button" aria-controls="primary-nav" aria-expanded="false" aria-label="Toggle navigation"><span></span><span></span><span></span></button><nav id="primary-nav" class="main-nav" aria-label="Primary navigation"><a href="/">Home</a><a href="/servers">Servers</a><a href="/meet-the-players">Players</a><a href="/playtime">Playtime</a><a href="/mods" aria-current="page">Mods</a><a href="/recovery.html">Get help</a></nav><a class="nav-admin" href="/admin"><span aria-hidden="true">◇</span> Admin access</a></div></header>
-<main id="main"><section class="page-hero container"><p class="eyebrow">OUR MOD GUIDE</p><h1>The mods that<br><em>make ARK ours.</em></h1><p>Explore researched ARK: Survival Ascended mods with author links, readable summaries, and clear context about what has—and has not—been verified on Adult ASA.</p><div class="hero-pills"><span class="pill">Quality of life</span><span class="pill">Creatures &amp; worlds</span><span class="pill">Building &amp; crafting</span></div></section>
-<section class="container section compact"><div class="notice-box" role="note"><span class="notice-symbol" aria-hidden="true">i</span><div><strong>This is a research library, not a live installed-mod list.</strong><p>Most entries come from mod-author research last reviewed <strong>August 7, 2026</strong>. Two additional Paleo ARK mods were observed in Legacy's enabled-mod listings on October 8, 2026; runtime loading was not verified. Server assignments and mod versions may have changed. For installation certainty, consult current server settings or ask staff in Discord.</p></div></div></section>
-<section class="container section compact" aria-labelledby="catalog-title"><div class="section-heading"><div><p class="eyebrow">BROWSE THE MODS</p><h2 id="catalog-title">See what's out there.</h2></div><p>Every entry links to its author or project page. Status badges are evidence labels, not installation guarantees.</p></div><div class="filter-bar"><label class="search-label" for="mod-search"><span class="sr-only">Search mod names or features</span><input id="mod-search" type="search" maxlength="100" placeholder="Search mods or features" autocomplete="off"></label><label class="filter-select">Category <select id="mod-category"><option value="all">All categories</option></select></label><label class="filter-select">Evidence <select id="mod-evidence"><option value="all">All research</option><option value="legacy">Legacy listing observed</option><option value="archive">Historical research only</option></select></label></div><p class="filter-summary" id="mod-filter-summary" aria-live="polite">Loading reviewed entries…</p><div id="mod-list" class="mod-grid"><p class="quiet">Loading reviewed entries…</p></div><noscript><p class="notice-box">JavaScript is required for the searchable catalog. Ask Adult ASA staff on Discord for the current enabled-mod list.</p></noscript></section>
-<section class="section section-muted"><div class="container mod-evidence-grid"><article><p class="eyebrow">ABOUT THIS LIST</p><h2>A note about this list.</h2><p>An author page explains a mod's features. A server's enabled-mod list tells us what was configured at the time. Neither alone proves a particular feature works on your map today.</p></article><article class="evidence-steps"><div><strong>01 · Research</strong><p>Read mod-author documentation and link the source.</p></div><div><strong>02 · Installed list</strong><p>Observe the exact mod ID in a named server's provider configuration.</p></div><div><strong>03 · Running state</strong><p>Verify the server actually loaded the intended version before labeling it live.</p></div></article></div></section><section class="container section compact"><div class="join-panel join-panel-compact"><div><p class="eyebrow">NEED A CURRENT ANSWER?</p><h2>Want to know what's live?</h2><p>Rexy's automatic inventory and Beacon integration are still being developed.</p></div><a class="button button-primary" href="https://discord.gg/adultasa" target="_blank" rel="noopener noreferrer">Join Discord ↗</a></div></section>
-</main><footer class="site-footer"><div class="container footer-main"><div><a class="brand" href="/"><span class="brand-icon" aria-hidden="true">A</span><span class="brand-wordmark">ADULT ASA<small>PVE CLUSTER</small></span></a><p>ARK PvE. Good people. A fresh start every November.</p></div><div class="footer-links"><a href="/">Home</a><a href="/servers">Servers</a><a href="/meet-the-players">Meet the Players</a><a href="/mods">Mod library</a><a href="/admin">Admin</a><a href="https://discord.gg/adultasa" target="_blank" rel="noopener noreferrer">Discord ↗</a></div></div><div class="container footer-bottom"><span>© 2026 Adult ASA. Independent community server.</span><span>Source-based mod research.</span></div></footer></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mods | Adult ASA</title>
+<meta name="description" content="Search the 47 mods on Adult ASA’s 12 ARK maps by name, creator, type or map.">
+<meta name="theme-color" content="#050e17">
+<link rel="canonical" href="https://adult-asa.org/mods">
+<meta property="og:site_name" content="Adult ASA">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mods | Adult ASA">
+<meta property="og:description" content="Search the 47 mods on Adult ASA’s 12 ARK maps by name, creator, type or map.">
+<meta property="og:url" content="https://adult-asa.org/mods">
+<meta property="og:image" content="https://adult-asa.org/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/logo-180.png">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/site.js" defer></script>
+</head>
+<body data-page="mods">
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr"><div class="wrap in">
+<a class="brand" href="/" aria-label="Adult ASA home"><img src="/assets/logo-60.webp" srcset="/assets/logo-60.webp 1x, /assets/logo-120.webp 2x, /assets/logo-180.webp 3x" alt="" width="60" height="60"><span><b>Adult ASA</b><span>PvE Cluster</span></span></a>
+<nav class="nav" aria-label="Main"><a href="/servers">Servers</a><a href="/guides">Guides</a><a href="/mods" aria-current="page">Mods</a><a href="/playtime">Leaderboard</a><a href="/community">Community</a></nav>
+<a class="helpl" href="/recovery">Get help</a>
+<a class="btn go" href="https://discord.gg/adultasa">Join Discord · 18+</a>
+</div></header>
+<main id="main">
+<section class="top"><div class="wrap stack"><h1>Mods</h1><p class="sub lead">47 mods are listed across our 12 maps. The game downloads them the first time you join.</p></div></section>
+<section class="under"><div class="wrap stack wide">
+<div class="tools"><div class="grow"><label class="note" for="mod-search">Search by mod, creator or number</label><input class="field" id="mod-search" type="search" placeholder="Try spyglass or ChrisMods" autocomplete="off" data-filter="mods"></div>
+<div><label class="note" for="mod-map">Map</label><select class="field" id="mod-map" data-filter-map><option value="">Every map</option><option value="island">The Island</option><option value="scorched-earth">Scorched Earth</option><option value="aberration">Aberration</option><option value="extinction">Extinction</option><option value="lost-colony">Lost Colony</option><option value="ragnarok">Ragnarok</option><option value="valguero">Valguero</option><option value="center">The Center</option><option value="astraeos">Astraeos</option><option value="genesis-1">Genesis 1</option><option value="bjarnheim">Bjarnheim</option><option value="dragontopia">Dragontopia</option></select></div>
+<div><label class="note" for="mod-category">Type</label><select class="field" id="mod-category" data-filter-category><option value="">Every type</option><option>Breeding and taming</option><option>Building</option><option>Community</option><option>Crafting and trading</option><option>Creatures</option><option>Events and encounters</option><option>Exploration</option><option>Gathering</option><option>Maps</option><option>Tools</option><option>Travel and storage</option><option>Server tools</option></select></div></div>
+<p class="note" role="status" data-filter-count>47 mods</p>
+<ul class="mods"><li data-filter-row data-find="arkitect structures remastered gimilkhad 931874 building more building styles, roof shapes and foundations, with looks you can swap." data-maps="all" data-category="Building">
+<div><h2><a href="/mods/931874">Arkitect Structures Remastered</a></h2><p class="note">by Gimilkhad</p></div>
+<p>More building styles, roof shapes and foundations, with looks you can swap.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/arkitect-structures-remastered">CurseForge page</a></p></li>
+<li data-filter-row data-find="astraeos nekatus_modding 988598 maps the greek fantasy map itself. astraeos" data-maps="astraeos" data-category="Maps">
+<div><h2><a href="/mods/988598">Astraeos</a></h2><p class="note">by Nekatus_Modding</p></div>
+<p>The Greek fantasy map itself.</p>
+<p class="note">Only on Astraeos<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/astraeos-greek-themed-map">CurseForge page</a></p></li>
+<li data-filter-row data-find="astraeos - trireme ships nekatus_modding 1015955 travel and storage a greek trireme with a sail you can customize and a deck you can build on. the island aberration extinction ragnarok valguero the center astraeos genesis 1" data-maps="island aberration extinction ragnarok valguero center astraeos genesis-1" data-category="Travel and storage">
+<div><h2><a href="/mods/1015955">Astraeos - Trireme Ships</a></h2><p class="note">by Nekatus_Modding</p></div>
+<p>A Greek trireme with a sail you can customize and a deck you can build on.</p>
+<p class="note">On 8 of 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/astraeos-trireme-ships">CurseForge page</a></p></li>
+<li data-filter-row data-find="auto engrams! chrismods 953154 tools unlocks engrams for you as you level up." data-maps="all" data-category="Tools">
+<div><h2><a href="/mods/953154">Auto Engrams!</a></h2><p class="note">by ChrisMods</p></div>
+<p>Unlocks engrams for you as you level up.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/auto-engrams">CurseForge page</a></p></li>
+<li data-filter-row data-find="auto fishery gaiastudios 931626 gathering a clam you can place to produce underwater resources such as pearls and oil." data-maps="all" data-category="Gathering">
+<div><h2><a href="/mods/931626">Auto Fishery</a></h2><p class="note">by GaiaStudios</p></div>
+<p>A clam you can place to produce underwater resources such as pearls and oil.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/auto-fishery">CurseForge page</a></p></li>
+<li data-filter-row data-find="awesome ark tools benzomineramods 941450 server tool" data-maps="all" data-category="Server tools">
+<div><h2>Awesome ARK Tools</h2><p class="note">by BenzomineraMods</p></div>
+<p>Helps staff run the servers.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/awesome-admin-tools">CurseForge page</a></p></li>
+<li data-filter-row data-find="awesome spyglass! chrismods 947033 tools shows extra details about the creatures, structures and eggs you look at." data-maps="all" data-category="Tools">
+<div><h2><a href="/mods/947033">Awesome Spyglass!</a></h2><p class="note">by ChrisMods</p></div>
+<p>Shows extra details about the creatures, structures and eggs you look at.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/awesomespyglass">CurseForge page</a></p></li>
+<li data-filter-row data-find="awesome teleporters! chrismods 950914 travel and storage teleport pads to move around, plus tools to find creatures you’re tracking." data-maps="all" data-category="Travel and storage">
+<div><h2><a href="/mods/950914">Awesome Teleporters!</a></h2><p class="note">by ChrisMods</p></div>
+<p>Teleport pads to move around, plus tools to find creatures you’re tracking.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/awesometeleporters">CurseForge page</a></p></li>
+<li data-filter-row data-find="b+ spawn editor boss_89 1324337 server tool" data-maps="all" data-category="Server tools">
+<div><h2>B+ Spawn Editor</h2><p class="note">by Boss_89</p></div>
+<p>Helps staff run the servers.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/b-spawn-editor">CurseForge page</a></p></li>
+<li data-filter-row data-find="b+ spawners boss_89 1330214 server tool" data-maps="all" data-category="Server tools">
+<div><h2>B+ Spawners</h2><p class="note">by Boss_89</p></div>
+<p>Helps staff run the servers.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/b-spawners">CurseForge page</a></p></li>
+<li data-filter-row data-find="base guardian gaiastudios 992510 building a defensive structure that clears wild creatures from the area around it. the island scorched earth aberration lost colony ragnarok valguero the center genesis 1 bjarnheim" data-maps="island scorched-earth aberration lost-colony ragnarok valguero center genesis-1 bjarnheim" data-category="Building">
+<div><h2><a href="/mods/992510">Base Guardian</a></h2><p class="note">by GaiaStudios</p></div>
+<p>A defensive structure that clears wild creatures from the area around it.</p>
+<p class="note">On 9 of 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/base-guardian">CurseForge page</a></p></li>
+<li data-filter-row data-find="better breeding silentrizz 941697 breeding and taming babies favor the higher wild stats and mutations of their parents." data-maps="all" data-category="Breeding and taming">
+<div><h2><a href="/mods/941697">Better Breeding</a></h2><p class="note">by Silentrizz</p></div>
+<p>Babies favor the higher wild stats and mutations of their parents.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/better-breeding">CurseForge page</a></p></li>
+<li data-filter-row data-find="better horde mode [qol, open source] ferodra 1163881 events and encounters changes horde encounters around orbital supply drops and element veins. scorched earth extinction lost colony ragnarok the center astraeos bjarnheim" data-maps="scorched-earth extinction lost-colony ragnarok center astraeos bjarnheim" data-category="Events and encounters">
+<div><h2><a href="/mods/1163881">Better Horde Mode [QoL, Open Source]</a></h2><p class="note">by Ferodra</p></div>
+<p>Changes horde encounters around orbital supply drops and element veins.</p>
+<p class="note">On 7 of 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/better-horde-mode-qol-open-source">CurseForge page</a></p></li>
+<li data-filter-row data-find="better outposts [qol, open source] ferodra 1445744 events and encounters changes outpost fights and resource caches. lost colony bjarnheim" data-maps="lost-colony bjarnheim" data-category="Events and encounters">
+<div><h2><a href="/mods/1445744">Better Outposts [QoL, Open Source]</a></h2><p class="note">by Ferodra</p></div>
+<p>Changes outpost fights and resource caches.</p>
+<p class="note">On 2 of 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/better-outposts-qol-open-source">CurseForge page</a></p></li>
+<li data-filter-row data-find="bjarnheim nekatus_modding 1376189 maps the nordic fantasy map itself, with unusual weather, merchants and griffin nests. bjarnheim" data-maps="bjarnheim" data-category="Maps">
+<div><h2><a href="/mods/1376189">Bjarnheim</a></h2><p class="note">by Nekatus_Modding</p></div>
+<p>The Nordic fantasy map itself, with unusual weather, merchants and Griffin nests.</p>
+<p class="note">Only on Bjarnheim<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/bjarnheim">CurseForge page</a></p></li>
+<li data-filter-row data-find="breeding stopper joehelp 959521 breeding and taming can turn off mating after a restart or when your last tribe member leaves. don’t rely on it: turn mating off yourself before you log out." data-maps="all" data-category="Breeding and taming">
+<div><h2><a href="/mods/959521">Breeding Stopper</a></h2><p class="note">by Joehelp</p></div>
+<p>Can turn off mating after a restart or when your last tribe member leaves. Don’t rely on it: turn mating off yourself before you log out.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/breeding-stopper">CurseForge page</a></p></li>
+<li data-filter-row data-find="crafting skill potion firesolved 929785 crafting and trading moves your stat points into crafting skill for a while, then puts them back." data-maps="all" data-category="Crafting and trading">
+<div><h2><a href="/mods/929785">Crafting Skill Potion</a></h2><p class="note">by Firesolved</p></div>
+<p>Moves your stat points into crafting skill for a while, then puts them back.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/crafting-skill-potion">CurseForge page</a></p></li>
+<li data-filter-row data-find="creature spawns (griffin) alex2607 1319129 creatures adds griffins to scorched earth. scorched earth" data-maps="scorched-earth" data-category="Creatures">
+<div><h2><a href="/mods/1319129">Creature Spawns (Griffin)</a></h2><p class="note">by Alex2607</p></div>
+<p>Adds Griffins to Scorched Earth.</p>
+<p class="note">Only on Scorched Earth<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/creature-spawns-griffin">CurseForge page</a></p></li>
+<li data-filter-row data-find="creature spawns (pyromane) alex2607 1072821 creatures adds pyromane spawns outside their original map. you need its dlc to tame and use one. the island scorched earth extinction lost colony ragnarok valguero the center astraeos genesis 1 bjarnheim dragontopia" data-maps="island scorched-earth extinction lost-colony ragnarok valguero center astraeos genesis-1 bjarnheim dragontopia" data-category="Creatures">
+<div><h2><a href="/mods/1072821">Creature Spawns (Pyromane)</a></h2><p class="note">by Alex2607</p></div>
+<p>Adds Pyromane spawns outside their original map. You need its DLC to tame and use one.</p>
+<p class="note">On 11 of 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/creature-spawns-pyromane">CurseForge page</a></p></li>
+<li data-filter-row data-find="custom dino levels kitzykatty 928708 creatures changes how often each wild level appears." data-maps="all" data-category="Creatures">
+<div><h2><a href="/mods/928708">Custom Dino Levels</a></h2><p class="note">by kitzykatty</p></div>
+<p>Changes how often each wild level appears.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/custom-dino-levels">CurseForge page</a></p></li>
+<li data-filter-row data-find="cybers structures qol+ (crossplay) cyberangel 940975 building structures and utilities for building, storage and automation." data-maps="all" data-category="Building">
+<div><h2><a href="/mods/940975">Cybers Structures QoL+ (Crossplay)</a></h2><p class="note">by CyberAngel</p></div>
+<p>Structures and utilities for building, storage and automation.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/cybers-structures">CurseForge page</a></p></li>
+<li data-filter-row data-find="der dino finder hacki_van_bane 935408 exploration a searchable creature finder on your map, with filters such as species and level." data-maps="all" data-category="Exploration">
+<div><h2><a href="/mods/935408">Der Dino Finder</a></h2><p class="note">by Hacki_van_Bane</p></div>
+<p>A searchable creature finder on your map, with filters such as species and level.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/der-dino-finder">CurseForge page</a></p></li>
+<li data-filter-row data-find="dino color tokens therealbob 1022167 crafting and trading tokens that change a tame’s colors." data-maps="all" data-category="Crafting and trading">
+<div><h2><a href="/mods/1022167">Dino Color Tokens</a></h2><p class="note">by TheRealBob</p></div>
+<p>Tokens that change a tame’s colors.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/dino-color-tokens">CurseForge page</a></p></li>
+<li data-filter-row data-find="explorer notes tracker shinygati 930025 exploration points you to nearby explorer notes with a direction indicator and map markers." data-maps="all" data-category="Exploration">
+<div><h2><a href="/mods/930025">Explorer Notes Tracker</a></h2><p class="note">by Shinygati</p></div>
+<p>Points you to nearby explorer notes with a direction indicator and map markers.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/explorer-notes-tracker">CurseForge page</a></p></li>
+<li data-filter-row data-find="feras fauna: orcas fera_spielt 1603078 creatures adds orcas that behave as a group and fight in the water." data-maps="all" data-category="Creatures">
+<div><h2><a href="/mods/1603078">Feras Fauna: Orcas</a></h2><p class="note">by fera_spielt</p></div>
+<p>Adds orcas that behave as a group and fight in the water.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/feras-creatures-orca">CurseForge page</a></p></li>
+<li data-filter-row data-find="helena bot companion joehelp 1025502 server tool" data-maps="all" data-category="Server tools">
+<div><h2>Helena Bot Companion</h2><p class="note">by Joehelp</p></div>
+<p>Helps staff run the servers.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/helena-bot-companion">CurseForge page</a></p></li>
+<li data-filter-row data-find="inventory backup saver joehelp 951574 server tool" data-maps="all" data-category="Server tools">
+<div><h2>Inventory Backup Saver</h2><p class="note">by Joehelp</p></div>
+<p>Helps staff run the servers.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/inventory-backup-saver">CurseForge page</a></p></li>
+<li data-filter-row data-find="just wants to cuddle cyruscreates 979379 breeding and taming babies ask for petting instead of walks or special food." data-maps="all" data-category="Breeding and taming">
+<div><h2><a href="/mods/979379">Just wants to cuddle</a></h2><p class="note">by cyrusCreates</p></div>
+<p>Babies ask for petting instead of walks or special food.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/only-pet">CurseForge page</a></p></li>
+<li data-filter-row data-find="kibble vending machine cannibalistik 930366 breeding and taming a machine that trades raw metal for kibble." data-maps="all" data-category="Breeding and taming">
+<div><h2><a href="/mods/930366">Kibble Vending Machine</a></h2><p class="note">by Cannibalistik</p></div>
+<p>A machine that trades raw metal for kibble.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/kibble-vending-machine">CurseForge page</a></p></li>
+<li data-filter-row data-find="lacc: lily and azure's cluster chat azuremoon13 1056780 community connects chat between our maps and with discord." data-maps="all" data-category="Community">
+<div><h2><a href="/mods/1056780">LACC: Lily and Azure's Cluster Chat</a></h2><p class="note">by Azuremoon13</p></div>
+<p>Connects chat between our maps and with Discord.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/lacc">CurseForge page</a></p></li>
+<li data-filter-row data-find="loadout mannequin brandimade 1179640 travel and storage a mannequin that stores and shows off your gear, including its durability." data-maps="all" data-category="Travel and storage">
+<div><h2><a href="/mods/1179640">Loadout mannequin</a></h2><p class="note">by Brandimade</p></div>
+<p>A mannequin that stores and shows off your gear, including its durability.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/loadout-mannequin">CurseForge page</a></p></li>
+<li data-filter-row data-find="ludopark casino freemium troyar_ark 1298289 events and encounters the games behind the casino on valguero. valguero" data-maps="valguero" data-category="Events and encounters">
+<div><h2><a href="/mods/1298289">LudopARK CASINO Freemium</a></h2><p class="note">by Troyar_ARK</p></div>
+<p>The games behind the casino on Valguero.</p>
+<p class="note">Only on Valguero<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/ludopark-casino-freemium">CurseForge page</a></p></li>
+<li data-filter-row data-find="moro's indomitable duo moronada 928824 creatures adds two custom creatures, the moro rex and the moro raptor." data-maps="all" data-category="Creatures">
+<div><h2><a href="/mods/928824">Moro's Indomitable Duo</a></h2><p class="note">by MoroNada</p></div>
+<p>Adds two custom creatures, the Moro Rex and the Moro Raptor.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/moros-indomitable-duo">CurseForge page</a></p></li>
+<li data-filter-row data-find="mouse saver - easy dino attacks quellcrest 932225 tools hold one button to repeat a mount’s attack instead of clicking for every strike." data-maps="all" data-category="Tools">
+<div><h2><a href="/mods/932225">Mouse Saver - Easy Dino Attacks</a></h2><p class="note">by Quellcrest</p></div>
+<p>Hold one button to repeat a mount’s attack instead of clicking for every strike.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/mouse-saver-easy-dino-attacks">CurseForge page</a></p></li>
+<li data-filter-row data-find="name that dino! – automatic themed random dino names teabagbrit 1380284 tools gives new tames and babies themed names. craft its poster to turn that on or off." data-maps="all" data-category="Tools">
+<div><h2><a href="/mods/1380284">Name That Dino! – Automatic Themed Random Dino Names</a></h2><p class="note">by TeaBagBrit</p></div>
+<p>Gives new tames and babies themed names. Craft its poster to turn that on or off.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/name-that-dino">CurseForge page</a></p></li>
+<li data-filter-row data-find="pelayori's cryo storage (crossplay!) pelayori 928793 travel and storage storage pods for your creatures, tools to call them back and a terminal that can collect babies." data-maps="all" data-category="Travel and storage">
+<div><h2><a href="/mods/928793">Pelayori's Cryo Storage (Crossplay!)</a></h2><p class="note">by pelayori</p></div>
+<p>Storage pods for your creatures, tools to call them back and a terminal that can collect babies.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/cryopods">CurseForge page</a></p></li>
+<li data-filter-row data-find="rr-tranqs and more! naneya 947982 breeding and taming color-coded narcotics and tranq ammo in different strengths." data-maps="all" data-category="Breeding and taming">
+<div><h2><a href="/mods/947982">RR-Tranqs and more!</a></h2><p class="note">by Naneya</p></div>
+<p>Color-coded narcotics and tranq ammo in different strengths.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/rr-tranqs-and-more">CurseForge page</a></p></li>
+<li data-filter-row data-find="s-dino variants nekatus_modding 912815 creatures adds glowing s-variants of familiar creatures." data-maps="all" data-category="Creatures">
+<div><h2><a href="/mods/912815">S-Dino Variants</a></h2><p class="note">by Nekatus_Modding</p></div>
+<p>Adds glowing S-variants of familiar creatures.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/s-dino-variants">CurseForge page</a></p></li>
+<li data-filter-row data-find="s-dino variants - fantastic tames nekatus_modding 1177331 creatures adds s-variants of the fantastic tames. you need the matching dlc to tame them." data-maps="all" data-category="Creatures">
+<div><h2><a href="/mods/1177331">S-Dino Variants - Fantastic Tames</a></h2><p class="note">by Nekatus_Modding</p></div>
+<p>Adds S-variants of the Fantastic Tames. You need the matching DLC to tame them.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/s-dino-variants-fantastic-tames">CurseForge page</a></p></li>
+<li data-filter-row data-find="shiny! dinos ascended nevcairiel 928548 creatures adds rare, colorful creatures with special traits that you can hunt or tame." data-maps="all" data-category="Creatures">
+<div><h2><a href="/mods/928548">Shiny! Dinos Ascended</a></h2><p class="note">by nevcairiel</p></div>
+<p>Adds rare, colorful creatures with special traits that you can hunt or tame.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/shiny-ascended">CurseForge page</a></p></li>
+<li data-filter-row data-find="simple trade segradeth 948965 crafting and trading trade with other players, pick your currency and use the shared global market." data-maps="all" data-category="Crafting and trading">
+<div><h2><a href="/mods/948965">Simple Trade</a></h2><p class="note">by Segradeth</p></div>
+<p>Trade with other players, pick your currency and use the shared Global Market.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/simpletrade">CurseForge page</a></p></li>
+<li data-filter-row data-find="solo farm mod kavan87 928501 gathering gives you a remote that makes a tame repeat its harvesting attack and filter out what you don’t want." data-maps="all" data-category="Gathering">
+<div><h2><a href="/mods/928501">Solo Farm Mod</a></h2><p class="note">by kavan87</p></div>
+<p>Gives you a remote that makes a tame repeat its harvesting attack and filter out what you don’t want.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/solo-farm-mod">CurseForge page</a></p></li>
+<li data-filter-row data-find="stop the steal - ascended findire 929299 creatures stops wild thieves such as pegomastax from taking your items." data-maps="all" data-category="Creatures">
+<div><h2><a href="/mods/929299">Stop The Steal - Ascended</a></h2><p class="note">by Findire</p></div>
+<p>Stops wild thieves such as Pegomastax from taking your items.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/stop-the-steal-ascended">CurseForge page</a></p></li>
+<li data-filter-row data-find="tg stacking mod 10000-90 paeaet 929110 gathering bigger stacks and less weight for many items. ammo and kibble have their own limits." data-maps="all" data-category="Gathering">
+<div><h2><a href="/mods/929110">TG Stacking Mod 10000-90</a></h2><p class="note">by Paeaet</p></div>
+<p>Bigger stacks and less weight for many items. Ammo and kibble have their own limits.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/tg-stacking-mod-10000-90">CurseForge page</a></p></li>
+<li data-filter-row data-find="utilities plus blitzfire911 928621 tools reusable versions of common survival consumables." data-maps="all" data-category="Tools">
+<div><h2><a href="/mods/928621">Utilities Plus</a></h2><p class="note">by blitzfire911</p></div>
+<p>Reusable versions of common survival consumables.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/utilities-plus">CurseForge page</a></p></li>
+<li data-filter-row data-find="wall'n'floor decor glitch_dk 940786 building decorations for your base, including mounted displays, statues and eggs." data-maps="all" data-category="Building">
+<div><h2><a href="/mods/940786">Wall'n'Floor Decor</a></h2><p class="note">by Glitch_DK</p></div>
+<p>Decorations for your base, including mounted displays, statues and eggs.</p>
+<p class="note">On all 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/wallnfloor-decor">CurseForge page</a></p></li>
+<li data-filter-row data-find="winter wonderland studiowildcardmods 927090 events and encounters ark’s winter holiday content, including raptor claus and holiday activities. the island scorched earth aberration extinction lost colony ragnarok astraeos genesis 1 bjarnheim" data-maps="island scorched-earth aberration extinction lost-colony ragnarok astraeos genesis-1 bjarnheim" data-category="Events and encounters">
+<div><h2><a href="/mods/927090">Winter Wonderland</a></h2><p class="note">by StudioWildcardMods</p></div>
+<p>ARK’s winter holiday content, including Raptor Claus and holiday activities.</p>
+<p class="note">On 9 of 12 maps<br><a class="link" href="https://www.curseforge.com/ark-survival-ascended/mods/winter-wonderland">CurseForge page</a></p></li></ul>
+<p class="sub" data-filter-empty hidden>No mod matches that. Clear a filter to see more.</p>
+<p class="note">Mod lists checked December 22, 2026. A listed mod is set up on that map. This page doesn’t check whether it’s running right now.</p>
+</div></section>
+</main>
+<footer class="ftr"><div class="wrap">
+<a class="brand" href="/" aria-label="Adult ASA home"><img src="/assets/logo-60.webp" srcset="/assets/logo-60.webp 1x, /assets/logo-120.webp 2x, /assets/logo-180.webp 3x" alt="" width="60" height="60"><span><b>Adult ASA</b><span>Your ARK, Your Adventure.</span></span></a>
+<nav aria-label="Footer"><a href="/servers">Servers</a><a href="/join">Join</a><a href="/rates">Rates</a><a href="/rules">Rules</a><a href="/faq">FAQ</a><a href="/meet-the-players">Player profiles</a><a href="/contribute">Support Adult ASA</a><a href="/recovery">Get help</a><a href="https://discord.gg/adultasa">Discord · 18+</a></nav>
+<p class="note">Independent community server. Not affiliated with Studio Wildcard.</p>
+</div></footer>
+<div class="barpos"><nav class="bar" aria-label="Quick links">
+<a href="/servers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6.5V20l6-2.5L15 20l6-2.5V4l-6 2.5L9 4ZM9 4v13.5M15 6.5V20"/></svg>Maps</a>
+<a href="/guides"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4ZM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6Z"/></svg>Guides</a>
+<a href="/#rexy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4ZM8 10h.01M12 10h.01M16 10h.01"/></svg>Ask Rexy</a>
+<a href="/playtime"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h5v9M9.5 20V5h5v15M15 20v-6h5v6M3 20h18"/></svg>Leaders</a>
+<details class="more"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="shut">More</span><span class="open">Close</span></summary>
+<div class="sheet"><a href="/servers">Servers<span>12 maps</span></a><a href="/join">How to join<span>Four steps</span></a><a href="/mods">Mods<span>47 mods</span></a><a href="/rules">Rules<span>Discord and in-game</span></a><a href="/meet-the-players">Player profiles<span>Search survivors</span></a><a href="/community">Community<span>Markets, shop, casino</span></a><a href="/contribute">Support Adult ASA<span>Donor rewards</span></a><a href="/recovery">Get help<span>Report an in-game bug loss</span></a><a class="btn go" href="https://discord.gg/adultasa">Join Discord · 18+</a></div></details>
+</nav></div>
+</body>
+</html>

@@ -1,11 +1,109 @@
-<!doctype html><html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081321"><meta name="description" content="See how many people are playing on each of the 12 Adult ASA PvE maps and pick where to play next."><link rel="canonical" href="https://adult-asa.org/servers"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script><title>Servers &amp; Maps — Adult ASA</title></head>
-<body data-page="servers"><a href="#main" class="skip-link">Skip to content</a>
-<header class="site-header"><div class="nav-shell container"><a class="brand" href="/" aria-label="Adult ASA home"><span class="brand-icon" aria-hidden="true">A</span><span class="brand-wordmark">ADULT ASA<small>PVE CLUSTER</small></span></a><button class="menu-button" type="button" aria-controls="primary-nav" aria-expanded="false" aria-label="Toggle navigation"><span></span><span></span><span></span></button><nav id="primary-nav" class="main-nav" aria-label="Primary navigation"><a href="/">Home</a><a href="/servers" aria-current="page">Servers</a><a href="/meet-the-players">Players</a><a href="/playtime">Playtime</a><a href="/mods">Mods</a><a href="/recovery.html">Get help</a></nav><a class="nav-admin" href="/admin"><span aria-hidden="true">◇</span> Admin access</a></div></header>
-<main id="main"><section class="page-hero container"><p class="eyebrow">ALL 12 MAPS</p><h1>Find your next<br><em>ARK home.</em></h1><p>See how many people are on each map right now, then choose where to play. Every map runs the same rates.</p><div class="hero-pills"><span class="pill">12 maps</span><span class="pill">Crossplay PvE</span><span class="pill">Daily restart at 6 AM Central</span></div></section>
-<section class="container section compact" aria-label="Server status"><div class="status-banner" role="status" aria-live="polite"><div><span class="status-light" aria-hidden="true"></span><strong id="fleet-banner-title">Checking who's playing…</strong><span id="fleet-banner-sub">This takes a moment.</span></div><button type="button" class="button button-small" id="refresh-status">↻ Refresh</button></div><div class="kpi-grid"><article class="kpi"><span>Playing now</span><strong id="fleet-total">—</strong><small>Across all maps with a recent reading</small></article><article class="kpi"><span>Maps reporting</span><strong id="fleet-responding">—</strong><small>A map with no reading is unknown, not empty</small></article><article class="kpi"><span>Last updated</span><strong id="fleet-updated">—</strong><small>Refreshes every minute, in your local time</small></article></div></section>
-<section class="container section compact" aria-labelledby="maps-title"><div class="section-heading"><div><p class="eyebrow">THE SERVERS</p><h2 id="maps-title">Pick a server.</h2></div><p>Search for a map or filter by status. Counts are read from the servers, never estimated.</p></div><div class="filter-bar" role="group" aria-label="Filter maps"><label class="search-label" for="map-search"><span class="sr-only">Search map names</span><input id="map-search" type="search" placeholder="Search maps" autocomplete="off" maxlength="48"></label><label class="filter-select">Status <select id="map-status-filter"><option value="all">All statuses</option><option value="online">Responding</option><option value="offline">Stopped</option><option value="unknown">Unknown</option></select></label></div><p id="map-filter-summary" class="filter-summary" aria-live="polite">Preparing map directory…</p><div id="map-list" class="map-grid"></div></section>
-<section class="section section-muted" aria-labelledby="activity-title"><div class="container"><div class="section-heading"><div><p class="eyebrow">PLAYER COUNTS</p><h2 id="activity-title">Where people are playing.</h2></div><p>How many people are on each map <strong>right now</strong>. This is not a historical movement tracker, and it never shows who is where.</p></div><div class="activity-panel"><div class="activity-legend"><span>A dash means no recent reading. Unknown ≠ empty.</span></div><div id="activity-bars" class="activity-bars"><p class="quiet">Loading player counts…</p></div><p class="detail-note">This chart shows aggregate player totals per map. For recorded in-game player sessions, transfers and map histories, visit <a href="/meet-the-players">Meet the Players</a>. Player account identifiers and base locations are not published.</p></div></div></section>
-<section class="container section compact"><div class="join-panel join-panel-compact"><div><p class="eyebrow">READY FOR YOUR NEXT STOP?</p><h2>Need the password?</h2><p>Our Discord has the current password, announcements and people to play with.</p></div><a class="button button-primary" href="https://discord.gg/adultasa" target="_blank" rel="noopener noreferrer">Join our Discord ↗</a></div></section>
-</main><footer class="site-footer"><div class="container footer-main"><div><a class="brand" href="/"><span class="brand-icon" aria-hidden="true">A</span><span class="brand-wordmark">ADULT ASA<small>PVE CLUSTER</small></span></a><p>Stay for the adventure.</p></div><div class="footer-links"><a href="/">Home</a><a href="/servers">Servers</a><a href="/meet-the-players">Meet the Players</a><a href="/mods">Mod library</a><a href="/admin">Admin</a><a href="https://discord.gg/adultasa" target="_blank" rel="noopener noreferrer">Discord ↗</a></div></div><div class="container footer-bottom"><span>© 2026 Adult ASA. Independent community server.</span><span>See you out there.</span></div></footer>
-</body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Servers | Adult ASA’s 12 ARK maps</title>
+<meta name="description" content="Session names, slots and players online for The Island, Scorched Earth, Aberration, Extinction, Lost Colony, Ragnarok, Valguero, The Center, Astraeos, Genesis 1, Bjarnheim and Dragontopia.">
+<meta name="theme-color" content="#050e17">
+<link rel="canonical" href="https://adult-asa.org/servers">
+<meta property="og:site_name" content="Adult ASA">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Servers | Adult ASA’s 12 ARK maps">
+<meta property="og:description" content="Session names, slots and players online for The Island, Scorched Earth, Aberration, Extinction, Lost Colony, Ragnarok, Valguero, The Center, Astraeos, Genesis 1, Bjarnheim and Dragontopia.">
+<meta property="og:url" content="https://adult-asa.org/servers">
+<meta property="og:image" content="https://adult-asa.org/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/logo-180.png">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/site.js" defer></script>
+</head>
+<body data-page="servers">
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr"><div class="wrap in">
+<a class="brand" href="/" aria-label="Adult ASA home"><img src="/assets/logo-60.webp" srcset="/assets/logo-60.webp 1x, /assets/logo-120.webp 2x, /assets/logo-180.webp 3x" alt="" width="60" height="60"><span><b>Adult ASA</b><span>PvE Cluster</span></span></a>
+<nav class="nav" aria-label="Main"><a href="/servers" aria-current="page">Servers</a><a href="/guides">Guides</a><a href="/mods">Mods</a><a href="/playtime">Leaderboard</a><a href="/community">Community</a></nav>
+<a class="helpl" href="/recovery">Get help</a>
+<a class="btn go" href="https://discord.gg/adultasa">Join Discord · 18+</a>
+</div></header>
+<main id="main">
+<section class="top"><div class="wrap stack"><h1>Servers</h1><p class="sub lead">All 12 maps share one community, the same rates and the same shops. Copy a session name and paste it into the server browser.</p></div></section>
+<section class="under"><div class="wrap stack loose">
+<div class="live">
+<div><span class="sub small" data-average>Players online</span><b class="big" data-live="total">Live player count</b><span class="note" data-live="note">Counts refresh every minute.<noscript> They need JavaScript. Everything else works without it.</noscript></span><button class="linkbtn" type="button" data-live-retry hidden>Try again</button></div>
+<div><span class="sub small">Daily restart, 6 AM Central</span><b class="big" data-restart>6 AM Central</b><span class="note">Every map restarts at the same time.</span></div>
+<div><span class="sub small">Full wipe</span><b class="big">Every November</b><span class="note">Everyone starts fresh.</span></div>
+</div>
+<div class="tools"><div class="grow"><label class="note" for="server-map-search">Find a map</label><input class="field" id="server-map-search" type="search" placeholder="Try Center or SE" autocomplete="off" data-map-search></div>
+<div class="row" role="group" aria-label="Sort maps"><button class="chip" type="button" aria-pressed="true" data-map-sort="order">Our order</button><button class="chip" type="button" aria-pressed="false" data-map-sort="busy">Most players</button></div></div>
+<ul class="roster" data-map-list><li data-map="island" data-name="The Island" data-find="the island island island island_wp" data-session="Adult ASA - The Island" data-slots="20" data-mods="41"><img class="art" src="/assets/maps/island.svg" alt="" width="320" height="200" loading="lazy">
+<div class="who"><h2><a href="/servers/island">The Island</a></h2><p class="note">Free with the base game.</p></div>
+<div class="sess"><code>Adult ASA - The Island</code><button class="btn go" type="button" data-copy="Adult ASA - The Island"><span data-copy-label aria-live="polite">Copy</span></button></div>
+<p class="load"><b data-map-count>20 slots</b><span class="note">20 slots, 41 mods</span></p></li>
+<li data-map="scorched-earth" data-name="Scorched Earth" data-find="scorched earth scorched-earth se se_wp scorched" data-session="Adult ASA - Scorched Earth" data-slots="20" data-mods="42"><img class="art" src="/assets/maps/scorched-earth.svg" alt="" width="320" height="200" loading="lazy">
+<div class="who"><h2><a href="/servers/scorched-earth">Scorched Earth</a></h2><p class="note">Free with the base game.</p></div>
+<div class="sess"><code>Adult ASA - Scorched Earth</code><button class="btn go" type="button" data-copy="Adult ASA - Scorched Earth"><span data-copy-label aria-live="polite">Copy</span></button></div>
+<p class="load"><b data-map-count>20 slots</b><span class="note">20 slots, 42 mods</span></p></li>
+<li data-map="aberration" data-name="Aberration" data-find="aberration aberration" data-session="Adult ASA - Aberration" data-slots="20" data-mods="40"><img class="art" src="/assets/maps/aberration.svg" alt="" width="320" height="200" loading="lazy">
+<div class="who"><h2><a href="/servers/aberration">Aberration</a></h2><p class="note">Free with the base game.</p></div>
+<div class="sess"><code>Adult ASA - Aberration</code><button class="btn go" type="button" data-copy="Adult ASA - Aberration"><span data-copy-label aria-live="polite">Copy</span></button></div>
+<p class="load"><b data-map-count>20 slots</b><span class="note">20 slots, 40 mods</span></p></li>
+<li data-map="extinction" data-name="Extinction" data-find="extinction extinction" data-session="Adult ASA - Extinction" data-slots="20" data-mods="41"><img class="art" src="/assets/maps/extinction.svg" alt="" width="320" height="200" loading="lazy">
+<div class="who"><h2><a href="/servers/extinction">Extinction</a></h2><p class="note">Free with the base game.</p></div>
+<div class="sess"><code>Adult ASA - Extinction</code><button class="btn go" type="button" data-copy="Adult ASA - Extinction"><span data-copy-label aria-live="polite">Copy</span></button></div>
+<p class="load"><b data-map-count>20 slots</b><span class="note">20 slots, 41 mods</span></p></li>
+<li data-map="lost-colony" data-name="Lost Colony" data-find="lost colony lost-colony" data-session="Adult ASA - Lost Colony" data-slots="26" data-mods="42"><img class="art" src="/assets/maps/lost-colony.svg" alt="" width="320" height="200" loading="lazy">
+<div class="who"><h2><a href="/servers/lost-colony">Lost Colony</a></h2><p class="note">You need to own the paid Lost Colony expansion.</p></div>
+<div class="sess"><code>Adult ASA - Lost Colony</code><button class="btn go" type="button" data-copy="Adult ASA - Lost Colony"><span data-copy-label aria-live="polite">Copy</span></button></div>
+<p class="load"><b data-map-count>26 slots</b><span class="note">26 slots, 42 mods</span></p></li>
+<li data-map="ragnarok" data-name="Ragnarok" data-find="ragnarok ragnarok" data-session="Adult ASA - Ragnarok" data-slots="20" data-mods="42"><img class="art" src="/assets/maps/ragnarok.svg" alt="" width="320" height="200" loading="lazy">
+<div class="who"><h2><a href="/servers/ragnarok">Ragnarok</a></h2><p class="note">Free with the base game.</p></div>
+<div class="sess"><code>Adult ASA - Ragnarok</code><button class="btn go" type="button" data-copy="Adult ASA - Ragnarok"><span data-copy-label aria-live="polite">Copy</span></button></div>
+<p class="load"><b data-map-count>20 slots</b><span class="note">20 slots, 42 mods</span></p></li>
+<li data-map="valguero" data-name="Valguero" data-find="valguero valguero" data-session="Adult ASA - Valguero" data-slots="20" data-mods="41"><img class="art" src="/assets/maps/valguero.svg" alt="" width="320" height="200" loading="lazy">
+<div class="who"><h2><a href="/servers/valguero">Valguero</a></h2><p class="note">Free with the base game.</p></div>
+<div class="sess"><code>Adult ASA - Valguero</code><button class="btn go" type="button" data-copy="Adult ASA - Valguero"><span data-copy-label aria-live="polite">Copy</span></button></div>
+<p class="load"><b data-map-count>20 slots</b><span class="note">20 slots, 41 mods</span></p></li>
+<li data-map="center" data-name="The Center" data-find="the center center center center_wp" data-session="Adult ASA - Center" data-slots="20" data-mods="41"><img class="art" src="/assets/maps/center.svg" alt="" width="320" height="200" loading="lazy">
+<div class="who"><h2><a href="/servers/center">The Center</a></h2><p class="note">Free with the base game.</p></div>
+<div class="sess"><code>Adult ASA - Center</code><button class="btn go" type="button" data-copy="Adult ASA - Center"><span data-copy-label aria-live="polite">Copy</span></button></div>
+<p class="load"><b data-map-count>20 slots</b><span class="note">20 slots, 41 mods</span></p></li>
+<li data-map="astraeos" data-name="Astraeos" data-find="astraeos astraeos" data-session="Adult ASA - Astraeos" data-slots="26" data-mods="42"><img class="art" src="/assets/maps/astraeos.svg" alt="" width="320" height="200" loading="lazy">
+<div class="who"><h2><a href="/servers/astraeos">Astraeos</a></h2><p class="note">Free to join. Without the paid version you’ll be missing about 30% of the map, a few creatures and the graphics updates.</p></div>
+<div class="sess"><code>Adult ASA - Astraeos</code><button class="btn go" type="button" data-copy="Adult ASA - Astraeos"><span data-copy-label aria-live="polite">Copy</span></button></div>
+<p class="load"><b data-map-count>26 slots</b><span class="note">26 slots, 42 mods</span></p></li>
+<li data-map="genesis-1" data-name="Genesis 1" data-find="genesis 1 genesis-1 genesis gen1 genpart1" data-session="Adult ASA - Genesis 1" data-slots="26" data-mods="41"><img class="art" src="/assets/maps/genesis-1.svg" alt="" width="320" height="200" loading="lazy">
+<div class="who"><h2><a href="/servers/genesis-1">Genesis 1</a></h2><p class="note">Free with the base game.</p></div>
+<div class="sess"><code>Adult ASA - Genesis 1</code><button class="btn go" type="button" data-copy="Adult ASA - Genesis 1"><span data-copy-label aria-live="polite">Copy</span></button></div>
+<p class="load"><b data-map-count>26 slots</b><span class="note">26 slots, 41 mods</span></p></li>
+<li data-map="bjarnheim" data-name="Bjarnheim" data-find="bjarnheim bjarnheim" data-session="Adult ASA - Bjarnheim" data-slots="26" data-mods="43"><img class="art" src="/assets/maps/bjarnheim.svg" alt="" width="320" height="200" loading="lazy">
+<div class="who"><h2><a href="/servers/bjarnheim">Bjarnheim</a></h2><p class="note">The map is a free mod, but it needs Lost Colony.</p></div>
+<div class="sess"><code>Adult ASA - Bjarnheim</code><button class="btn go" type="button" data-copy="Adult ASA - Bjarnheim"><span data-copy-label aria-live="polite">Copy</span></button></div>
+<p class="load"><b data-map-count>26 slots</b><span class="note">26 slots, 43 mods</span></p></li>
+<li data-map="dragontopia" data-name="Dragontopia" data-find="dragontopia dragontopia" data-session="Adult ASA - Dragontopia" data-slots="26" data-mods="38"><img class="art" src="/assets/maps/dragontopia.svg" alt="" width="320" height="200" loading="lazy">
+<div class="who"><h2><a href="/servers/dragontopia">Dragontopia</a></h2><p class="note">You need to own the paid Dragontopia expansion.</p></div>
+<div class="sess"><code>Adult ASA - Dragontopia</code><button class="btn go" type="button" data-copy="Adult ASA - Dragontopia"><span data-copy-label aria-live="polite">Copy</span></button></div>
+<p class="load"><b data-map-count>26 slots</b><span class="note">26 slots, 38 mods</span></p></li></ul>
+<p class="sub" data-map-empty hidden>No map matches that. Clear the search to see all 12.</p>
+<p class="sub">You need the server password from #ark-server-info in our Discord. <a class="link" href="/join">See how to join</a>.</p>
+</div></section>
+</main>
+<footer class="ftr"><div class="wrap">
+<a class="brand" href="/" aria-label="Adult ASA home"><img src="/assets/logo-60.webp" srcset="/assets/logo-60.webp 1x, /assets/logo-120.webp 2x, /assets/logo-180.webp 3x" alt="" width="60" height="60"><span><b>Adult ASA</b><span>Your ARK, Your Adventure.</span></span></a>
+<nav aria-label="Footer"><a href="/servers">Servers</a><a href="/join">Join</a><a href="/rates">Rates</a><a href="/rules">Rules</a><a href="/faq">FAQ</a><a href="/meet-the-players">Player profiles</a><a href="/contribute">Support Adult ASA</a><a href="/recovery">Get help</a><a href="https://discord.gg/adultasa">Discord · 18+</a></nav>
+<p class="note">Independent community server. Not affiliated with Studio Wildcard.</p>
+</div></footer>
+<div class="barpos"><nav class="bar" aria-label="Quick links">
+<a href="/servers" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6.5V20l6-2.5L15 20l6-2.5V4l-6 2.5L9 4ZM9 4v13.5M15 6.5V20"/></svg>Maps</a>
+<a href="/guides"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4ZM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6Z"/></svg>Guides</a>
+<a href="/#rexy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4ZM8 10h.01M12 10h.01M16 10h.01"/></svg>Ask Rexy</a>
+<a href="/playtime"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h5v9M9.5 20V5h5v15M15 20v-6h5v6M3 20h18"/></svg>Leaders</a>
+<details class="more"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="shut">More</span><span class="open">Close</span></summary>
+<div class="sheet"><a href="/servers">Servers<span>12 maps</span></a><a href="/join">How to join<span>Four steps</span></a><a href="/mods">Mods<span>47 mods</span></a><a href="/rules">Rules<span>Discord and in-game</span></a><a href="/meet-the-players">Player profiles<span>Search survivors</span></a><a href="/community">Community<span>Markets, shop, casino</span></a><a href="/contribute">Support Adult ASA<span>Donor rewards</span></a><a href="/recovery">Get help<span>Report an in-game bug loss</span></a><a class="btn go" href="https://discord.gg/adultasa">Join Discord · 18+</a></div></details>
+</nav></div>
+</body>
+</html>

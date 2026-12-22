@@ -1,0 +1,593 @@
+{
+ "source": "Adult ASA player FAQ, approved December 22, 2026",
+ "rexyButtons": [
+  {
+   "id": "join",
+   "ask": "Rexy, how do I join?"
+  },
+  {
+   "id": "starter-kit",
+   "ask": "Rexy, how do I get my starter kit?"
+  },
+  {
+   "id": "rates",
+   "ask": "Rexy, what are the rates?"
+  },
+  {
+   "id": "breeding",
+   "ask": "Rexy, what mods affect breeding?"
+  },
+  {
+   "id": "earn-rubies",
+   "ask": "Rexy, how do I earn rubies?"
+  },
+  {
+   "id": "track-creatures",
+   "ask": "Rexy, how does the Der Dino Finder work?"
+  },
+  {
+   "id": "move-maps",
+   "ask": "Rexy, how do I transfer to another map?"
+  },
+  {
+   "id": "wipe",
+   "ask": "Rexy, when is the next wipe?"
+  }
+ ],
+ "sections": [
+  {
+   "id": "joining",
+   "title": "Joining and getting started",
+   "items": [
+    {
+     "id": "join",
+     "question": "How do I join?",
+     "answer": [
+      {
+       "steps": [
+        "Join the [Adult ASA Discord](https://discord.gg/adultasa). You must be 18 or older.",
+        "Read the rules, then get the server password from #ark-server-info.",
+        "Open ARK: Survival Ascended, go to the server browser and choose **Unofficial**.",
+        "Search **Adult ASA** and turn on **Show Password Protected Servers**.",
+        "Pick a map and enter the password."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "find-servers",
+     "question": "Why can’t I find the servers?",
+     "answer": [
+      {
+       "p": "Check that you’re in ARK: Survival Ascended, not Survival Evolved. Then make sure you’re on **Unofficial**, **Show Password Protected Servers** is on and no map filter is set. If they still don’t show, check Server Status in Discord. Every map restarts at 6 AM Central."
+      }
+     ]
+    },
+    {
+     "id": "why-password",
+     "question": "Why is there a password?",
+     "answer": [
+      {
+       "p": "It makes sure everyone joins the Discord and reads the rules first. It also helps staff follow up when something goes wrong."
+      }
+     ]
+    },
+    {
+     "id": "pve-crossplay",
+     "question": "Is it PvE or PvP? Is it crossplay?",
+     "answer": [
+      {
+       "p": "PvE, with crossplay. Xbox, PlayStation and PC survivors all play together."
+      }
+     ]
+    },
+    {
+     "id": "mods-download",
+     "question": "Do I have to download the mods?",
+     "answer": [
+      {
+       "p": "Yes. Every map uses mods, and the game downloads them the first time you join, so that first load takes longer. If you see a mod services error, restart the game and try again."
+      }
+     ]
+    },
+    {
+     "id": "maps",
+     "question": "Which maps can I play on?",
+     "answer": [
+      {
+       "p": "There are {mapCount}: {mapNames}."
+      }
+     ]
+    },
+    {
+     "id": "dlc",
+     "question": "Do I need to buy any DLC?",
+     "answer": [
+      {
+       "p": "Most maps are free with the base game. Four work differently:"
+      },
+      {
+       "list": [
+        "**Lost Colony** and **Dragontopia:** you need to own the paid expansion.",
+        "**Bjarnheim:** the map is a free mod, but it needs Lost Colony.",
+        "**Astraeos:** free to join. Without the paid version you’ll be missing about 30% of the map, a few creatures and the graphics updates."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "starter-kit",
+     "question": "Is there a starter kit?",
+     "answer": [
+      {
+       "p": "Yes. Open the radial menu, then choose **Simple Trade → Global Market → Starter Kit**."
+      },
+      {
+       "list": [
+        "**Xbox:** hold X",
+        "**PlayStation:** hold Square",
+        "**PC:** hold R"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bring-character",
+     "question": "Can I bring my character, creatures or items from another server?",
+     "answer": [
+      {
+       "p": "No. Everyone starts fresh on Adult ASA."
+      }
+     ]
+    },
+    {
+     "id": "activity",
+     "question": "How active is the server?",
+     "answer": [
+      {
+       "p": "The home page shows how many survivors are playing right now, plus the average for the last 7 days."
+      }
+     ]
+    },
+    {
+     "id": "server-age",
+     "question": "How long has Adult ASA been around?",
+     "answer": [
+      {
+       "p": "Since October 2025."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "creatures",
+   "title": "Rates, creatures and breeding",
+   "items": [
+    {
+     "id": "rates",
+     "question": "Are the rates boosted?",
+     "answer": [
+      {
+       "p": "Yes, on every map."
+      },
+      {
+       "table": [
+        [
+         "Setting",
+         "Rate"
+        ],
+        [
+         "XP",
+         "{xp}"
+        ],
+        [
+         "Harvesting",
+         "{harvest}"
+        ],
+        [
+         "Taming",
+         "{taming}"
+        ],
+        [
+         "Mating speed",
+         "{mating}"
+        ],
+        [
+         "Egg hatching",
+         "{hatching}"
+        ],
+        [
+         "Baby growth",
+         "{maturation}"
+        ],
+        [
+         "Crop growth",
+         "{crops}"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "id": "wild-level",
+     "question": "What is the highest wild level?",
+     "answer": [
+      {
+       "p": "We run difficulty {difficulty}, so wild creatures go higher than on official servers."
+      },
+      {
+       "table": [
+        [
+         "Creature",
+         "Highest wild level"
+        ],
+        [
+         "Most creatures",
+         "180"
+        ],
+        [
+         "Tek creatures",
+         "216"
+        ],
+        [
+         "Wyverns",
+         "228"
+        ],
+        [
+         "Crystal Wyverns",
+         "270"
+        ],
+        [
+         "Shinies",
+         "{shinyMax}"
+        ]
+       ]
+      },
+      {
+       "p": "A perfect tame takes a level 180 creature to 269."
+      }
+     ]
+    },
+    {
+     "id": "breeding",
+     "question": "How does breeding work?",
+     "answer": [
+      {
+       "p": "Pair a male and a female, turn mating on and have food ready. Babies grow at {maturation}, but they still eat at the normal rate, so watch them. Care requests come quickly, and anyone can cuddle a baby."
+      },
+      {
+       "p": "**Turn mating off before you log out.** Offline breeding is never allowed. If yours disrupts the server, staff will remove all your creatures."
+      }
+     ]
+    },
+    {
+     "id": "propagator-mutator",
+     "question": "What do the CS Propagator and CS Mutator do?",
+     "answer": [
+      {
+       "p": "The Propagator breeds creatures while they stay in cryo storage. Link it to a CS Hatchery and turn on sending eggs, and it moves the eggs for you. The Mutator is for raising mutation counts."
+      }
+     ]
+    },
+    {
+     "id": "track-creatures",
+     "question": "What is the best way to track creatures?",
+     "answer": [
+      {
+       "list": [
+        "**For Shinies:** open your inventory, choose **AAT Menu → Wild Dinos**, find the creature and click the GPS pin.",
+        "**For traits and stats:** open your map and click **Open Finder** at the bottom right. This is the Der Dino Finder."
+       ]
+      },
+      {
+       "p": "You can also craft a Shiny tracker in your inventory."
+      }
+     ]
+    },
+    {
+     "id": "tame-shinies",
+     "question": "Can I tame Shinies?",
+     "answer": [
+      {
+       "p": "Yes. Each one stays for up to four hours, and the Shiny alerts channel in Discord shows them as they appear. You can’t set an alert for one species yet."
+      }
+     ]
+    },
+    {
+     "id": "shiny-essence",
+     "question": "What is raw Shiny essence for?",
+     "answer": [
+      {
+       "p": "It makes Shiny prods and spear bolts, which pull the essence out of special Shinies such as Dazzling or Burning."
+      },
+      {
+       "steps": [
+        "Kill Enraged creatures to collect raw Shiny essence.",
+        "Craft a prod or a spear bolt.",
+        "Hit the special Shiny with it, then kill the Shiny before the timer runs out.",
+        "Use the essence on one of your own Shinies."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "griffins",
+     "question": "Where can I find Griffins?",
+     "answer": [
+      {
+       "p": "Scorched Earth, Ragnarok, Astraeos and Dragontopia."
+      }
+     ]
+    },
+    {
+     "id": "creature-colors",
+     "question": "How do I change a creature’s colors?",
+     "answer": [
+      {
+       "p": "Use a Dino Color Token. You can craft one for {colorTokenRubies} Simple Rubies plus other materials, and contribution rewards include them too."
+      }
+     ]
+    },
+    {
+     "id": "cryo-gun",
+     "question": "Is there a gun to cryo creatures from a distance?",
+     "answer": [
+      {
+       "p": "Yes, it’s called the Cryo Gun."
+      }
+     ]
+    },
+    {
+     "id": "remove-creatures",
+     "question": "How do I get rid of creatures I don’t want?",
+     "answer": [
+      {
+       "p": "Use the CS Gun: open its radial menu and choose **Dino**. A cryo terminal works too."
+      }
+     ]
+    },
+    {
+     "id": "auto-names",
+     "question": "How do I turn off automatic names?",
+     "answer": [
+      {
+       "p": "Craft the Name That Dino poster. Its menu turns names on or off for tames and babies."
+      }
+     ]
+    },
+    {
+     "id": "spyglass-outline",
+     "question": "How do I turn on the Awesome Spyglass outline?",
+     "answer": [
+      {
+       "p": "Open the radial menu, go to the Awesome Spyglass menu and choose **Enable Outline** or **Creature Outline**."
+      }
+     ]
+    },
+    {
+     "id": "cave-flying",
+     "question": "Can I fly in caves?",
+     "answer": [
+      {
+       "p": "In some of them. Others will dismount you, so be ready to walk."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "economy",
+   "title": "Rubies, shops, bosses and travel",
+   "items": [
+    {
+     "id": "earn-rubies",
+     "question": "How do I earn Simple Rubies?",
+     "answer": [
+      {
+       "p": "You get {rubyAmount} every {rubyMinutes} minutes you play. You also earn them from kills, bosses, beaver dams and loot drops. Shinies, Astrals and Enraged creatures count too."
+      }
+     ]
+    },
+    {
+     "id": "buy-market",
+     "question": "How do I buy from the market?",
+     "answer": [
+      {
+       "p": "Open the radial menu and choose **Simple Trade → Global Market**. Pick what you want, hit buy and confirm. You don’t have to meet the seller."
+      }
+     ]
+    },
+    {
+     "id": "shop-difference",
+     "question": "What’s the difference between the Admin Shop and player shops?",
+     "answer": [
+      {
+       "p": "The Admin Shop offers every creature in the game. Player shops are run by survivors, who set their own prices."
+      }
+     ]
+    },
+    {
+     "id": "sell-currency",
+     "question": "Can I ask for something other than Rubies when I sell?",
+     "answer": [
+      {
+       "p": "Yes. When you enter your price, click **Simple Rubies** on the right to pick another currency, such as element."
+      }
+     ]
+    },
+    {
+     "id": "breed-bought",
+     "question": "Can I breed creatures I buy?",
+     "answer": [
+      {
+       "p": "Check the description before you buy. It says whether the creature is fertile or spayed."
+      }
+     ]
+    },
+    {
+     "id": "casino",
+     "question": "Where is the casino?",
+     "answer": [
+      {
+       "p": "The casino is on Valguero."
+      }
+     ]
+    },
+    {
+     "id": "boss-packs",
+     "question": "What are boss packs?",
+     "answer": [
+      {
+       "p": "A boss pack holds everything you need to start one boss fight, in a single item you can move between maps. Make them in the CS Tribute Terminal. You still have to beat the boss to earn its loot."
+      }
+     ]
+    },
+    {
+     "id": "move-maps",
+     "question": "How do I move to another map?",
+     "answer": [
+      {
+       "p": "Use an obelisk or an Awesome Teleporter and choose the map. Cryo your creatures first, including shoulder pets, because anything left out stays behind. What you carry comes with you."
+      },
+      {
+       "p": "Genesis 1 has no obelisks, so bring a teleporter and its remote."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rules-help",
+   "title": "Rules, wipes and help",
+   "items": [
+    {
+     "id": "wipe",
+     "question": "When does the server wipe?",
+     "answer": [
+      {
+       "p": "There’s one full wipe every November. Everyone starts fresh, and nothing in game carries over. The exact date will be announced once it’s set."
+      }
+     ]
+    },
+    {
+     "id": "restart-time",
+     "question": "When do the maps restart?",
+     "answer": [
+      {
+       "p": "Every map restarts daily at 6 AM Central. That’s separate from the November wipe."
+      }
+     ]
+    },
+    {
+     "id": "base-limit",
+     "question": "How many bases can my tribe have?",
+     "answer": [
+      {
+       "p": "One base per map, plus one mega base across the whole cluster."
+      }
+     ]
+    },
+    {
+     "id": "cave-building",
+     "question": "Can I build in a cave?",
+     "answer": [
+      {
+       "p": "Yes, as long as artifact paths, Explorer Notes, travel routes and choke points stay clear."
+      }
+     ]
+    },
+    {
+     "id": "creature-limit",
+     "question": "How many creatures can I leave out?",
+     "answer": [
+      {
+       "p": "No more than {creatureCap} while you’re offline. Cryo the rest."
+      }
+     ]
+    },
+    {
+     "id": "inactivity",
+     "question": "I’ll be away for a while. Will I lose my base?",
+     "answer": [
+      {
+       "p": "Bases are cleared after 30 days away. If you need longer, ask staff in Discord before you go and include your tribe name and map. Depending on how active you’ve been, they can extend it to between 60 and 90 days."
+      }
+     ]
+    },
+    {
+     "id": "abandoned-base",
+     "question": "Someone is blocking a spot with an empty base. What can I do?",
+     "answer": [
+      {
+       "p": "Open a ticket in Discord with the map and location. Staff will check it, and if it’s abandoned they can clear it."
+      }
+     ]
+    },
+    {
+     "id": "lost-items",
+     "question": "Can staff replace something I lost?",
+     "answer": [
+      {
+       "p": "Only if an in-game bug caused it. Send a report with the map, the time and what happened. Staff review each one, but a replacement isn’t guaranteed."
+      }
+     ]
+    },
+    {
+     "id": "performance",
+     "question": "How do I make the game run smoother?",
+     "answer": [
+      {
+       "p": "Turn on **Console Access** under Settings, Advanced. Open the console and paste this line. It’s enough for most players:"
+      },
+      {
+       "code": "r.VolumetricCloud 0 | r.VolumetricFog 0"
+      },
+      {
+       "p": "If you need more, this trades looks for speed:"
+      },
+      {
+       "code": "grass.enable 0 | r.ContactShadows 0 | r.DynamicGlobalIlluminationMethod 2 | r.Nanite.MaxPixelsPerEdge 4 | r.Shadow.CSM.MaxCascades 0 | r.ShadowQuality 0 | r.VolumetricCloud 0 | r.VolumetricFog 0 | r.Water.SingleLayer.Reflection 0"
+      }
+     ]
+    },
+    {
+     "id": "see-playtime",
+     "question": "How do I see my playtime?",
+     "answer": [
+      {
+       "p": "Find your survivor name on the [playtime leaderboard](/playtime)."
+      }
+     ]
+    },
+    {
+     "id": "link-name",
+     "question": "How do I link my ARK name to Discord?",
+     "answer": [
+      {
+       "p": "While you’re online in game, copy your name exactly as Server Status shows it. Then use `/link` in Discord and put it in the `player` field."
+      }
+     ]
+    },
+    {
+     "id": "ask-rexy",
+     "question": "How do I ask Rexy something?",
+     "answer": [
+      {
+       "p": "Start your Discord message with **Rexy**, then ask. You don’t need to tag the bot."
+      }
+     ]
+    },
+    {
+     "id": "contribute",
+     "question": "How can I contribute?",
+     "answer": [
+      {
+       "p": "Contributions are optional and help keep the servers running. You can give through [Ko-fi](https://ko-fi.com/adultasa), and the contribution info channel in Discord lists the rewards."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
