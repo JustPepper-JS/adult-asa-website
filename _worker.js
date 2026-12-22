@@ -33,7 +33,8 @@ const CONTROL_QUERY = new Map([
   ['/control/api/observatory/creature-events',new Set(['cluster','map','type','name','offset','limit'])],
   ['/control/api/observatory/dinos',new Set(['serviceId'])],
 ]);
-const COMMUNITY_ROUTES = new Set(['/api/community/players','/api/community/players/history']);
+const PLAYTIME_ROUTE = '/api/community/playtime';
+const COMMUNITY_ROUTES = new Set(['/api/community/players','/api/community/players/history',PLAYTIME_ROUTE]);
 const STATUS_ROUTES = new Map([
   ['/api/status', 'legacy'], ['/api/status/legacy', 'legacy'], ['/api/status/limited', 'limited'],
 ]);
@@ -42,6 +43,7 @@ const PUBLIC_FILES = new Set([
   '/assets/site.css', '/assets/site.js', '/assets/players.css', '/assets/players.js',
   '/assets/players-directory.json', '/assets/icon.svg', '/assets/mod-catalog.json',
   '/assets/recovery.js','/assets/recovery.css',
+  '/playtime.html','/assets/playtime.js','/assets/playtime.css',
   '/robots.txt', '/sitemap.xml',
 ]);
 // Historic public screens included identifiable movement and unused placeholder tools.
@@ -152,6 +154,7 @@ function isRemovableTrackingQuery(url) {
 }
 function validCommunityQuery(url){
   if(url.search.length>220)return false;
+  if(url.pathname===PLAYTIME_ROUTE)return !url.search||/^\?season=[1-9][0-9]{0,2}$/.test(url.search);
   const history=url.pathname==='/api/community/players/history';
   const allowed=new Set(history?['id','page']:['page','q','cluster']);
   const seen=new Set();
@@ -394,6 +397,29 @@ export function projectPublicHistory(raw){
     page:raw.page,pageSize:80,totalPages:raw.totalPages,mapTotals,events};
 }
 
+// Season playtime list: rank, in-game name and time only.
+function projectSeason(row){
+  if(!row||!intWithin(row.number,999)||row.number<1||typeof row.current!=='boolean'||
+    safeIso(row.startedAt)===undefined||safeIso(row.endedAt)===undefined)
+    throw Error('Invalid season');
+  return {number:row.number,current:row.current,startedAt:row.startedAt,endedAt:row.endedAt};
+}
+export function projectPlaytime(raw){
+  if(!raw||typeof raw!=='object'||raw.schema!=='adult-asa.community.v1.playtime'||
+    !raw.updatedAt||safeIso(raw.updatedAt)===undefined||!intWithin(raw.totalPlayers,1000000)||
+    !Array.isArray(raw.players)||raw.players.length>5000||raw.players.length>raw.totalPlayers||
+    !Array.isArray(raw.seasons)||raw.seasons.length>200)
+    throw Error('Invalid season playtime');
+  const players=raw.players.map((row,index)=>{
+    if(!row||row.rank!==index+1||!publicName(row.name)||!intWithin(row.seconds,1e10)||
+      (index&&row.seconds>raw.players[index-1].seconds))
+      throw Error('Invalid playtime row');
+    return {rank:row.rank,name:row.name,seconds:row.seconds};
+  });
+  return {schema:raw.schema,updatedAt:raw.updatedAt,season:projectSeason(raw.season),
+    seasons:raw.seasons.map(projectSeason),totalPlayers:raw.totalPlayers,players};
+}
+
 export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000, now = Date.now } = {}) {
   return async function handle(request, env) {
     const url = new URL(request.url), pathname = url.pathname;
@@ -470,8 +496,8 @@ export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000,
           if(upstream.status!==200||!/^application\/json\b/i.test(upstream.headers.get('Content-Type')||''))
             return errorResponse('UPSTREAM_UNAVAILABLE',502);
           const raw=JSON.parse(new TextDecoder().decode(bytes));
-          const projected=pathname==='/api/community/players'?
-            projectPublicRoster(raw):projectPublicHistory(raw);
+          const projected=pathname===PLAYTIME_ROUTE?projectPlaytime(raw):
+            pathname==='/api/community/players'?projectPublicRoster(raw):projectPublicHistory(raw);
           return new Response(request.method==='HEAD'?null:JSON.stringify(projected),{
             status:200,headers:secureHeaders({'Content-Type':'application/json; charset=utf-8'}),
           });
@@ -505,7 +531,8 @@ export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000,
     if (LEGACY_REDIRECTS.has(pathname)) return redirect(LEGACY_REDIRECTS.get(pathname));
     const file = pathname === '/' ? '/index.html' : pathname === '/admin' ? '/admin.html'
       : pathname === '/servers' ? '/servers.html' : pathname === '/meet-the-players' ? '/meet-the-players.html'
-      : pathname === '/mods' ? '/mods.html' : pathname === '/recovery' ? '/recovery.html' : pathname;
+      : pathname === '/mods' ? '/mods.html' : pathname === '/recovery' ? '/recovery.html'
+      : pathname === '/playtime' ? '/playtime.html' : pathname;
     if (!PUBLIC_FILES.has(file)) return errorResponse('NOT_FOUND', 404);
     try {
       const assetURL = new URL(file, url.origin);
@@ -521,7 +548,7 @@ export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000,
       if (response.status !== 200) return errorResponse('ASSET_UNAVAILABLE', 404);
       const headers = secureHeaders(response.headers);
       if (file === '/admin.html') { headers.set('Content-Security-Policy', CSP); headers.set('X-Robots-Tag', 'noindex'); }
-      else if (['/index.html', '/servers.html', '/meet-the-players.html', '/mods.html', '/recovery.html'].includes(file)) headers.set('Content-Security-Policy', PUBLIC_CSP);
+      else if (['/index.html', '/servers.html', '/meet-the-players.html', '/mods.html', '/recovery.html', '/playtime.html'].includes(file)) headers.set('Content-Security-Policy', PUBLIC_CSP);
       return new Response(request.method === 'HEAD' ? null : response.body, { status: 200, headers });
     } catch (_) { return errorResponse('ASSET_UNAVAILABLE', 503); }
   };
