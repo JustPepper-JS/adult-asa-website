@@ -56,8 +56,8 @@ function home(site) {
 <h1>Your ARK,<br>Your Adventure.</h1>
 <p>A PvE crossplay community for adults, across ${total} ARK: Survival Ascended maps. Play at your own pace, even when life gets busy.</p>
 <div class="row">${discordButton()}<a class="btn" href="#maps">Pick a map</a></div>
-<div class="now"><span class="count"><i class="dot" data-live="dot"></i><span data-live="total">${total} maps, one community</span></span>${average('avg')}</div>
-<p class="small"><a class="link" href="/rules">Read the rules</a> before you join.</p>
+<div class="status"><div class="now"><span class="count"><i class="dot" data-live="dot"></i><span data-live="total">${total} maps, one community</span></span>${average('avg')}</div>
+<p class="small"><a class="link" href="/rules">Read the rules</a> before you join.</p></div>
 </div></div></section>
 ${rateStrip(data.rates)}
 <section class="band" id="maps"><div class="wrap">

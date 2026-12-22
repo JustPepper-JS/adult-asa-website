@@ -144,7 +144,8 @@ textarea.field { resize: vertical; line-height: 1.5; }
 .hero .wrap { position: relative; padding-top: 68px; padding-bottom: 220px; }
 .hero .copy { max-width: 700px; display: flex; flex-direction: column; gap: 22px; }
 .hero .copy > p:not(.small) { font-size: 20px; max-width: 46ch; color: #e2f1f8; }
-.now { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.status { display: flex; flex-direction: column; gap: 22px; }
+.now { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
 .count { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; }
 .dot { width: 11px; height: 11px; border-radius: 50%; background: #7d97a5; }
 .dot.on { background: #6be28d; box-shadow: 0 0 0 4px #6be28d38; }
@@ -410,7 +411,7 @@ form label + .note { margin-bottom: 8px; }
   .hero .wrap { padding-top: 28px; padding-bottom: 222px; }
   .hero .copy { gap: 16px; }
   .hero .copy > p:not(.small) { font-size: 18px; }
-  .now { min-height: 64px; align-content: flex-start; }
+  .status { gap: 12px; min-height: 102px; } /* room for the average on its own line */
   #playtime-title { min-height: 2.16em; }
   .rates .wrap { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; }
   .rates b, .rates.strong b { font-size: 32px; }

@@ -25,6 +25,11 @@ test('totals come from the whole roster and the map filter reloads it',()=>{
   assert.match(js,/filter\.addEventListener\('change',\(\)=>load\(true\)\)/);
   assert.match(js,/filter\.value!=='all'/);
 });
+test('an empty Limited history is left out instead of shown as 0',()=>{
+  assert.match(html,/<div hidden><dt>Seen on the retired Limited maps<\/dt>/);
+  assert.match(js,/const limited=totals\.limited>0;/);
+  assert.match(js,/filter\(m=>m\.firstObservedAt\)/);
+});
 test('moves say how we know, and never repeat fields we did not ask for',()=>{
   const move={type:'transfer',fromCluster:'legacy',fromMap:'Scorched Earth',toCluster:'limited',toMap:'Astraeos',inferred:true,
     occurredAt:'2026-10-20T15:00:00.000Z',rconPassword:'DO-NOT-RENDER',platformId:'DO-NOT-RENDER'};

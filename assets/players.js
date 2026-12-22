@@ -125,14 +125,20 @@ async function init(){
       if(element&&Number.isInteger(totals[key]))
         element.textContent=totals[key].toLocaleString();
     }
+    // No Limited records are kept at the moment. Offer that view only when it has someone in it.
+    const limited=totals.limited>0;
+    $('player-total-limited').parentElement.hidden=!limited;
+    const choice=filter.querySelector('[value="limited"]');
+    if(choice)choice.hidden=choice.disabled=!limited;
   }
   function renderCoverage(){
     if(!coveragePanel||!historyCoverage)return;
     const lines=[];
     if(historyCoverage.legacyFirstRecordedAt)lines.push('Our records start on '+day(historyCoverage.legacyFirstRecordedAt)+'.');
     if(historyCoverage.mapTimeStartedAt)lines.push('Favorite maps count time since '+day(historyCoverage.mapTimeStartedAt)+'.');
-    if(historyCoverage.mapTimeAvailability==='unavailable')lines.push('Favorite maps aren’t updating right now.');
-    if((historyCoverage.limited||[]).length)lines.push('The Limited maps have closed. Their history stays here: '+historyCoverage.limited.map(m=>m.map).join(', ')+'.');
+    else lines.push('Favorite maps are worked out from recorded sessions.');
+    const limited=(historyCoverage.limited||[]).filter(m=>m.firstObservedAt).map(m=>m.map);
+    if(limited.length)lines.push('The Limited maps have closed. Their history stays here: '+limited.join(', ')+'.');
     coveragePanel.replaceChildren(...lines.map(line=>node('p','',line)));
   }
   function render(){
