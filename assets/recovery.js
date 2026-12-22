@@ -13,7 +13,8 @@
     event.preventDefault();
     if(button.disabled)return;
     const get=id=>document.getElementById(id).value.trim();
-    const description=get('description');
+    // The report service takes one line and no < or >, so a report typed over several lines was refused.
+    const description=get('description').replace(/\s+/g,' ').replaceAll('<','‹').replaceAll('>','›');
     if(!get('survivor-name')||!get('discord-contact')||description.length<15){
       say('Add your in-game name, your Discord username and at least 15 characters about what happened.','problem');
       const missing=['survivor-name','discord-contact','description'].find(id=>get(id).length<(id==='description'?15:1));
