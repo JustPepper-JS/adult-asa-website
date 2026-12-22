@@ -1,113 +1,64 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#081321">
-  <meta name="description" content="Meet the players spending time on Adult ASA and see their recorded ARK activity.">
-  <link rel="canonical" href="https://adult-asa.org/meet-the-players">
-  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/site.css">
-  <link rel="stylesheet" href="/assets/players.css">
-  <script src="/assets/site.js" defer></script>
-  <script src="/assets/players.js" type="module"></script>
-  <title>Meet the Players — Adult ASA</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meet the players | Adult ASA</title>
+<meta name="description" content="Look up Adult ASA survivors and see their recorded hours, favorite maps and visits.">
+<meta name="theme-color" content="#050e17">
+<link rel="canonical" href="https://adult-asa.org/meet-the-players">
+<meta property="og:site_name" content="Adult ASA">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Meet the players | Adult ASA">
+<meta property="og:description" content="Look up Adult ASA survivors and see their recorded hours, favorite maps and visits.">
+<meta property="og:url" content="https://adult-asa.org/meet-the-players">
+<meta property="og:image" content="https://adult-asa.org/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/logo-180.png">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/site.js" defer></script>
+<script src="/assets/players.js" type="module"></script>
 </head>
 <body data-page="meet-players">
-<a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header">
-  <div class="nav-shell container">
-    <a class="brand" href="/" aria-label="Adult ASA home"><span class="brand-icon" aria-hidden="true">A</span><span class="brand-wordmark">ADULT ASA<small>PVE CLUSTER</small></span></a>
-    <button class="menu-button" type="button" aria-controls="primary-nav" aria-expanded="false" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
-    <nav class="main-nav" id="primary-nav" aria-label="Primary navigation">
-      <a href="/">Home</a><a href="/servers">Servers</a><a href="/meet-the-players" aria-current="page">Players</a><a href="/playtime">Playtime</a><a href="/mods">Mods</a><a href="/recovery.html">Get help</a></nav>
-    <a class="nav-admin" href="/admin"><span aria-hidden="true">◇</span> Admin access</a>
-  </div>
-</header>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr"><div class="wrap in">
+<a class="brand" href="/" aria-label="Adult ASA home"><img src="/assets/logo-60.webp" srcset="/assets/logo-60.webp 1x, /assets/logo-120.webp 2x, /assets/logo-180.webp 3x" alt="" width="60" height="60"><span><b>Adult ASA</b><span>PvE Cluster</span></span></a>
+<nav class="nav" aria-label="Main"><a href="/servers">Servers</a><a href="/guides">Guides</a><a href="/mods">Mods</a><a href="/playtime" aria-current="page">Leaderboard</a><a href="/community">Community</a></nav>
+<a class="helpl" href="/recovery">Get help</a>
+<a class="btn go" href="https://discord.gg/adultasa">Join Discord · 18+</a>
+</div></header>
 <main id="main">
-  <section class="players-hero container" aria-labelledby="players-title">
-    <div>
-      <p class="eyebrow">THE PEOPLE BEHIND THE ADVENTURES</p>
-      <h1 id="players-title">Meet the <em>players.</em></h1>
-      <p>Every base has a builder. Every map has a story. Explore the survivors who make Adult ASA home, with recorded map journeys and transfers across both clusters.</p>
-      <div class="players-pills"><span>ARK player records</span><span>Legacy + Limited</span><span>Stories</span></div>
-    </div>
-    <div class="players-art" aria-label="Abstract survivor emblem on a calm dark ocean-blue background" role="img">
-      <span class="players-art-symbol" aria-hidden="true">◇</span>
-      <strong>Same community</strong>
-      <small>Different adventures</small>
-    </div>
-  </section>
-  <section class="container section compact" aria-label="What players can share">
-    <div class="players-intro">
-      <article class="players-explainer">
-        <span class="micro">THE SURVIVORS</span>
-        <h2>Who's been playing?</h2>
-        <p>Browse the in-game names Rexy has tracked, including recorded hours, map visits, and recent activity across Legacy and Limited. The recorded history is not a complete lifetime log.</p>
-      </article>
-      <article class="players-explainer">
-        <span class="micro">THE JOURNEY</span>
-        <h2>What we know so far.</h2>
-        <p>Explore retained map sessions, observed Limited visits and transfer records. A name appearing on another map does not prove a transfer; gaps and untracked history are identified rather than filled in.</p>
-      </article>
-    </div>
-  </section>
-  <section class="container section compact" aria-labelledby="directory-title">
-    <div class="players-head">
-      <div><p class="eyebrow">THE COMMUNITY DIRECTORY</p><h2 id="directory-title">Find a familiar name.</h2></div>
-      <p>Search all in-game names Rexy has retained. Browse map history and transfers with full pagination, not a ten-event preview.</p>
-    </div>
-    <div class="player-counts" aria-label="Total recorded survivor names by cluster">
-      <div class="player-count-card">
-        <span class="player-count-label">Total players</span>
-        <strong id="player-total-all" aria-live="polite">—</strong>
-        <small>Retained in-game names</small>
-      </div>
-      <div class="player-count-card player-count-card-legacy">
-        <span class="player-count-label">Legacy players</span>
-        <strong id="player-total-legacy" aria-live="polite">—</strong>
-        <small>Seen on Legacy maps</small>
-      </div>
-      <div class="player-count-card player-count-card-limited">
-        <span class="player-count-label">Limited players</span>
-        <strong id="player-total-limited" aria-live="polite">—</strong>
-        <small>Seen on Limited maps</small>
-      </div>
-    </div>
-    <p class="player-count-note">Players active in both clusters count in each cluster total, but only once in the overall directory. Totals represent retained in-game names, not verified unique accounts. Some older names have no reliable cluster attribution and therefore appear only in the overall total.</p>
-    <div class="players-filters" role="search" aria-label="Search public player profiles">
-      <label for="player-search">Player name
-        <input id="player-search" type="search" placeholder="Search survivor names" autocomplete="off" maxlength="50">
-      </label>
-      <label for="player-cluster">Cluster
-        <select id="player-cluster">
-          <option value="all">All clusters</option>
-          <option value="legacy">Legacy</option>
-          <option value="limited">Limited</option>
-        </select>
-      </label>
-    </div>
-    <div id="player-coverage" class="player-coverage" aria-label="Player history observation coverage">
-      <h3>Where the records begin</h3>
-      <p>Coverage details are loading. Older game activity cannot be reconstructed when it was never observed.</p>
-    </div>
-    <p id="directory-status" class="player-directory-status" role="status" aria-live="polite">Loading recorded ARK player history…</p>
-    <div class="player-list" id="player-directory" aria-live="polite"></div>
-    <button id="player-load-more" class="button button-secondary player-load-more" type="button" hidden>Load more players</button>
-    <p class="players-footer-note">Favorite map and the gold Limited emblem come from available measured map activity, not a claim about a player's entire lifetime. When tracking cannot establish a favorite or primary cluster, the page says so. Only in-game display names and gameplay observations appear here. Limited named-poll visits indicate observed presence, not independently confirmed login, logout or full session duration. History is limited to records Rexy still retains; a reused player name or an inferred transfer may not identify a unique person. Account IDs, credentials and base coordinates are excluded.</p>
-  </section>
-  <section class="container section compact">
-    <div class="players-cta">
-      <div><p class="eyebrow">KEEP THE ADVENTURE GOING</p><h2>Come say hello.</h2>
-        <p>Join the community on Discord, meet other survivors and discover the next map to explore.</p>
-      </div>
-      <a href="https://discord.gg/adultasa" target="_blank" rel="noopener noreferrer" class="button button-primary">Join the Discord <span aria-hidden="true">↗</span></a>
-    </div>
-  </section>
+<section class="top"><div class="wrap stack loose">
+<div class="row views"><a class="chip" href="/playtime">Leaderboard</a><a class="chip" href="/meet-the-players" aria-current="page">Player profiles</a></div>
+<div class="stack"><h1>Meet the players</h1><p class="sub lead">Look up a survivor to see their recorded hours, favorite map and visits.</p></div>
+<dl class="facts totals"><div><dt>Survivors on record</dt><dd id="player-total-all">–</dd></div><div><dt>Seen on our current maps</dt><dd id="player-total-legacy">–</dd></div><div><dt>Seen on the retired Limited maps</dt><dd id="player-total-limited">–</dd></div></dl>
+<div class="tools" role="search" aria-label="Search player profiles"><div class="grow"><label class="note" for="player-search">Find a survivor</label><input class="field" id="player-search" type="search" placeholder="Name" autocomplete="off" maxlength="50"></div>
+<div><label class="note" for="player-cluster">Played on</label><select class="field" id="player-cluster"><option value="all">Any map</option><option value="legacy">Current maps</option><option value="limited">Retired Limited maps</option></select></div></div>
+<p id="directory-status" class="note" role="status">Loading player profiles…</p>
+<noscript><p>Player profiles need JavaScript.</p></noscript>
+<div class="profiles" id="player-directory"></div>
+<button id="player-load-more" class="btn" type="button" hidden>Show more survivors</button>
+<button id="player-retry" class="btn" type="button" hidden>Try again</button>
+</div></section>
+<section class="band raised"><div class="wrap split"><div class="stack"><h2>About these records</h2></div>
+<div class="prose"><p>A profile is an in-game name, not a verified person. Someone who changed their name can appear twice, and two people can share one.</p><p>We only show what was recorded while tracking was running. Gaps stay blank, so older hours can be missing. Bjarnheim and Dragontopia visits aren’t in the history.</p><div id="player-coverage"></div></div></div></section>
 </main>
-<footer class="site-footer"><div class="container footer-main">
-  <div><a class="brand" href="/"><span class="brand-icon" aria-hidden="true">A</span><span class="brand-wordmark">ADULT ASA<small>PVE CLUSTER</small></span></a><p>ARK PvE. Good people. A fresh start every November.</p></div>
-  <div class="footer-links"><a href="/">Home</a><a href="/servers">Servers</a><a href="/meet-the-players">Meet the Players</a><a href="/mods">Mods</a><a href="/admin">Admin</a><a href="https://discord.gg/adultasa" target="_blank" rel="noopener noreferrer">Discord ↗</a></div>
-</div><div class="container footer-bottom"><span>© 2026 Adult ASA. Independent community server.</span><span>ARK game activity from Rexy’s retained records.</span></div></footer>
+<footer class="ftr"><div class="wrap">
+<a class="brand" href="/" aria-label="Adult ASA home"><img src="/assets/logo-60.webp" srcset="/assets/logo-60.webp 1x, /assets/logo-120.webp 2x, /assets/logo-180.webp 3x" alt="" width="60" height="60"><span><b>Adult ASA</b><span>Your ARK, Your Adventure.</span></span></a>
+<nav aria-label="Footer"><a href="/servers">Servers</a><a href="/join">Join</a><a href="/rates">Rates</a><a href="/rules">Rules</a><a href="/faq">FAQ</a><a href="/meet-the-players">Player profiles</a><a href="/contribute">Support Adult ASA</a><a href="/recovery">Get help</a><a href="https://discord.gg/adultasa">Discord · 18+</a></nav>
+<p class="note">Independent community server. Not affiliated with Studio Wildcard.</p>
+</div></footer>
+<div class="barpos"><nav class="bar" aria-label="Quick links">
+<a href="/servers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6.5V20l6-2.5L15 20l6-2.5V4l-6 2.5L9 4ZM9 4v13.5M15 6.5V20"/></svg>Maps</a>
+<a href="/guides"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4ZM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6Z"/></svg>Guides</a>
+<a href="/#rexy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4ZM8 10h.01M12 10h.01M16 10h.01"/></svg>Ask Rexy</a>
+<a href="/playtime" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h5v9M9.5 20V5h5v15M15 20v-6h5v6M3 20h18"/></svg>Leaders</a>
+<details class="more"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="shut">More</span><span class="open">Close</span></summary>
+<div class="sheet"><a href="/servers">Servers<span>12 maps</span></a><a href="/join">How to join<span>Four steps</span></a><a href="/mods">Mods<span>47 mods</span></a><a href="/rules">Rules<span>Discord and in-game</span></a><a href="/meet-the-players">Player profiles<span>Search survivors</span></a><a href="/community">Community<span>Markets, shop, casino</span></a><a href="/contribute">Support Adult ASA<span>Donor rewards</span></a><a href="/recovery">Get help<span>Report an in-game bug loss</span></a><a class="btn go" href="https://discord.gg/adultasa">Join Discord · 18+</a></div></details>
+</nav></div>
 </body>
 </html>

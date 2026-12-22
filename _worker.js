@@ -1,6 +1,6 @@
 // W1A: explicit public-to-private routing. Discord authorization remains in AASA.
 // This module runs in Cloudflare Pages advanced mode and Workers static assets.
-export const RELEASE = 'W3-live-count-20261222';
+export const RELEASE = 'W4-redesign-20261222';
 export const CANONICAL = 'https://adult-asa.org';
 export const BACKEND = 'https://aasa-discord-bot-v-20-production.up.railway.app';
 const COOKIE_NAMES = new Set(['__Host-rexy_console', '__Host-rexy_oauth']);
@@ -34,19 +34,99 @@ const CONTROL_QUERY = new Map([
   ['/control/api/observatory/dinos',new Set(['serviceId'])],
 ]);
 const PLAYTIME_ROUTE = '/api/community/playtime';
-const COMMUNITY_ROUTES = new Set(['/api/community/players','/api/community/players/history',PLAYTIME_ROUTE]);
+const ACTIVITY_ROUTE = '/api/community/activity';
+const COMMUNITY_ROUTES = new Set(['/api/community/players','/api/community/players/history',PLAYTIME_ROUTE,ACTIVITY_ROUTE]);
 const STATUS_ROUTE = '/api/status';
 // The old Legacy address is an alias of the one Adult ASA answer. Limited is retired.
 const STATUS_ALIASES = new Set([STATUS_ROUTE, '/api/status/legacy']);
 const STATUS_RETIRED = '/api/status/limited';
+// BEGIN GENERATED PAGES: run `npm run build` to change this block.
+const PAGES = new Map([
+  ['/', '/index.html'],
+  ['/servers', '/servers.html'],
+  ['/servers/island', '/servers/island.html'],
+  ['/servers/scorched-earth', '/servers/scorched-earth.html'],
+  ['/servers/aberration', '/servers/aberration.html'],
+  ['/servers/extinction', '/servers/extinction.html'],
+  ['/servers/lost-colony', '/servers/lost-colony.html'],
+  ['/servers/ragnarok', '/servers/ragnarok.html'],
+  ['/servers/valguero', '/servers/valguero.html'],
+  ['/servers/center', '/servers/center.html'],
+  ['/servers/astraeos', '/servers/astraeos.html'],
+  ['/servers/genesis-1', '/servers/genesis-1.html'],
+  ['/servers/bjarnheim', '/servers/bjarnheim.html'],
+  ['/servers/dragontopia', '/servers/dragontopia.html'],
+  ['/join', '/join.html'],
+  ['/rules', '/rules.html'],
+  ['/faq', '/faq.html'],
+  ['/rates', '/rates.html'],
+  ['/guides', '/guides.html'],
+  ['/guides/breeding', '/guides/breeding.html'],
+  ['/guides/crafting', '/guides/crafting.html'],
+  ['/guides/maintenance', '/guides/maintenance.html'],
+  ['/mods', '/mods.html'],
+  ['/mods/912815', '/mods/912815.html'],
+  ['/mods/927090', '/mods/927090.html'],
+  ['/mods/928501', '/mods/928501.html'],
+  ['/mods/928548', '/mods/928548.html'],
+  ['/mods/928621', '/mods/928621.html'],
+  ['/mods/928708', '/mods/928708.html'],
+  ['/mods/928793', '/mods/928793.html'],
+  ['/mods/928824', '/mods/928824.html'],
+  ['/mods/929110', '/mods/929110.html'],
+  ['/mods/929299', '/mods/929299.html'],
+  ['/mods/929785', '/mods/929785.html'],
+  ['/mods/930025', '/mods/930025.html'],
+  ['/mods/930366', '/mods/930366.html'],
+  ['/mods/931626', '/mods/931626.html'],
+  ['/mods/931874', '/mods/931874.html'],
+  ['/mods/932225', '/mods/932225.html'],
+  ['/mods/935408', '/mods/935408.html'],
+  ['/mods/940786', '/mods/940786.html'],
+  ['/mods/940975', '/mods/940975.html'],
+  ['/mods/941697', '/mods/941697.html'],
+  ['/mods/947033', '/mods/947033.html'],
+  ['/mods/947982', '/mods/947982.html'],
+  ['/mods/948965', '/mods/948965.html'],
+  ['/mods/950914', '/mods/950914.html'],
+  ['/mods/953154', '/mods/953154.html'],
+  ['/mods/959521', '/mods/959521.html'],
+  ['/mods/979379', '/mods/979379.html'],
+  ['/mods/988598', '/mods/988598.html'],
+  ['/mods/992510', '/mods/992510.html'],
+  ['/mods/1015955', '/mods/1015955.html'],
+  ['/mods/1022167', '/mods/1022167.html'],
+  ['/mods/1056780', '/mods/1056780.html'],
+  ['/mods/1072821', '/mods/1072821.html'],
+  ['/mods/1163881', '/mods/1163881.html'],
+  ['/mods/1177331', '/mods/1177331.html'],
+  ['/mods/1179640', '/mods/1179640.html'],
+  ['/mods/1298289', '/mods/1298289.html'],
+  ['/mods/1319129', '/mods/1319129.html'],
+  ['/mods/1376189', '/mods/1376189.html'],
+  ['/mods/1380284', '/mods/1380284.html'],
+  ['/mods/1445744', '/mods/1445744.html'],
+  ['/mods/1603078', '/mods/1603078.html'],
+  ['/community', '/community.html'],
+  ['/contribute', '/contribute.html'],
+  ['/playtime', '/playtime.html'],
+  ['/meet-the-players', '/meet-the-players.html'],
+  ['/recovery', '/recovery.html'],
+]);
+// END GENERATED PAGES
+const MAP_ART = ['island', 'scorched-earth', 'aberration', 'extinction', 'lost-colony', 'ragnarok', 'valguero',
+  'center', 'astraeos', 'genesis-1', 'bjarnheim', 'dragontopia'].map(key => `/assets/maps/${key}.svg`);
+// Fonts and pictures rarely change, so browsers may keep them for a day.
+const CACHED_FILES = new Set([
+  '/assets/fonts/archivo.woff2', '/assets/logo-60.webp', '/assets/logo-120.webp', '/assets/logo-180.webp',
+  '/assets/logo-180.png', '/assets/favicon.png', '/assets/share.png', ...MAP_ART,
+]);
 const PUBLIC_FILES = new Set([
-  '/index.html', '/servers.html', '/meet-the-players.html', '/mods.html', '/admin.html', '/recovery.html', '/gateway.css',
-  '/assets/site.css', '/assets/site.js', '/assets/players.css', '/assets/players.js',
-  '/assets/players-directory.json', '/assets/icon.svg', '/assets/mod-catalog.json',
-  '/assets/recovery.js','/assets/recovery.css',
-  '/playtime.html','/assets/playtime.js','/assets/playtime.css',
+  ...PAGES.values(), ...CACHED_FILES, '/admin.html', '/gateway.css',
+  '/assets/site.css', '/assets/site.js', '/assets/players.js', '/assets/playtime.js', '/assets/recovery.js',
   '/robots.txt', '/sitemap.xml',
 ]);
+const PAGE_FILES = new Set(PAGES.values());
 // Historic public screens included identifiable movement and unused placeholder tools.
 // De-link and reject their assets; offer only safe public destinations.
 const LEGACY_REDIRECTS = new Map([
@@ -77,6 +157,17 @@ function errorResponse(code, status) {
   return new Response(JSON.stringify({ error: code }), {
     status, headers: secureHeaders({ 'Content-Type': 'application/json; charset=utf-8' }),
   });
+}
+// People who follow a bad link get a page. Everything else gets the plain error.
+async function notFound(request, env, url) {
+  if (!(request.headers.get('Accept') || '').includes('text/html')) return errorResponse('NOT_FOUND', 404);
+  try {
+    const page = await env.ASSETS.fetch(new Request(new URL('/404.html', url.origin)));
+    if (page.status !== 200) return errorResponse('NOT_FOUND', 404);
+    const headers = secureHeaders(page.headers);
+    headers.set('Content-Security-Policy', PUBLIC_CSP);
+    return new Response(request.method === 'HEAD' ? null : page.body, { status: 404, headers });
+  } catch (_) { return errorResponse('NOT_FOUND', 404); }
 }
 function redirect(path) {
   return new Response(null, { status: 302, headers: secureHeaders({ Location: path }) });
@@ -155,6 +246,7 @@ function isRemovableTrackingQuery(url) {
 }
 function validCommunityQuery(url){
   if(url.search.length>220)return false;
+  if(url.pathname===ACTIVITY_ROUTE)return !url.search;
   if(url.pathname===PLAYTIME_ROUTE)return !url.search||/^\?season=[1-9][0-9]{0,2}$/.test(url.search);
   const history=url.pathname==='/api/community/players/history';
   const allowed=new Set(history?['id','page']:['page','q','cluster']);
@@ -296,7 +388,7 @@ export function projectOwnerHostPreview(raw) {
 // boundary; raw /api/players, /api/heatmap and platform/account data stay closed.
 const CLUSTERS=new Set(['legacy','limited','unknown']);
 const VALID_MAPS=new Set(['The Island','Scorched Earth','Aberration','Extinction',
-  'Genesis','Valguero','Ragnarok','The Center','Astraeos','Lost Colony','Unknown']);
+  'Genesis','Valguero','Ragnarok','The Center','Astraeos','Lost Colony','Bjarnheim','Dragontopia','Unknown']);
 function safeIso(value){
   if(value===null)return null;
   return typeof value==='string'&&/^(?:20\d{2})-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value)&&
@@ -466,6 +558,19 @@ export function projectPlaytime(raw){
     seasons:raw.seasons.map(projectSeason),totalPlayers:raw.totalPlayers,players};
 }
 
+// Average players online at once over 7 days. A number appears only once every
+// map has six full days of readings; until then the page shows no average.
+export function projectActivity(raw){
+  if(!raw||typeof raw!=='object'||raw.schemaVersion!=='adult-asa.community.v1.activity'||
+    !['ready','collecting'].includes(raw.status)||raw.maps!==STATUS_MAPS.length||
+    !raw.windowEnd||safeIso(raw.windowEnd)===undefined||!intWithin(raw.hoursCovered,168))
+    throw Error('Invalid activity average');
+  const ready=raw.status==='ready'&&raw.hoursCovered>=144;
+  if(ready&&(typeof raw.averageOnline!=='number'||!(raw.averageOnline>=0&&raw.averageOnline<=270)))
+    throw Error('Invalid activity average');
+  return {status:ready?'ready':'collecting',averageOnline:ready?raw.averageOnline:null,windowEnd:raw.windowEnd};
+}
+
 export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000, now = Date.now } = {}) {
   return async function handle(request, env) {
     const url = new URL(request.url), pathname = url.pathname;
@@ -543,7 +648,7 @@ export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000,
           if(upstream.status!==200||!/^application\/json\b/i.test(upstream.headers.get('Content-Type')||''))
             return errorResponse('UPSTREAM_UNAVAILABLE',502);
           const raw=JSON.parse(new TextDecoder().decode(bytes));
-          const projected=pathname===PLAYTIME_ROUTE?projectPlaytime(raw):
+          const projected=pathname===PLAYTIME_ROUTE?projectPlaytime(raw):pathname===ACTIVITY_ROUTE?projectActivity(raw):
             pathname==='/api/community/players'?projectPublicRoster(raw):projectPublicHistory(raw);
           return new Response(request.method==='HEAD'?null:JSON.stringify(projected),{
             status:200,headers:secureHeaders({'Content-Type':'application/json; charset=utf-8'}),
@@ -576,11 +681,8 @@ export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000,
     }
     if (!['GET', 'HEAD'].includes(request.method)) return errorResponse('METHOD_NOT_ALLOWED', 405);
     if (LEGACY_REDIRECTS.has(pathname)) return redirect(LEGACY_REDIRECTS.get(pathname));
-    const file = pathname === '/' ? '/index.html' : pathname === '/admin' ? '/admin.html'
-      : pathname === '/servers' ? '/servers.html' : pathname === '/meet-the-players' ? '/meet-the-players.html'
-      : pathname === '/mods' ? '/mods.html' : pathname === '/recovery' ? '/recovery.html'
-      : pathname === '/playtime' ? '/playtime.html' : pathname;
-    if (!PUBLIC_FILES.has(file)) return errorResponse('NOT_FOUND', 404);
+    const file = PAGES.get(pathname) || (pathname === '/admin' ? '/admin.html' : pathname);
+    if (!PUBLIC_FILES.has(file)) return notFound(request, env, url);
     try {
       const assetURL = new URL(file, url.origin);
       let response = await env.ASSETS.fetch(new Request(assetURL, { method: request.method }));
@@ -595,7 +697,11 @@ export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000,
       if (response.status !== 200) return errorResponse('ASSET_UNAVAILABLE', 404);
       const headers = secureHeaders(response.headers);
       if (file === '/admin.html') { headers.set('Content-Security-Policy', CSP); headers.set('X-Robots-Tag', 'noindex'); }
-      else if (['/index.html', '/servers.html', '/meet-the-players.html', '/mods.html', '/recovery.html', '/playtime.html'].includes(file)) headers.set('Content-Security-Policy', PUBLIC_CSP);
+      else if (PAGE_FILES.has(file)) headers.set('Content-Security-Policy', PUBLIC_CSP);
+      else if (CACHED_FILES.has(file)) {
+        headers.set('Cache-Control', 'public, max-age=86400');
+        headers.delete('CDN-Cache-Control'); headers.delete('Cloudflare-CDN-Cache-Control');
+      }
       return new Response(request.method === 'HEAD' ? null : response.body, { status: 200, headers });
     } catch (_) { return errorResponse('ASSET_UNAVAILABLE', 503); }
   };

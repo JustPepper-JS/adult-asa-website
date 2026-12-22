@@ -9,38 +9,31 @@ const node=(tag,cls='',value=null)=>{
   if(value!==null)el.textContent=String(value);
   return el;
 };
-const fullCluster=c=>c==='legacy'?'Legacy':c==='limited'?'Limited':'Cluster not established';
+// Everything still running was recorded as "legacy". The Limited maps have closed.
+const place=(cluster,map)=>cluster==='limited'?map+' (retired Limited map)':map;
 const when=iso=>{
   if(!iso)return 'Not recorded';
   const date=new Date(iso);
   return Number.isFinite(date.getTime())?
     date.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}):'Unknown date';
 };
+const day=iso=>new Date(iso).toLocaleDateString('en-US',{timeZone:'America/Chicago',month:'long',day:'numeric',year:'numeric'});
 const hours=number=>Number.isFinite(number)?
-  (Math.round(number*10)/10).toLocaleString(undefined,{maximumFractionDigits:1})+' hours':'Unknown';
+  (Math.round(number*10)/10).toLocaleString(undefined,{maximumFractionDigits:1})+' hours':'Not recorded';
 export function activityDescription(event){
-  if(event?.type==='transfer'){
-    return 'Transfer: '+fullCluster(event.fromCluster)+' / '+event.fromMap+
-      ' → '+fullCluster(event.toCluster)+' / '+event.toMap+
-      ' · '+when(event.occurredAt)+(event.inferred?' · inferred by Rexy':' · observed map switch; identity unverified');
-  }
+  if(event?.type==='transfer')
+    return 'Moved from '+place(event.fromCluster,event.fromMap)+' to '+place(event.toCluster,event.toMap)+
+      ', '+when(event.occurredAt)+(event.inferred?' (worked out from sessions)':' (same name seen on both maps)');
   if(event?.type==='visit'){
-    const end=event.endedAt?when(event.endedAt):'unknown';
-    const reason=event.endedReason==='restart_gap'?'tracker restarted':
-      event.endedReason==='coverage_gap'?'monitoring gap':
-      event.endedReason==='observed_absence'?'not seen in next reliable scan':
-      event.endedReason==='still_observed'?'still seen in latest named scan':'tracking state unknown';
-    return 'Observed map visit: Limited / '+event.map+
-      ' · First detected '+when(event.occurredAt)+
-      ' · Last detected '+end+' · '+reason+
-      ' · actual play duration and logout not established';
+    const reason={restart_gap:'tracking restarted',coverage_gap:'tracking paused',
+      observed_absence:'gone at the next check',still_observed:'still there at the last check'}[event.endedReason]||'end not recorded';
+    return 'Seen on '+place('limited',event.map)+' from '+when(event.occurredAt)+' to '+
+      (event.endedAt?when(event.endedAt):'an unknown time')+' ('+reason+', so play time isn’t known)';
   }
-  if(event?.type==='session'){
-    return 'Session: '+fullCluster(event.cluster)+' / '+event.map+
-      ' · '+when(event.occurredAt)+' to '+when(event.endedAt)+
-      ' · '+Math.max(0,event.durationMinutes||0).toLocaleString()+' min';
-  }
-  return 'Unverified game event';
+  if(event?.type==='session')
+    return 'Played '+place(event.cluster,event.map)+' for '+Math.max(0,event.durationMinutes||0).toLocaleString()+
+      ' min, '+when(event.occurredAt)+' to '+when(event.endedAt);
+  return 'Unknown activity';
 }
 function endpoint(route,params){
   const s=new URLSearchParams(params);
@@ -53,87 +46,63 @@ async function getJson(url){
     throw Error('Game history source unavailable');
   return result.json();
 }
+const plural=(value,word)=>value.toLocaleString()+' '+word+(value===1?'':'s');
+function fact(label,value){
+  const row=node('div');
+  row.append(node('dt','',label),node('dd','',value));
+  return row;
+}
 function cardFor(player){
-  const card=node('article','player-card');
-  const top=node('div','player-card-top');
-  const primarilyLimited=player.dominantCluster==='limited';
-  const emblem=node('span','player-avatar'+(primarilyLimited?' limited-primary':''),primarilyLimited?'✹':'✦');
-  emblem.setAttribute('aria-label',primarilyLimited?
-    'Mostly Limited by reliably observed map time':'Community survivor emblem');
-  if(primarilyLimited)emblem.title='Mostly Limited in sampled tracked map time';
-  top.append(emblem);
-  for(const cluster of player.clustersVisited.length?player.clustersVisited:['unknown']){
-    top.append(node('span','player-tag '+cluster,fullCluster(cluster)));
-  }
-  card.append(top);
-  const main=node('div','player-card-body');
-  main.append(node('h3','',player.displayName));
-  const status=player.isOnline?
-    (player.currentMap&&player.currentCluster?
-      'Recently detected · '+fullCluster(player.currentCluster)+' / '+player.currentMap:'Recently detected in-game'):
-    (player.lastSeen?'Last observed '+when(player.lastSeen):'Previous ARK survivor');
-  main.append(node('p','player-bio',status));
-  const stats=node('div','player-stats');
-  stats.append(node('span','',hours(player.totalHours)+' tracked'),
-    node('span','',player.sessionCount+' completed sessions'),
-    node('span','',(player.visitCount||0)+' observed map visits'),
-    node('span','',player.transferCount+' transfer records'));
-  main.append(stats);
-  const favorite=node('p','player-favorite');
-  favorite.append(node('span','player-favorite-label','Favorite map'));
-  const favData=player.favoriteMap;
-  if(favData){
-    const name=node('strong','player-favorite-map '+favData.cluster,
-      fullCluster(favData.cluster)+' · '+favData.map);
-    favorite.append(name);
-    favorite.title=favData.basis==='sampled-time'?
-      'Most time counted between consecutive reliable named-player scans. This is partial tracked activity, not full lifetime playtime.':
-      'Largest sum of retained completed map sessions. Missing activity is not included.';
-  }else{
-    favorite.append(node('span','player-favorite-unknown','Not established yet'));
-    favorite.title='Insufficient comparable map-time records; no favorite is guessed.';
-  }
-  main.append(favorite);
-  card.append(main);
-  const button=node('button','player-history-trigger','View map and transfer history');
+  const card=node('article','profile');
+  const status=player.isOnline?(player.currentMap?'Playing on '+player.currentMap+' at the last check':'Online at the last check'):
+    player.lastSeen?'Last seen '+when(player.lastSeen):'No recent visit recorded';
+  const facts=node('dl');
+  const favorite=player.favoriteMap;
+  facts.append(fact('Recorded time',hours(player.totalHours)),
+    fact('Favorite map',favorite?place(favorite.cluster,favorite.map):'Not known yet'),
+    fact('Activity',[plural(player.sessionCount,'session'),plural(player.transferCount,'map move'),
+      ...(player.visitCount?[plural(player.visitCount,'Limited visit')]:[])].join(', ')));
+  card.append(node('h2','',player.displayName),node('p','note',status),facts);
+  const button=node('button','linkbtn','Show history');
   button.type='button';button.setAttribute('aria-expanded','false');
-  const info=node('div','player-history');
+  button.setAttribute('aria-label','Show history for '+player.displayName);
+  const info=node('div','history');
   info.hidden=true;
-  const summary=node('div','player-map-totals');
-  const events=node('ul','player-events');
-  const more=node('button','player-more-events','Load older activity');
+  const summary=node('div'),events=node('ul','plain');
+  const more=node('button','btn','Show older activity');
   more.type='button';more.hidden=true;
   info.append(summary,events,more);
   card.append(button,info);
   let nextPage=1,loading=false,opened=false;
   async function fetchHistory(){
     if(loading)return;loading=true;more.disabled=true;button.disabled=true;
-    if(nextPage===1)events.replaceChildren(node('li','quiet','Loading retained game history…'));
+    if(nextPage===1)events.replaceChildren(node('li','note','Loading history…'));
     try{
       const data=await getJson(endpoint('/history',{id:player.id,page:String(nextPage)}));
       if(data.schema!=='adult-asa.community.v1.history'||data.player.id!==player.id)
         throw Error('Unexpected history response');
       if(nextPage===1){
-        summary.replaceChildren(node('h4','','Recorded map activity ('+data.mapTotals.length+')'));
-        if(!data.mapTotals.length)summary.append(node('p','quiet','No recorded map activity retained.'));
+        summary.replaceChildren(node('h3','','Time on each map'));
+        const totals=node('ul','plain');
         for(const m of data.mapTotals)
-          summary.append(node('p','player-map-entry',fullCluster(m.cluster)+' · '+m.map+
-            ' · '+m.visits+' retained entries · '+hours(m.totalMinutes/60)+' confirmed session durations'));
+          totals.append(node('li','',place(m.cluster,m.map)+': '+hours(m.totalMinutes/60)+' over '+plural(m.visits,'visit')));
+        summary.append(data.mapTotals.length?totals:node('p','note','No map time recorded.'),node('h3','','Activity, newest first'));
         events.replaceChildren();
       }
       for(const event of data.events)events.append(node('li','',activityDescription(event)));
-      if(nextPage===1&&!data.events.length)events.append(node('li','quiet','No retained events for this display name.'));
+      if(nextPage===1&&!data.events.length)events.append(node('li','note','No activity recorded for this name.'));
       more.hidden=nextPage>=data.totalPages;
       nextPage++;
     }catch(_){
       if(nextPage===1)events.replaceChildren();
-      events.append(node('li','quiet','Recorded history could not be loaded. Try again.'));
+      events.append(node('li','note','The history didn’t load. Try again.'));
       more.hidden=false;
     }finally{loading=false;more.disabled=false;button.disabled=false;}
   }
   button.addEventListener('click',async()=>{
     opened=!opened;info.hidden=!opened;
-    button.textContent=opened?'Hide map and transfer history':'View map and transfer history';
+    button.textContent=opened?'Hide history':'Show history';
+    button.setAttribute('aria-label',button.textContent+' for '+player.displayName);
     button.setAttribute('aria-expanded',String(opened));
     if(opened&&nextPage===1)await fetchHistory();
   });
@@ -143,8 +112,8 @@ function cardFor(player){
 async function init(){
   const list=$('player-directory'),status=$('directory-status'),
     search=$('player-search'),filter=$('player-cluster'),
-    more=$('player-load-more'),coveragePanel=$('player-coverage');
-  if(!list||!status||!search||!filter||!more)return;
+    more=$('player-load-more'),retry=$('player-retry'),coveragePanel=$('player-coverage');
+  if(!list||!status||!search||!filter||!more||!retry)return;
   let rows=[],nextPage=1,lastTotal=0,lastPages=0,query='',ticket=0,loading=false;
   let historyCoverage=null;
   function renderTotals(totals){
@@ -158,53 +127,26 @@ async function init(){
     }
   }
   function renderCoverage(){
-    if(!coveragePanel)return;
-    coveragePanel.replaceChildren();
-    coveragePanel.append(node('h3','','Where the records begin'));
-    if(!historyCoverage){
-      coveragePanel.append(node('p','quiet','Tracking coverage is not yet available.'));
-      return;
-    }
-    coveragePanel.append(node('p','quiet','Historical coverage is incomplete. Gaps and unobserved gameplay are not reconstructed.'));
-    if(historyCoverage.legacyFirstRecordedAt)
-      coveragePanel.append(node('p','','Legacy tracking snapshot begins '+when(historyCoverage.legacyFirstRecordedAt)));
-    coveragePanel.append(node('p','',historyCoverage.mapTimeStartedAt?
-      'Favorite-map comparisons use bounded, consecutive named scans since '+when(historyCoverage.mapTimeStartedAt)+'.':
-      'Per-map time comparisons are starting; earlier missing hours are not guessed.'));
-    if(historyCoverage.mapTimeAvailability==='unavailable')
-      coveragePanel.append(node('p','player-coverage-warning','Per-map time sampling is temporarily unavailable; existing evidence is preserved.'));
-    if(historyCoverage.limitedAvailability==='unavailable')
-      coveragePanel.append(node('p','player-coverage-warning','Limited history recording is unavailable; existing evidence has not been replaced.'));
-    const mapList=node('div','player-coverage-maps');
-    for(const m of historyCoverage.limited||[]){
-      const entry=node('div','player-coverage-map');
-      entry.append(node('strong','',m.map));
-      entry.append(node('span','',m.firstObservedAt
-        ?'First reliable scan '+when(m.firstObservedAt)+' · '+m.reliableScans+' scans · '+m.gapScans+' gaps'
-        :'No reliable named-player scans recorded yet'));
-      mapList.append(entry);
-    }
-    coveragePanel.append(mapList);
+    if(!coveragePanel||!historyCoverage)return;
+    const lines=[];
+    if(historyCoverage.legacyFirstRecordedAt)lines.push('Our records start on '+day(historyCoverage.legacyFirstRecordedAt)+'.');
+    if(historyCoverage.mapTimeStartedAt)lines.push('Favorite maps count time since '+day(historyCoverage.mapTimeStartedAt)+'.');
+    if(historyCoverage.mapTimeAvailability==='unavailable')lines.push('Favorite maps aren’t updating right now.');
+    if((historyCoverage.limited||[]).length)lines.push('The Limited maps have closed. Their history stays here: '+historyCoverage.limited.map(m=>m.map).join(', ')+'.');
+    coveragePanel.replaceChildren(...lines.map(line=>node('p','',line)));
   }
   function render(){
     list.replaceChildren();
     // Filter on the backend against ALL retained player names before paging.
     list.append(...rows.map(cardFor));
-    if(!rows.length&&!loading){
-      const panel=node('div','player-empty');
-      panel.append(node('span','player-empty-glyph','◇'),
-        node('h3','','No matching retained player profiles'),
-        node('p','','Try another cluster or name. Unobserved players cannot appear in these records.'));
-      list.append(panel);
-    }
     more.hidden=loading||nextPage>lastPages;
-    status.textContent=loading?'Loading Rexy player records…':
-      rows.length+' displayed · '+lastTotal+' matching game names in Rexy’s retained records';
+    status.textContent=loading?'Loading player profiles…':
+      lastTotal?'Showing '+rows.length.toLocaleString()+' of '+plural(lastTotal,'survivor')+'.':'No survivor by that name. Try part of the name, or another map group.';
   }
   async function load(reset=false){
     if(loading&&!reset)return;
     if(reset){rows=[];nextPage=1;lastTotal=0;lastPages=0;}
-    const myTicket=++ticket;loading=true;
+    const myTicket=++ticket;loading=true;retry.hidden=true;
     more.disabled=true;render();
     try{
       const data=await getJson(endpoint('',{page:String(nextPage),...(query?{q:query}:{}),
@@ -218,8 +160,8 @@ async function init(){
       rows.push(...data.players);nextPage++;
     }catch(_){
       if(myTicket!==ticket)return;
-      status.textContent='Rexy player history is not currently available. No records have been fabricated.';
-      more.hidden=true;return;
+      status.textContent='Player profiles didn’t load. Try again in a minute.';
+      more.hidden=true;retry.hidden=false;return;
     }finally{if(myTicket===ticket){loading=false;more.disabled=false;}}
     render();
   }
@@ -232,6 +174,7 @@ async function init(){
   });
   filter.addEventListener('change',()=>load(true));
   more.addEventListener('click',()=>load(false));
+  retry.addEventListener('click',()=>load(!rows.length));
   await load(true);
 }
 if(typeof document!=='undefined'&&document.body?.dataset.page==='meet-players')init();

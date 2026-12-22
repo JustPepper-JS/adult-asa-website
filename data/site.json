@@ -1,0 +1,1812 @@
+{
+ "schemaVersion": 1,
+ "reviewedOn": "2026-12-22",
+ "identity": {
+  "name": "Adult ASA",
+  "tagline": "Your ARK, Your Adventure.",
+  "discord": "https://discord.gg/adultasa"
+ },
+ "restart": {
+  "localTime": "06:00",
+  "timeZone": "America/Chicago"
+ },
+ "join": {
+  "tab": "Unofficial",
+  "search": "Adult ASA",
+  "enable": "Show Password Protected Servers"
+ },
+ "starterKit": {
+  "holdRadial": {
+   "Xbox": "X",
+   "PlayStation": "Square",
+   "PC": "R"
+  },
+  "menu": [
+   "Simple Trade",
+   "Global Market",
+   "Starter Kit"
+  ]
+ },
+ "rubies": {
+  "amount": 5,
+  "intervalMinutes": 5
+ },
+ "offlineCreatureCap": 15,
+ "rates": {
+  "xp": 2,
+  "harvest": 5,
+  "taming": 6,
+  "mating": 6,
+  "matingInterval": 0.001,
+  "hatching": 100,
+  "maturation": 200,
+  "cuddleInterval": 0.01,
+  "imprint": 100,
+  "crops": 1,
+  "resourceRespawn": 0.5,
+  "passiveTame": 0.25,
+  "bossXp": 5,
+  "alphaXp": 1.33,
+  "caveXp": 1.33,
+  "wildXp": 1.25,
+  "difficulty": 6,
+  "structureDecay": 2,
+  "shinyMin": 180,
+  "shinyMax": 269
+ },
+ "maps": [
+  {
+   "key": "island",
+   "name": "The Island",
+   "session": "Adult ASA - The Island",
+   "slots": 20,
+   "aliases": [
+    "Island",
+    "Island_WP"
+   ],
+   "mods": [
+    "1056780",
+    "940975",
+    "1603078",
+    "1177331",
+    "931874",
+    "1025502",
+    "941697",
+    "959521",
+    "1022167",
+    "932225",
+    "1015955",
+    "912815",
+    "948965",
+    "929785",
+    "1380284",
+    "992510",
+    "931626",
+    "930025",
+    "941450",
+    "1072821",
+    "928501",
+    "940786",
+    "930366",
+    "979379",
+    "947982",
+    "929299",
+    "928621",
+    "928548",
+    "928708",
+    "950914",
+    "953154",
+    "929110",
+    "935408",
+    "928793",
+    "947033",
+    "928824",
+    "1179640",
+    "1324337",
+    "951574",
+    "1330214",
+    "927090"
+   ]
+  },
+  {
+   "key": "scorched-earth",
+   "name": "Scorched Earth",
+   "session": "Adult ASA - Scorched Earth",
+   "slots": 20,
+   "aliases": [
+    "SE",
+    "SE_WP",
+    "Scorched"
+   ],
+   "mods": [
+    "1056780",
+    "940975",
+    "1603078",
+    "1177331",
+    "1025502",
+    "941697",
+    "959521",
+    "1022167",
+    "932225",
+    "948965",
+    "929785",
+    "1380284",
+    "1319129",
+    "931626",
+    "992510",
+    "930025",
+    "1072821",
+    "979379",
+    "930366",
+    "947982",
+    "929299",
+    "928621",
+    "940786",
+    "953154",
+    "950914",
+    "928548",
+    "928501",
+    "928708",
+    "912815",
+    "928793",
+    "941450",
+    "947033",
+    "935408",
+    "929110",
+    "931874",
+    "928824",
+    "1179640",
+    "1324337",
+    "951574",
+    "1330214",
+    "1163881",
+    "927090"
+   ]
+  },
+  {
+   "key": "aberration",
+   "name": "Aberration",
+   "session": "Adult ASA - Aberration",
+   "slots": 20,
+   "aliases": [],
+   "mods": [
+    "1056780",
+    "940975",
+    "1603078",
+    "1177331",
+    "1025502",
+    "941697",
+    "959521",
+    "1022167",
+    "932225",
+    "1015955",
+    "912815",
+    "948965",
+    "929785",
+    "1380284",
+    "992510",
+    "931626",
+    "930025",
+    "941450",
+    "928501",
+    "940786",
+    "930366",
+    "979379",
+    "947982",
+    "929299",
+    "931874",
+    "928621",
+    "928548",
+    "928708",
+    "950914",
+    "953154",
+    "929110",
+    "935408",
+    "928793",
+    "947033",
+    "928824",
+    "1179640",
+    "1324337",
+    "951574",
+    "1330214",
+    "927090"
+   ]
+  },
+  {
+   "key": "extinction",
+   "name": "Extinction",
+   "session": "Adult ASA - Extinction",
+   "slots": 20,
+   "aliases": [],
+   "mods": [
+    "1056780",
+    "940975",
+    "1603078",
+    "1177331",
+    "1025502",
+    "941697",
+    "959521",
+    "1022167",
+    "932225",
+    "1015955",
+    "912815",
+    "948965",
+    "929785",
+    "1380284",
+    "1163881",
+    "931626",
+    "930025",
+    "941450",
+    "1072821",
+    "928501",
+    "940786",
+    "930366",
+    "979379",
+    "947982",
+    "929299",
+    "931874",
+    "928621",
+    "928548",
+    "928708",
+    "950914",
+    "953154",
+    "929110",
+    "935408",
+    "928793",
+    "947033",
+    "928824",
+    "1179640",
+    "1324337",
+    "951574",
+    "1330214",
+    "927090"
+   ]
+  },
+  {
+   "key": "lost-colony",
+   "name": "Lost Colony",
+   "session": "Adult ASA - Lost Colony",
+   "slots": 26,
+   "aliases": [],
+   "mods": [
+    "1056780",
+    "940975",
+    "1603078",
+    "1445744",
+    "1177331",
+    "1025502",
+    "941697",
+    "959521",
+    "1022167",
+    "932225",
+    "912815",
+    "948965",
+    "929785",
+    "1380284",
+    "992510",
+    "931626",
+    "930025",
+    "941450",
+    "1072821",
+    "928501",
+    "940786",
+    "930366",
+    "979379",
+    "947982",
+    "929299",
+    "931874",
+    "928621",
+    "928548",
+    "928708",
+    "950914",
+    "953154",
+    "929110",
+    "935408",
+    "928793",
+    "947033",
+    "928824",
+    "1179640",
+    "1324337",
+    "951574",
+    "1330214",
+    "1163881",
+    "927090"
+   ]
+  },
+  {
+   "key": "ragnarok",
+   "name": "Ragnarok",
+   "session": "Adult ASA - Ragnarok",
+   "slots": 20,
+   "aliases": [],
+   "mods": [
+    "1056780",
+    "940975",
+    "1603078",
+    "1177331",
+    "931874",
+    "1025502",
+    "941697",
+    "1022167",
+    "932225",
+    "1015955",
+    "912815",
+    "948965",
+    "929785",
+    "1380284",
+    "992510",
+    "931626",
+    "930025",
+    "941450",
+    "1072821",
+    "928501",
+    "940786",
+    "930366",
+    "979379",
+    "947982",
+    "929299",
+    "928621",
+    "928548",
+    "928708",
+    "950914",
+    "953154",
+    "929110",
+    "935408",
+    "928793",
+    "947033",
+    "928824",
+    "1179640",
+    "1324337",
+    "951574",
+    "1330214",
+    "959521",
+    "1163881",
+    "927090"
+   ]
+  },
+  {
+   "key": "valguero",
+   "name": "Valguero",
+   "session": "Adult ASA - Valguero",
+   "slots": 20,
+   "aliases": [],
+   "mods": [
+    "1056780",
+    "940975",
+    "1603078",
+    "1177331",
+    "1025502",
+    "941697",
+    "959521",
+    "1022167",
+    "1298289",
+    "932225",
+    "1015955",
+    "912815",
+    "948965",
+    "929785",
+    "1380284",
+    "992510",
+    "931626",
+    "930025",
+    "941450",
+    "1072821",
+    "928501",
+    "940786",
+    "930366",
+    "979379",
+    "947982",
+    "929299",
+    "931874",
+    "928621",
+    "928548",
+    "928708",
+    "950914",
+    "953154",
+    "929110",
+    "935408",
+    "928793",
+    "947033",
+    "1330214",
+    "928824",
+    "1179640",
+    "1324337",
+    "951574"
+   ]
+  },
+  {
+   "key": "center",
+   "name": "The Center",
+   "session": "Adult ASA - Center",
+   "slots": 20,
+   "aliases": [
+    "Center",
+    "Center_WP"
+   ],
+   "mods": [
+    "1056780",
+    "940975",
+    "1603078",
+    "1177331",
+    "1025502",
+    "941697",
+    "959521",
+    "1022167",
+    "932225",
+    "1015955",
+    "912815",
+    "948965",
+    "929785",
+    "1380284",
+    "992510",
+    "1163881",
+    "931626",
+    "930025",
+    "941450",
+    "1072821",
+    "928501",
+    "940786",
+    "930366",
+    "979379",
+    "947982",
+    "929299",
+    "931874",
+    "928621",
+    "928548",
+    "928708",
+    "950914",
+    "953154",
+    "929110",
+    "935408",
+    "928793",
+    "947033",
+    "928824",
+    "1179640",
+    "1324337",
+    "951574",
+    "1330214"
+   ]
+  },
+  {
+   "key": "astraeos",
+   "name": "Astraeos",
+   "session": "Adult ASA - Astraeos",
+   "slots": 26,
+   "aliases": [],
+   "mods": [
+    "1056780",
+    "988598",
+    "940975",
+    "1603078",
+    "1163881",
+    "1177331",
+    "1025502",
+    "941697",
+    "959521",
+    "1022167",
+    "932225",
+    "1015955",
+    "912815",
+    "948965",
+    "929785",
+    "1380284",
+    "931626",
+    "930025",
+    "941450",
+    "1072821",
+    "928501",
+    "940786",
+    "930366",
+    "979379",
+    "947982",
+    "929299",
+    "931874",
+    "928621",
+    "928548",
+    "928708",
+    "950914",
+    "953154",
+    "929110",
+    "935408",
+    "928793",
+    "947033",
+    "928824",
+    "1179640",
+    "1324337",
+    "951574",
+    "1330214",
+    "927090"
+   ]
+  },
+  {
+   "key": "genesis-1",
+   "name": "Genesis 1",
+   "session": "Adult ASA - Genesis 1",
+   "slots": 26,
+   "aliases": [
+    "Genesis",
+    "Gen1",
+    "GenPart1"
+   ],
+   "mods": [
+    "1056780",
+    "940975",
+    "1603078",
+    "1177331",
+    "1025502",
+    "941697",
+    "959521",
+    "1022167",
+    "932225",
+    "1015955",
+    "912815",
+    "948965",
+    "929785",
+    "1380284",
+    "992510",
+    "931626",
+    "930025",
+    "941450",
+    "1072821",
+    "928501",
+    "940786",
+    "930366",
+    "979379",
+    "947982",
+    "929299",
+    "931874",
+    "928621",
+    "928548",
+    "928708",
+    "950914",
+    "953154",
+    "929110",
+    "935408",
+    "928793",
+    "947033",
+    "928824",
+    "1179640",
+    "1324337",
+    "951574",
+    "1330214",
+    "927090"
+   ]
+  },
+  {
+   "key": "bjarnheim",
+   "name": "Bjarnheim",
+   "session": "Adult ASA - Bjarnheim",
+   "slots": 26,
+   "aliases": [],
+   "mods": [
+    "1056780",
+    "1376189",
+    "940975",
+    "1603078",
+    "1445744",
+    "1177331",
+    "1025502",
+    "941697",
+    "959521",
+    "1022167",
+    "932225",
+    "912815",
+    "948965",
+    "929785",
+    "1380284",
+    "992510",
+    "931626",
+    "930025",
+    "941450",
+    "1072821",
+    "928501",
+    "940786",
+    "930366",
+    "979379",
+    "947982",
+    "929299",
+    "931874",
+    "928621",
+    "928548",
+    "928708",
+    "950914",
+    "953154",
+    "929110",
+    "935408",
+    "928793",
+    "947033",
+    "928824",
+    "1179640",
+    "1324337",
+    "951574",
+    "1163881",
+    "1330214",
+    "927090"
+   ]
+  },
+  {
+   "key": "dragontopia",
+   "name": "Dragontopia",
+   "session": "Adult ASA - Dragontopia",
+   "slots": 26,
+   "aliases": [],
+   "mods": [
+    "1056780",
+    "940975",
+    "1603078",
+    "1177331",
+    "1025502",
+    "941697",
+    "959521",
+    "1022167",
+    "932225",
+    "912815",
+    "948965",
+    "929785",
+    "1380284",
+    "931626",
+    "930025",
+    "941450",
+    "1072821",
+    "928501",
+    "940786",
+    "930366",
+    "979379",
+    "947982",
+    "929299",
+    "931874",
+    "928621",
+    "928548",
+    "928708",
+    "950914",
+    "953154",
+    "929110",
+    "935408",
+    "928793",
+    "947033",
+    "928824",
+    "1179640",
+    "1324337",
+    "951574",
+    "1330214"
+   ]
+  }
+ ],
+ "mods": [
+  {
+   "id": "912815",
+   "title": "S-Dino Variants",
+   "author": "Nekatus_Modding",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/s-dino-variants",
+   "category": "Creatures",
+   "page": true
+  },
+  {
+   "id": "927090",
+   "title": "Winter Wonderland",
+   "author": "StudioWildcardMods",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/winter-wonderland",
+   "category": "Events",
+   "page": true
+  },
+  {
+   "id": "928501",
+   "title": "Solo Farm Mod",
+   "author": "kavan87",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/solo-farm-mod",
+   "category": "Gathering",
+   "page": true
+  },
+  {
+   "id": "928548",
+   "title": "Shiny! Dinos Ascended",
+   "author": "nevcairiel",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/shiny-ascended",
+   "category": "Creatures",
+   "page": true
+  },
+  {
+   "id": "928621",
+   "title": "Utilities Plus",
+   "author": "blitzfire911",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/utilities-plus",
+   "category": "Tools",
+   "page": true
+  },
+  {
+   "id": "928708",
+   "title": "Custom Dino Levels",
+   "author": "kitzykatty",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/custom-dino-levels",
+   "category": "Creatures",
+   "page": true
+  },
+  {
+   "id": "928793",
+   "title": "Pelayori's Cryo Storage (Crossplay!)",
+   "author": "pelayori",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/cryopods",
+   "category": "Travel",
+   "page": true
+  },
+  {
+   "id": "928824",
+   "title": "Moro's Indomitable Duo",
+   "author": "MoroNada",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/moros-indomitable-duo",
+   "category": "Creatures",
+   "page": true
+  },
+  {
+   "id": "929110",
+   "title": "TG Stacking Mod 10000-90",
+   "author": "Paeaet",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/tg-stacking-mod-10000-90",
+   "category": "Gathering",
+   "page": true
+  },
+  {
+   "id": "929299",
+   "title": "Stop The Steal - Ascended [UPDATE NOV 2024]",
+   "author": "Findire",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/stop-the-steal-ascended",
+   "category": "Creatures",
+   "page": true
+  },
+  {
+   "id": "929785",
+   "title": "Crafting Skill Potion",
+   "author": "Firesolved",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/crafting-skill-potion",
+   "category": "Crafting",
+   "page": true
+  },
+  {
+   "id": "930025",
+   "title": "Explorer Notes Tracker",
+   "author": "Shinygati",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/explorer-notes-tracker",
+   "category": "Exploration",
+   "page": true
+  },
+  {
+   "id": "930366",
+   "title": "Kibble Vending Machine",
+   "author": "Cannibalistik",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/kibble-vending-machine",
+   "category": "Taming",
+   "page": true
+  },
+  {
+   "id": "931626",
+   "title": "Auto Fishery | Gaia Studios",
+   "author": "GaiaStudios",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/auto-fishery",
+   "category": "Gathering",
+   "page": true
+  },
+  {
+   "id": "931874",
+   "title": "Arkitect Structures Remastered",
+   "author": "Gimilkhad",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/arkitect-structures-remastered",
+   "category": "Building",
+   "page": true
+  },
+  {
+   "id": "932225",
+   "title": "Mouse Saver - Easy Dino Attacks",
+   "author": "Quellcrest",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/mouse-saver-easy-dino-attacks",
+   "category": "Tools",
+   "page": true
+  },
+  {
+   "id": "935408",
+   "title": "Der Dino Finder",
+   "author": "Hacki_van_Bane",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/der-dino-finder",
+   "category": "Exploration",
+   "page": true
+  },
+  {
+   "id": "940786",
+   "title": "Wall'n'Floor Decor",
+   "author": "Glitch_DK",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/wallnfloor-decor",
+   "category": "Building",
+   "page": true
+  },
+  {
+   "id": "940975",
+   "title": "Cybers Structures QoL+ (Crossplay)",
+   "author": "CyberAngel",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/cybers-structures",
+   "category": "Building",
+   "page": true
+  },
+  {
+   "id": "941450",
+   "title": "Awesome ARK Tools",
+   "author": "BenzomineraMods",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/awesome-admin-tools",
+   "page": false
+  },
+  {
+   "id": "941697",
+   "title": "Better Breeding",
+   "author": "Silentrizz",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/better-breeding",
+   "category": "Breeding",
+   "page": true
+  },
+  {
+   "id": "947033",
+   "title": "Awesome Spyglass!",
+   "author": "ChrisMods",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/awesomespyglass",
+   "category": "Tools",
+   "page": true
+  },
+  {
+   "id": "947982",
+   "title": "RR-Tranqs and more!",
+   "author": "Naneya",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/rr-tranqs-and-more",
+   "category": "Taming",
+   "page": true
+  },
+  {
+   "id": "948965",
+   "title": "Simple Trade",
+   "author": "Segradeth",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/simpletrade",
+   "category": "Trading",
+   "page": true
+  },
+  {
+   "id": "950914",
+   "title": "Awesome Teleporters!",
+   "author": "ChrisMods",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/awesometeleporters",
+   "category": "Travel",
+   "page": true
+  },
+  {
+   "id": "951574",
+   "title": "Inventory Backup Saver",
+   "author": "Joehelp",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/inventory-backup-saver",
+   "page": false
+  },
+  {
+   "id": "953154",
+   "title": "Auto Engrams!",
+   "author": "ChrisMods",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/auto-engrams",
+   "category": "Progression",
+   "page": true
+  },
+  {
+   "id": "959521",
+   "title": "Breeding Stopper",
+   "author": "Joehelp",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/breeding-stopper",
+   "category": "Breeding",
+   "page": true
+  },
+  {
+   "id": "979379",
+   "title": "Just wants to cuddle",
+   "author": "cyrusCreates",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/only-pet",
+   "category": "Breeding",
+   "page": true
+  },
+  {
+   "id": "988598",
+   "title": "Astraeos",
+   "author": "Nekatus_Modding",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/astraeos-greek-themed-map",
+   "category": "Maps",
+   "page": true
+  },
+  {
+   "id": "992510",
+   "title": "Base Guardian | Gaia Studios",
+   "author": "GaiaStudios",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/base-guardian",
+   "category": "Building",
+   "page": true
+  },
+  {
+   "id": "1015955",
+   "title": "Astraeos - Trireme Ships",
+   "author": "Nekatus_Modding",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/astraeos-trireme-ships",
+   "category": "Travel",
+   "page": true
+  },
+  {
+   "id": "1022167",
+   "title": "Dino Color Tokens",
+   "author": "TheRealBob",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/dino-color-tokens",
+   "category": "Crafting",
+   "page": true
+  },
+  {
+   "id": "1025502",
+   "title": "Helena Bot Companion",
+   "author": "Joehelp",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/helena-bot-companion",
+   "page": false
+  },
+  {
+   "id": "1056780",
+   "title": "LACC: Lily and Azure's Cluster Chat",
+   "author": "Azuremoon13",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/lacc",
+   "category": "Community",
+   "page": true
+  },
+  {
+   "id": "1072821",
+   "title": "Creature Spawns (Pyromane)",
+   "author": "Alex2607",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/creature-spawns-pyromane",
+   "category": "Creatures",
+   "page": true
+  },
+  {
+   "id": "1163881",
+   "title": "Better Horde Mode [QoL, Open Source]",
+   "author": "Ferodra",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/better-horde-mode-qol-open-source",
+   "category": "Events",
+   "page": true
+  },
+  {
+   "id": "1177331",
+   "title": "S-Dino Variants - Fantastic Tames",
+   "author": "Nekatus_Modding",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/s-dino-variants-fantastic-tames",
+   "category": "Creatures",
+   "page": true
+  },
+  {
+   "id": "1179640",
+   "title": "Loadout mannequin",
+   "author": "Brandimade",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/loadout-mannequin",
+   "category": "Storage",
+   "page": true
+  },
+  {
+   "id": "1298289",
+   "title": "LudopARK CASINO Freemium",
+   "author": "Troyar_ARK",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/ludopark-casino-freemium",
+   "category": "Activities",
+   "page": true
+  },
+  {
+   "id": "1319129",
+   "title": "Creature Spawns (Griffin)",
+   "author": "Alex2607",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/creature-spawns-griffin",
+   "category": "Creatures",
+   "page": true
+  },
+  {
+   "id": "1324337",
+   "title": "B+ Spawn Editor",
+   "author": "Boss_89",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/b-spawn-editor",
+   "page": false
+  },
+  {
+   "id": "1330214",
+   "title": "B+ Spawners",
+   "author": "Boss_89",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/b-spawners",
+   "page": false
+  },
+  {
+   "id": "1376189",
+   "title": "Bjarnheim",
+   "author": "Nekatus_Modding",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/bjarnheim",
+   "category": "Maps",
+   "page": true
+  },
+  {
+   "id": "1380284",
+   "title": "Name That Dino! – Automatic Themed Random Dino Names",
+   "author": "TeaBagBrit",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/name-that-dino",
+   "category": "Tools",
+   "page": true
+  },
+  {
+   "id": "1445744",
+   "title": "Better Outposts [QoL, Open Source]",
+   "author": "Ferodra",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/better-outposts-qol-open-source",
+   "category": "Events",
+   "page": true
+  },
+  {
+   "id": "1603078",
+   "title": "Feras Fauna: Orcas",
+   "author": "fera_spielt",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/feras-creatures-orca",
+   "category": "Creatures",
+   "page": true
+  }
+ ],
+ "recipes": [
+  {
+   "key": "awesometeleporters-dinotracker",
+   "ingredients": [
+    {
+     "item": "Simple Ruby",
+     "quantity": 150
+    },
+    {
+     "item": "ArtifactGeneric",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "key": "dinocolortoken",
+   "ingredients": [
+    {
+     "item": "Simple Ruby",
+     "quantity": 25000
+    },
+    {
+     "item": "Element",
+     "quantity": 350
+    },
+    {
+     "item": "Flag Dragon",
+     "quantity": 1
+    },
+    {
+     "item": "Flag Gorilla",
+     "quantity": 1
+    },
+    {
+     "item": "Flag Spider",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "key": "rr-dinoinstanttamepotion",
+   "ingredients": [
+    {
+     "item": "RawMeat",
+     "quantity": 25
+    },
+    {
+     "item": "Berry Azulberry",
+     "quantity": 200
+    },
+    {
+     "item": "CookedMeat Fish",
+     "quantity": 24
+    },
+    {
+     "item": "Narcotic",
+     "quantity": 72
+    },
+    {
+     "item": "Stimulant",
+     "quantity": 72
+    },
+    {
+     "item": "Simple Ruby",
+     "quantity": 25
+    }
+   ]
+  },
+  {
+   "key": "rr-narcotic-blue",
+   "ingredients": [
+    {
+     "item": "Berry Narcoberry",
+     "quantity": 150
+    },
+    {
+     "item": "SpoiledMeat",
+     "quantity": 30
+    },
+    {
+     "item": "Simple Ruby",
+     "quantity": 6
+    }
+   ]
+  },
+  {
+   "key": "rr-narcotic-cyan",
+   "ingredients": [
+    {
+     "item": "Berry Narcoberry",
+     "quantity": 25
+    },
+    {
+     "item": "SpoiledMeat",
+     "quantity": 5
+    },
+    {
+     "item": "Simple Ruby",
+     "quantity": 1
+    }
+   ]
+  },
+  {
+   "key": "rr-narcotic-orange",
+   "ingredients": [
+    {
+     "item": "Berry Narcoberry",
+     "quantity": 75
+    },
+    {
+     "item": "SpoiledMeat",
+     "quantity": 15
+    },
+    {
+     "item": "Simple Ruby",
+     "quantity": 3
+    }
+   ]
+  },
+  {
+   "key": "rr-narcotic-pink",
+   "ingredients": [
+    {
+     "item": "Berry Narcoberry",
+     "quantity": 175
+    },
+    {
+     "item": "SpoiledMeat",
+     "quantity": 35
+    },
+    {
+     "item": "Simple Ruby",
+     "quantity": 7
+    }
+   ]
+  },
+  {
+   "key": "rr-narcotic-purple",
+   "ingredients": [
+    {
+     "item": "Berry Narcoberry",
+     "quantity": 125
+    },
+    {
+     "item": "SpoiledMeat",
+     "quantity": 25
+    },
+    {
+     "item": "Simple Ruby",
+     "quantity": 5
+    }
+   ]
+  },
+  {
+   "key": "rr-narcotic-red",
+   "ingredients": [
+    {
+     "item": "Berry Narcoberry",
+     "quantity": 100
+    },
+    {
+     "item": "SpoiledMeat",
+     "quantity": 20
+    },
+    {
+     "item": "Simple Ruby",
+     "quantity": 4
+    }
+   ]
+  },
+  {
+   "key": "rr-narcotic-yellow",
+   "ingredients": [
+    {
+     "item": "Berry Narcoberry",
+     "quantity": 50
+    },
+    {
+     "item": "SpoiledMeat",
+     "quantity": 10
+    },
+    {
+     "item": "Simple Ruby",
+     "quantity": 2
+    }
+   ]
+  },
+  {
+   "key": "cloningchamber-cs",
+   "ingredients": [
+    {
+     "item": "Element",
+     "quantity": 100
+    },
+    {
+     "item": "MetalIngot",
+     "quantity": 5500
+    },
+    {
+     "item": "BlackPearl",
+     "quantity": 200
+    },
+    {
+     "item": "Crystal",
+     "quantity": 550
+    },
+    {
+     "item": "Polymer",
+     "quantity": 800
+    },
+    {
+     "item": "Simple Ruby",
+     "quantity": 1500
+    }
+   ]
+  },
+  {
+   "key": "dedicatedstorage-cs",
+   "ingredients": [
+    {
+     "item": "Element",
+     "quantity": 3
+    },
+    {
+     "item": "MetalIngot",
+     "quantity": 125
+    },
+    {
+     "item": "BlackPearl",
+     "quantity": 4
+    },
+    {
+     "item": "Crystal",
+     "quantity": 75
+    },
+    {
+     "item": "Polymer",
+     "quantity": 55
+    },
+    {
+     "item": "Simple Ruby",
+     "quantity": 50
+    }
+   ]
+  },
+  {
+   "key": "gachagavager-cs",
+   "ingredients": [
+    {
+     "item": "Element",
+     "quantity": 15
+    },
+    {
+     "item": "MetalIngot",
+     "quantity": 2500
+    },
+    {
+     "item": "Crystal",
+     "quantity": 300
+    },
+    {
+     "item": "Polymer",
+     "quantity": 150
+    },
+    {
+     "item": "Simple Ruby",
+     "quantity": 1000
+    }
+   ]
+  },
+  {
+   "key": "mutator-cs",
+   "ingredients": [
+    {
+     "item": "Element",
+     "quantity": 10
+    },
+    {
+     "item": "MetalIngot",
+     "quantity": 550
+    },
+    {
+     "item": "BlackPearl",
+     "quantity": 20
+    },
+    {
+     "item": "Crystal",
+     "quantity": 55
+    },
+    {
+     "item": "Polymer",
+     "quantity": 80
+    },
+    {
+     "item": "Simple Ruby",
+     "quantity": 7500
+    }
+   ]
+  },
+  {
+   "key": "propagator-cs",
+   "ingredients": [
+    {
+     "item": "Element",
+     "quantity": 500
+    },
+    {
+     "item": "MetalIngot",
+     "quantity": 5000
+    },
+    {
+     "item": "Electronics",
+     "quantity": 2500
+    },
+    {
+     "item": "Polymer",
+     "quantity": 2500
+    },
+    {
+     "item": "Simple Ruby",
+     "quantity": 7500
+    }
+   ]
+  },
+  {
+   "key": "tamegrinder-cs",
+   "ingredients": [
+    {
+     "item": "MetalIngot",
+     "quantity": 500
+    },
+    {
+     "item": "Electronics",
+     "quantity": 40
+    },
+    {
+     "item": "ChitinPaste",
+     "quantity": 550
+    },
+    {
+     "item": "Crystal",
+     "quantity": 120
+    },
+    {
+     "item": "Polymer",
+     "quantity": 350
+    },
+    {
+     "item": "Simple Ruby",
+     "quantity": 1000
+    }
+   ]
+  },
+  {
+   "key": "tekcloningchamber",
+   "ingredients": [
+    {
+     "item": "Element",
+     "quantity": 100
+    },
+    {
+     "item": "MetalIngot",
+     "quantity": 5500
+    },
+    {
+     "item": "BlackPearl",
+     "quantity": 200
+    },
+    {
+     "item": "Crystal",
+     "quantity": 550
+    },
+    {
+     "item": "Polymer",
+     "quantity": 800
+    },
+    {
+     "item": "Simple Ruby",
+     "quantity": 1500
+    }
+   ]
+  },
+  {
+   "key": "transmutator-cs",
+   "ingredients": [
+    {
+     "item": "Element",
+     "quantity": 10
+    },
+    {
+     "item": "MetalIngot",
+     "quantity": 550
+    },
+    {
+     "item": "BlackPearl",
+     "quantity": 20
+    },
+    {
+     "item": "Crystal",
+     "quantity": 55
+    },
+    {
+     "item": "Polymer",
+     "quantity": 80
+    },
+    {
+     "item": "Simple Ruby",
+     "quantity": 15000
+    }
+   ]
+  },
+  {
+   "key": "vivarium-cs",
+   "ingredients": [
+    {
+     "item": "Element",
+     "quantity": 100
+    },
+    {
+     "item": "SubstrateAbsorbent",
+     "quantity": 50
+    },
+    {
+     "item": "RespecSoup",
+     "quantity": 10
+    },
+    {
+     "item": "Simple Ruby",
+     "quantity": 500
+    }
+   ]
+  },
+  {
+   "key": "omnitool-cs",
+   "ingredients": [
+    {
+     "item": "Metal",
+     "quantity": 10
+    },
+    {
+     "item": "Stone",
+     "quantity": 10
+    },
+    {
+     "item": "Hide",
+     "quantity": 10
+    },
+    {
+     "item": "Simple Ruby",
+     "quantity": 30
+    }
+   ]
+  },
+  {
+   "key": "weaponemptycryopod-mod",
+   "ingredients": [
+    {
+     "item": "Fibers",
+     "quantity": 15
+    },
+    {
+     "item": "MetalIngot",
+     "quantity": 2
+    },
+    {
+     "item": "Oil",
+     "quantity": 4
+    },
+    {
+     "item": "Crystal",
+     "quantity": 10
+    },
+    {
+     "item": "Polymer",
+     "quantity": 8
+    },
+    {
+     "item": "Hide",
+     "quantity": 5
+    },
+    {
+     "item": "Simple Ruby",
+     "quantity": 5
+    }
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "id": "discord-age",
+   "scope": "discord",
+   "section": "The basics",
+   "heading": "18+ only",
+   "copy": "You must be 18 or older to join the Adult ASA Discord."
+  },
+  {
+   "id": "discord-respect",
+   "scope": "discord",
+   "section": "The basics",
+   "heading": "Respect others",
+   "copy": "No toxicity, racism, hate speech, bullying or harassment."
+  },
+  {
+   "id": "discord-channels",
+   "scope": "discord",
+   "section": "The basics",
+   "heading": "Use the right channel",
+   "copy": "Stay on topic. Take arguments to DMs and avoid message spam or unnecessary pings."
+  },
+  {
+   "id": "discord-language",
+   "scope": "discord",
+   "section": "The basics",
+   "heading": "Keep it friendly",
+   "copy": "Light swearing is fine. Never direct it at another person."
+  },
+  {
+   "id": "discord-terms",
+   "scope": "discord",
+   "section": "The basics",
+   "heading": "Follow Discord’s rules",
+   "copy": "Follow the [Discord Terms of Service](https://discord.com/terms)."
+  },
+  {
+   "id": "discord-privacy",
+   "scope": "discord",
+   "section": "Privacy and pictures",
+   "heading": "Ask before sharing",
+   "copy": "Do not share personal information, private messages or screenshots of DMs without consent."
+  },
+  {
+   "id": "discord-media",
+   "scope": "discord",
+   "section": "Privacy and pictures",
+   "heading": "Adult ASA media policy",
+   "copy": "Adult ASA’s posted policy states that all media used in Adult ASA belongs to Adult ASA. By posting a picture in the server, you give Adult ASA permission to use it in any way it chooses."
+  },
+  {
+   "id": "discord-begging",
+   "scope": "discord",
+   "section": "What is off limits",
+   "heading": "Begging",
+   "copy": "Do not beg for items, resources or money."
+  },
+  {
+   "id": "discord-impersonation",
+   "scope": "discord",
+   "section": "What is off limits",
+   "heading": "Impersonation",
+   "copy": "Do not pretend to be another player or a staff member."
+  },
+  {
+   "id": "discord-topics",
+   "scope": "discord",
+   "section": "What is off limits",
+   "heading": "Political and religious discussions",
+   "copy": "Keep politics and religion out of the server."
+  },
+  {
+   "id": "discord-content",
+   "scope": "discord",
+   "section": "What is off limits",
+   "heading": "Sexual content",
+   "copy": "Overly sexual conversations, profile pictures and other content are prohibited."
+  },
+  {
+   "id": "discord-ads",
+   "scope": "discord",
+   "section": "Advertising and enforcement",
+   "heading": "Advertising",
+   "copy": "Do not advertise other ASA servers or clusters. Low-key hobby tags for Twitch, art or similar interests are fine. Unsolicited advertising can result in a warning or ban."
+  },
+  {
+   "id": "discord-enforcement",
+   "scope": "discord",
+   "section": "Advertising and enforcement",
+   "heading": "Consequences",
+   "copy": "Rule violations can result in warnings or bans. Severe violations can lead to an immediate ban."
+  },
+  {
+   "id": "discord-feedback",
+   "scope": "discord",
+   "section": "Issues and suggestions",
+   "heading": "Need to report an issue or share feedback?",
+   "copy": "Use the issues and suggestions channels listed in the [Adult ASA Discord](https://discord.gg/adultasa)."
+  },
+  {
+   "id": "game-respect",
+   "scope": "in-game",
+   "section": "Playing together",
+   "heading": "Respect other survivors",
+   "copy": "No griefing, trolling or harassment."
+  },
+  {
+   "id": "game-theft",
+   "scope": "in-game",
+   "section": "Playing together",
+   "heading": "Leave other players’ belongings alone",
+   "copy": "Do not steal or loot another player’s body, bag or crate."
+  },
+  {
+   "id": "game-chat",
+   "scope": "in-game",
+   "section": "Playing together",
+   "heading": "Global chat is PG-13 at most",
+   "copy": "Keep global chat friendly. The Discord age requirement does not change the in-game chat standard."
+  },
+  {
+   "id": "game-exploits",
+   "scope": "in-game",
+   "section": "Playing together",
+   "heading": "Play fair",
+   "copy": "Do not exploit bugs or broken mechanics for an unfair advantage."
+  },
+  {
+   "id": "game-no-offline-breeding",
+   "scope": "in-game",
+   "section": "Before you log off",
+   "heading": "Never breed offline",
+   "copy": "Turn off mating before logging out. If your offline breeding disrupts the server, staff will remove all your creatures."
+  },
+  {
+   "id": "game-offline-limit",
+   "scope": "in-game",
+   "section": "Before you log off",
+   "heading": "Leave no more than 15 creatures out",
+   "copy": "Any creature counts toward the limit. More than 15 while offline will result in a warning. If you do not correct it, staff will take action."
+  },
+  {
+   "id": "game-base-limits",
+   "scope": "in-game",
+   "section": "Building",
+   "heading": "Base limits",
+   "copy": "Each tribe may have one mega base across the entire cluster and one base per map."
+  },
+  {
+   "id": "game-land-claims",
+   "scope": "in-game",
+   "section": "Building",
+   "heading": "Share the space",
+   "copy": "Do not spam foundations or pillars to claim large areas."
+  },
+  {
+   "id": "game-caves",
+   "scope": "in-game",
+   "section": "Building",
+   "heading": "Caves are open for building",
+   "copy": "Keep artifact paths, Explorer Notes, key travel routes and choke points clear."
+  },
+  {
+   "id": "game-performance",
+   "scope": "in-game",
+   "section": "Building",
+   "heading": "Keep builds tidy",
+   "copy": "Keep builds performance-friendly. Avoid massive creature piles and structure spam."
+  },
+  {
+   "id": "game-supply-drops",
+   "scope": "in-game",
+   "section": "Building",
+   "heading": "Give supply drops room",
+   "copy": "Building directly on top of a supply drop is discouraged."
+  }
+ ],
+ "contributions": {
+  "kofi": "https://ko-fi.com/adultasa",
+  "paypal": "https://www.paypal.com/ncp/payment/BNW82C9SFEFLC",
+  "rewardTickets": "https://discord.com/channels/1245383723046670438/1459283951414935855",
+  "roles": [
+   "Monthly Contributor",
+   "Contributor"
+  ],
+  "tiers": [
+   {
+    "amount": 5,
+    "name": "Thatch",
+    "rubies": 1500,
+    "maxLevelCreatures": 1,
+    "packUnlocked": "Gamma boss trophy pack",
+    "packMapCount": 1,
+    "dinoColorTokens": 1,
+    "extras": []
+   },
+   {
+    "amount": 10,
+    "name": "Wood",
+    "rubies": 5500,
+    "maxLevelCreatures": 1,
+    "packUnlocked": "Beta boss trophies and core tributes",
+    "packMapCount": 2,
+    "dinoColorTokens": 2,
+    "extras": []
+   },
+   {
+    "amount": 25,
+    "name": "Stone",
+    "rubies": 14000,
+    "maxLevelCreatures": 2,
+    "packUnlocked": "Alpha boss trophies and full tribute sets",
+    "packMapCount": 3,
+    "dinoColorTokens": 2,
+    "extras": []
+   },
+   {
+    "amount": 50,
+    "name": "Metal",
+    "rubies": 29000,
+    "maxLevelCreatures": 3,
+    "packUnlocked": "Complete tribute package with all boss trophies, artifacts and required resources",
+    "packMapCount": 4,
+    "dinoColorTokens": 3,
+    "extras": []
+   },
+   {
+    "amount": 75,
+    "name": "Tek",
+    "rubies": 45000,
+    "maxLevelCreatures": 4,
+    "packUnlocked": "Ultimate tribute package",
+    "packMapCount": 6,
+    "dinoColorTokens": 4,
+    "extras": [
+     "1 custom Shiny creature upgrade",
+     "Free Adult ASA merch when available"
+    ]
+   },
+   {
+    "amount": 100,
+    "name": "Ascendant",
+    "rubies": 60000,
+    "maxLevelCreatures": 5,
+    "packUnlocked": "Ascended tribute package",
+    "packMapCount": "all",
+    "dinoColorTokens": 5,
+    "extras": [
+     "1 custom Shiny creature upgrade",
+     "Priority contributor perks",
+     "Free Adult ASA merch when available",
+     "Access to test servers"
+    ]
+   }
+  ],
+  "customShop": [
+   {
+    "amount": 5,
+    "chooseOne": [
+     "2 Dino Color Tokens"
+    ]
+   },
+   {
+    "amount": 10,
+    "chooseOne": [
+     "3 max saddles",
+     "1 maxed-out blueprint"
+    ]
+   },
+   {
+    "amount": 15,
+    "chooseOne": [
+     "1 Shiny upgrade for one creature"
+    ]
+   }
+  ]
+ }
+}

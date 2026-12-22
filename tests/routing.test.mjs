@@ -41,8 +41,20 @@ test('admin aliases reach the dedicated login landing page', async () => {
 test('only redesigned public files are served, with safe legacy redirects', async () => {
   const handle = createHandler({ fetchImpl: failFetch });
   assert.equal(await (await handle(request('/'), env)).text(), 'asset:/index.html');
-  for (const path of ['/mods','/servers','/meet-the-players','/mods.html','/servers.html','/meet-the-players.html','/gateway.css','/assets/site.css','/assets/site.js','/assets/players.css','/assets/players.js','/assets/players-directory.json','/assets/mod-catalog.json','/assets/icon.svg','/robots.txt','/sitemap.xml']) {
+  for (const path of ['/mods','/servers','/meet-the-players','/mods.html','/servers.html','/meet-the-players.html','/gateway.css','/assets/site.css','/assets/site.js','/assets/players.js','/assets/playtime.js','/assets/recovery.js','/robots.txt','/sitemap.xml']) {
     const res = await handle(request(path), env); assert.equal(res.status, 200, path); noCache(res);
+  }
+  // Every built page answers at its own address; fonts and pictures may be kept for a day.
+  const listed = [...fs.readFileSync(new URL('../sitemap.xml', import.meta.url), 'utf8').matchAll(/<loc>https:\/\/adult-asa\.org([^<]+)</g)].map(x => x[1]);
+  assert.equal(listed.length, 70);
+  for (const path of listed) {
+    const res = await handle(request(path), env); assert.equal(res.status, 200, path); noCache(res);
+    assert.match(res.headers.get('Content-Security-Policy'), /script-src 'self'/, path);
+    assert.ok(fs.existsSync(new URL('..' + (await res.text()).replace('asset:', ''), import.meta.url)), path);
+  }
+  for (const path of ['/assets/fonts/archivo.woff2','/assets/logo-60.webp','/assets/share.png','/assets/maps/dragontopia.svg']) {
+    const res = await handle(request(path), env); assert.equal(res.status, 200, path);
+    assert.equal(res.headers.get('Cache-Control'), 'public, max-age=86400', path);
   }
   for (const [path, destination] of [['/movement.html','/servers'],['/heatmap.html','/servers'],['/players.html','/servers'],['/tracker.html','/servers'],['/link-survivor.html','/'],['/tribe.html','/']]) {
     const res = await handle(request(path), env); assert.equal(res.status, 302, path); assert.equal(res.headers.get('Location'), destination);
@@ -58,6 +70,12 @@ test('source files, unreviewed APIs and arbitrary proxy targets are not publishe
     '/api/player-profiles/admin', '/control/api/actions/execute', '/api/status/primal']) {
     const res = await handle(request(path), env); assert.equal(res.status, 404, path); noCache(res);
   }
+  for (const path of ['/data/site.json', '/data/faq.json', '/tools/build-pages.mjs', '/404.html', '/servers/unknown', '/mods/1', '/assets/maps/', '/assets/icon.svg'])
+    assert.equal((await handle(request(path), env)).status, 404, path);
+  // A person following a bad link gets a page, still with status 404.
+  const lost = await handle(request('/servers/unknown', { headers: { Accept: 'text/html' } }), env);
+  assert.equal(lost.status, 404); assert.equal(await lost.text(), 'asset:/404.html'); noCache(lost);
+  assert.match(lost.headers.get('Content-Security-Policy'), /script-src 'self'/);
 });
 test('encoded paths and overlong requests fail before upstream access', async () => {
   const handle = createHandler({ fetchImpl: failFetch });
@@ -430,8 +448,6 @@ test('Meet the Players remains public but cannot proxy raw individual game histo
   assert.equal(await page.text(),'asset:/meet-the-players.html');
   assert.match(page.headers.get('Content-Security-Policy'),/script-src 'self'/);
   noCache(page);
-  const directory=await handle(request('/assets/players-directory.json'),env);
-  assert.equal(directory.status,200);noCache(directory);
   for(const path of ['/api/players','/api/movement','/api/player-profiles/admin','/api/heatmap','/api/tracker',
     '/assets/private-player-log.json','/players','/players?id=hidden']){
     const result=await handle(request(path),env);

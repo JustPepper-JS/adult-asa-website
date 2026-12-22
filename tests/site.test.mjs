@@ -1,100 +1,125 @@
+// The built pages: right facts, working links, nothing private, nothing blocked by our own security policy.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import path from 'node:path';
+import {RELEASE} from '../_worker.js';
+import {buildPages,loadData,render} from '../tools/build-pages.mjs';
 const root=new URL('../',import.meta.url);
 const read=(file)=>fs.readFileSync(new URL(file,root),'utf8');
-const pages=['index.html','servers.html','mods.html','meet-the-players.html','playtime.html'];
+const source=loadData(),pages=buildPages(source),{data,faq}=source;
+const html=new Map(pages.map(page=>[page.path,read(page.file)]));
+const worker=read('_worker.js'),js=read('assets/site.js'),css=read('assets/site.css');
 const MAP_NAMES=['The Island','Scorched Earth','Aberration','Extinction','Lost Colony','Ragnarok','Valguero','The Center','Astraeos','Genesis 1','Bjarnheim','Dragontopia'];
-const css=read('assets/site.css'),js=read('assets/site.js'),worker=read('_worker.js');
-const siteLinks=(html)=>[...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(x=>x[1]);
+const all=(text,pattern)=>[...text.matchAll(pattern)].map(x=>x[1]);
 
-test('public pages use the same accessible, standalone navigation and stylesheet',()=>{
-  for(const page of pages){const html=read(page);
-    assert.match(html,/<!doctype html>/i);assert.match(html,/lang="en"/);
-    assert.match(html,/href="\/assets\/site.css"/);assert.match(html,/src="\/assets\/site.js"/);
-    assert.match(html,/href="\/admin"/);assert.match(html,/href="\/servers"/);
-    assert.match(html,/href="\/mods"/);assert.match(html,/Skip to content/);
-    assert.match(html,/aria-label="Primary navigation"/);
-    assert.doesNotMatch(html,/localStorage|type="password"|onclick=|onload=/i);
-    for(const url of siteLinks(html))if(url.startsWith('/')){
-      const clean=url.split('?')[0].split('#')[0];if(['','/','/admin','/servers','/mods','/meet-the-players','/playtime'].includes(clean))continue;
-      assert.ok(fs.existsSync(new URL('.'+clean,root)),page+' references missing asset '+clean);
+test('every committed page matches what the data files build',()=>{
+  for(const [file,text] of render())assert.equal(read(file),text,file+' is out of date, run npm run build');
+});
+test('changing one fact changes it on every page that states it',()=>{
+  const changed=structuredClone(source);
+  changed.data.rates.harvest=7;changed.data.offlineCreatureCap=12;
+  const built=render(changed);
+  for(const file of ['index.html','rates.html','faq.html']){
+    assert.match(built.get(file),/7×/,file);assert.doesNotMatch(built.get(file),/5× harvest/i,file);
+  }
+  for(const file of ['index.html','guides/breeding.html','faq.html'])assert.match(built.get(file),/\b12\b.{0,60}(?:creatures|warning|offline)/,file);
+});
+test('the 12 maps, slots and session names are complete and the Worker agrees',()=>{
+  assert.deepEqual(data.maps.map(map=>map.name),MAP_NAMES);
+  assert.equal(data.maps.reduce((sum,map)=>sum+map.slots,0),270);
+  const workerMaps=[...worker.matchAll(/^  \['([a-z0-9-]+)', (\d+), \[/gm)].map(x=>[x[1],Number(x[2])]);
+  assert.deepEqual(workerMaps,data.maps.map(map=>[map.key,map.slots]));
+  for(const map of data.maps){
+    assert.ok(html.get('/').includes(`data-session="${map.session}"`),map.name);
+    for(const path of ['/servers','/join',`/servers/${map.key}`])assert.ok(html.get(path).includes(`data-copy="${map.session}"`),path+' '+map.name);
+    assert.ok(fs.existsSync(new URL(`assets/maps/${map.key}.svg`,root)),map.key);
+  }
+});
+test('main facts are on the home page',()=>{
+  for(const fact of ['<b>2×</b><span>XP','<b>5×</b><span>Harvesting','<b>6×</b><span>Taming','<b>200×</b><span>Baby growth','Full wipe every November','6 AM Central','18+'])
+    assert.ok(html.get('/').includes(fact),fact);
+  for(const [path,page] of html)assert.doesNotMatch(page,/no scheduled (?:full )?wipes|15 maps|\bLegacy\b|undefined|NaN|\[object/,path);
+});
+test('mods, answers and rewards are complete',()=>{
+  assert.equal(data.mods.length,47);
+  assert.equal(all(html.get('/mods'),/<li data-filter-row[^>]*data-category="([^"]+)"/g).length,47);
+  assert.equal(pages.filter(page=>page.path.startsWith('/mods/')).length,42);
+  const ids=faq.sections.flatMap(section=>section.items.map(item=>item.id));
+  assert.equal(ids.length,46);
+  for(const id of ids)assert.ok(html.get('/faq').includes(`<details class="qa" id="${id}">`),id);
+  assert.equal(all(html.get('/'),/<article class="(ans)">/g).length,8);
+  assert.equal(all(css,/#ask-(\d):checked/g).length,8);
+  assert.deepEqual(all(html.get('/contribute'),/class="amt">\$(\d+)</g),['5','10','25','50','75','100']);
+  for(const role of ['Monthly Contributor','Contributor'])assert.ok(html.get('/contribute').includes(role));
+  assert.equal(all(html.get('/guides/crafting'),/<li id="([^"]+)" data-filter-row/g).length,21);
+});
+test('no private identifiers, password or staff details reach a public file',()=>{
+  const files=[...pages.map(page=>page.file),'404.html','sitemap.xml','data/site.json','data/faq.json','data/content.mjs','assets/site.js','assets/players.js','assets/playtime.js','assets/recovery.js'];
+  for(const file of files){
+    // Long numbers are Discord IDs. The one public link that contains them is the rewards ticket channel.
+    const text=read(file).replaceAll(data.contributions.rewardTickets,'');
+    assert.doesNotMatch(text,/\d{17,20}/,file);
+    assert.doesNotMatch(text,/password (?:is|=|:)\s*(?!in )[A-Za-z0-9]|AdminPassword|\b\d{1,3}(?:\.\d{1,3}){3}\b/i,file);
+  }
+});
+test('every page has a title, description, address, share card and the same menus',()=>{
+  const titles=new Set(),descriptions=new Set();
+  for(const page of pages){
+    const text=html.get(page.path);
+    titles.add(all(text,/<title>([^<]+)</g)[0]);descriptions.add(all(text,/name="description" content="([^"]+)"/g)[0]);
+    assert.ok(text.includes(`<link rel="canonical" href="https://adult-asa.org${page.path}">`),page.path);
+    assert.match(text,/property="og:image" content="https:\/\/adult-asa\.org\/assets\/share\.png"/);
+    assert.equal(all(text,/<(h1)[ >]/g).length,1,page.path+' needs one main heading');
+    assert.match(text,/^<!doctype html>\n<html lang="en">/);assert.match(text,/class="skip" href="#main"/);assert.match(text,/<nav class="nav" aria-label="Main">/);
+    for(const link of ['/servers','/guides','/mods','/playtime','/community','/recovery','/rules','/faq'])assert.ok(text.includes(`href="${link}"`),page.path+' '+link);
+    assert.ok(read('sitemap.xml').includes(`<loc>https://adult-asa.org${page.path}</loc>`),page.path);
+  }
+  assert.equal(titles.size,pages.length);assert.equal(descriptions.size,pages.length);
+});
+test('every internal link, anchor and file exists',()=>{
+  const ids=new Map([...html].map(([path,text])=>[path,new Set(all(text,/\sid="([^"]+)"/g))]));
+  for(const [path,text] of html){
+    const own=all(text,/\sid="([^"]+)"/g);assert.equal(new Set(own).size,own.length,path+' repeats an id');
+    for(const link of all(text,/(?:href|src)="([^"]+)"/g)){
+      if(/^https:/.test(link))continue;
+      const [address,anchor]=link.split('#'),target=address.split('?')[0]||path;
+      if(target.startsWith('/assets/'))assert.ok(fs.existsSync(new URL('.'+target,root)),path+' '+link);
+      else{assert.ok(ids.has(target),path+' links to '+link);if(anchor)assert.ok(ids.get(target).has(anchor),path+' links to '+link);}
     }
   }
 });
-test('no unused pages or individual movements are linked from published navigation',()=>{
-  for(const page of pages){const html=read(page);
-    assert.doesNotMatch(html,/href="\/(?:heatmap|movement|players|profile|tracker|staff|link-survivor|boss-roles|tribe)(?:\.html)?"/);
-    assert.doesNotMatch(html,/Primal Chaos|All Systems Online|7 \/ 7 Admin Tools/i);
+test('nothing the security policy blocks: no inline styles, scripts or outside files',()=>{
+  for(const [path,text] of html){
+    assert.doesNotMatch(text,/\sstyle="|<style|\son[a-z]+="/i,path);
+    assert.doesNotMatch(text,/<script(?![^>]*\ssrc="\/assets\/)/,path);
+    assert.doesNotMatch(text,/<(?:img|script|link rel="stylesheet")[^>]+(?:src|href)="https?:/,path);
   }
-});
-test('live public JS accesses only approved aggregate status and archived source library',()=>{
-  assert.equal(js.match(/fetch\(/g).length,2);
-  assert.match(js,/fetch\('\/api\/status',/);
-  assert.match(js,/fetch\('\/assets\/mod-catalog\.json'/);
-  assert.doesNotMatch(js,/fetch\([^)]*\/api\/(?:heatmap|players|movement|tracker|sessions)/);
-  assert.doesNotMatch(js,/localStorage|sessionStorage|document\.cookie|innerHTML|eval\(/);
-  assert.match(js,/textContent/);assert.match(js,/Last reported/);assert.match(js,/Live count unavailable right now/);
-});
-test('legacy private-source paths are excluded from the asset bundle and Worker',()=>{
-  const ignore=read('.assetsignore');
-  for(const x of ['movement.html','heatmap.html','players.html','rexy-ai.js','shared-nav.js'])assert.match(ignore,new RegExp(x.replaceAll('.','\\.')));
-  assert.match(worker,/LEGACY_REDIRECTS/);assert.match(worker,/PUBLIC_FILES/);
-  assert.match(worker,/\/assets\/site\.js/);assert.match(worker,/\/servers\.html/);
-  assert.match(worker,/function validQuery/);assert.match(worker,/value !== 'https:\/\/discord\.com'/);
-  assert.match(worker,/default-src 'none'; script-src 'self'/);
-});
-test('mod library separates historical research from installed/runtime verification',()=>{
-  const html=read('mods.html');assert.match(html,/not a live installed-mod list/);
-  assert.match(html,/August 7, 2026/);assert.match(html,/October 8, 2026/);
-  assert.match(js,/listedLegacyOn/);assert.match(js,/in-game loading still unverified/);
-});
-test('CSP allows only first-party assets and never permits credentialed CORS',()=>{
-  assert.doesNotMatch(worker,/Access-Control-Allow-Origin', '\*'/);
+  assert.doesNotMatch(css,/url\("?https?:|@import/);
   assert.match(worker,/headers\.set\('Content-Security-Policy', PUBLIC_CSP\)/);
-  assert.match(worker,/img-src 'self' data:/);
-  assert.doesNotMatch(read('index.html'),/<script[^>]+src="https?:/);
+  assert.match(worker,/default-src 'none'; script-src 'self'/);
+  assert.doesNotMatch(worker,/Access-Control-Allow-Origin', '\*'/);
 });
-test('public pages state the current maps, rates and yearly wipe',()=>{
-  const home=read('index.html'),servers=read('servers.html');
-  for(const fact of ['2× XP','5× harvesting','6× taming','200× baby growth','one full wipe every November','6 AM Central'])assert.ok(home.includes(fact),fact);
-  for(const name of MAP_NAMES)assert.ok(home.includes(name),name);
-  for(const page of [...pages,'recovery.html','admin.html'])assert.doesNotMatch(read(page),/no scheduled (?:full )?wipes|15 maps/i,page);
-  for(const page of [home,servers])assert.doesNotMatch(page,/Legacy|Limited/);
-  assert.match(servers,/Unknown ≠ empty/);assert.match(servers,/not a historical movement tracker/);
+test('page script reads three public feeds and keeps nothing on the device',()=>{
+  assert.deepEqual([...new Set(all(js,/'(\/api\/[^']+)'/g))].sort(),['/api/community/activity','/api/community/playtime','/api/status']);
+  assert.equal(all(js,/(fetch\()/g).length,1);
+  assert.doesNotMatch(js,/localStorage|sessionStorage|document\.cookie|innerHTML|eval\(/);
+  for(const words of ['Last reported','Live count unavailable right now','Unknown','maps reporting'])assert.ok(js.includes(words),words);
 });
-test('page, Worker and help form list the same 12 maps',()=>{
-  const pageMaps=[...js.matchAll(/\['([a-z0-9-]+)','([^']+)',(\d+)\]/g)].map(x=>[x[1],x[2],Number(x[3])]);
-  const workerMaps=[...worker.matchAll(/^  \['([a-z0-9-]+)', (\d+), \[/gm)].map(x=>[x[1],Number(x[2])]);
-  assert.deepEqual(pageMaps.map(x=>x[1]),MAP_NAMES);
-  assert.deepEqual(pageMaps.map(x=>[x[0],x[2]]),workerMaps);
-  assert.equal(pageMaps.reduce((sum,x)=>sum+x[2],0),270);
-  const form=read('recovery.html').match(/<select id="map-choice"[\s\S]*?<\/select>/)[0];
-  assert.deepEqual([...form.matchAll(/<option[^>]*>([^<]+)</g)].map(x=>x[1]),[...MAP_NAMES,'Not sure']);
-  // Staff tools compare these two values exactly.
+test('help form lists the same maps and keeps the values staff tools compare',()=>{
+  const form=html.get('/recovery').match(/<select class="field" id="map-choice"[\s\S]*?<\/select>/)[0];
+  assert.deepEqual(all(form,/<option[^>]*>([^<]+)</g),[...MAP_NAMES,'Not sure']);
+  assert.deepEqual(all(form,/data-key="([^"]+)"/g),data.maps.map(map=>map.key));
   assert.match(form,/value="Genesis">Genesis 1</);assert.match(form,/value="Unknown">Not sure</);
-  assert.doesNotMatch(read('recovery.html'),/cluster-choice/);assert.match(read('assets/recovery.js'),/cluster:'unknown'/);
+  assert.match(read('assets/recovery.js'),/cluster:'unknown'/);
 });
-test('Meet the Players hero says Stories without surveillance tagline',()=>{
-  const html=read('meet-the-players.html');
-  assert.match(html,/<span>Stories<\/span>/);
-  assert.doesNotMatch(html,/Stories, not surveillance/i);
+test('old private screens and source files stay out of the published files',()=>{
+  const ignore=read('.assetsignore').split('\n');
+  for(const file of ['movement.html','heatmap.html','players.html','rexy-ai.js','shared-nav.js','data/**','tools/**','tests/**','_worker.js'])assert.ok(ignore.includes(file),file);
+  for(const [path,text] of html)assert.doesNotMatch(text,/href="\/(?:heatmap|movement|players|profile|tracker|staff|admin|control|link-survivor|boss-roles|tribe)(?:\.html)?"/,path);
 });
-test('Meet the Players public game-history search is linked and its raw legacy history is blocked',()=>{
-  for(const page of pages)assert.match(read(page),/href="\/meet-the-players"/);
-  const h=read('meet-the-players.html'),p=read('assets/players.js');
-  assert.match(h,/player-directory/);
-  assert.match(h,/\/assets\/players\.js/);
-  assert.match(h,/\/assets\/players\.css/);
-  assert.match(h,/id="player-load-more"/);
-  assert.doesNotMatch(h,/approved profile|Stories, not surveillance|player consent/i);
-  assert.match(h,/<span>Stories<\/span>/);
-  assert.match(worker,/\/meet-the-players\.html/);
-  assert.match(read('sitemap.xml'),/\/meet-the-players/);
-  assert.match(read('servers.html'),/For recorded in-game player sessions/);
-  assert.match(read('.assetsignore'),/^players\.html$/m);
-  assert.match(p,/\/api\/community\/players/);
-  assert.doesNotMatch(p,/fetch\(['"]\/api\/players/);
-  assert.match(worker,/const COMMUNITY_ROUTES = new Set/);
+test('the live check looks for this release',()=>{
+  const smoke=read('.github/workflows/live-smoke.yml');
+  assert.ok(smoke.includes(RELEASE));
+  const words=all(smoke,/grep -q "([^"]+)" \/tmp\/asa-home/g);
+  assert.ok(words.length>=2);for(const text of words)assert.ok(html.get('/').includes(text),text);
 });

@@ -1,69 +1,65 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#081321">
-  <meta name="description" content="Lost items in ARK? Send a recovery request to Adult ASA staff.">
-  <link rel="canonical" href="https://adult-asa.org/recovery">
-  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/site.css">
-  <link rel="stylesheet" href="/assets/recovery.css">
-  <script src="/assets/site.js" defer></script>
-  <script src="/assets/recovery.js" defer></script>
-  <title>Need a hand? | Adult ASA</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Get help | Adult ASA</title>
+<meta name="description" content="Report gear or creatures lost to an in-game bug to Adult ASA staff.">
+<meta name="theme-color" content="#050e17">
+<link rel="canonical" href="https://adult-asa.org/recovery">
+<meta property="og:site_name" content="Adult ASA">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Get help | Adult ASA">
+<meta property="og:description" content="Report gear or creatures lost to an in-game bug to Adult ASA staff.">
+<meta property="og:url" content="https://adult-asa.org/recovery">
+<meta property="og:image" content="https://adult-asa.org/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/logo-180.png">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/site.js" defer></script>
+<script src="/assets/recovery.js" type="module"></script>
 </head>
 <body data-page="recovery">
-<a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header"><div class="nav-shell container">
-  <a class="brand" href="/" aria-label="Adult ASA home"><span class="brand-icon" aria-hidden="true">A</span><span class="brand-wordmark">ADULT ASA<small>PVE CLUSTER</small></span></a>
-  <button class="menu-button" type="button" aria-controls="primary-nav" aria-expanded="false" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
-  <nav class="main-nav" id="primary-nav" aria-label="Primary navigation"><a href="/">Home</a><a href="/servers">Servers</a><a href="/meet-the-players">Players</a><a href="/playtime">Playtime</a><a href="/mods">Mods</a><a href="/recovery.html" aria-current="page">Get help</a></nav>
-  <a class="nav-admin" href="/admin">Staff login</a>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hdr"><div class="wrap in">
+<a class="brand" href="/" aria-label="Adult ASA home"><img src="/assets/logo-60.webp" srcset="/assets/logo-60.webp 1x, /assets/logo-120.webp 2x, /assets/logo-180.webp 3x" alt="" width="60" height="60"><span><b>Adult ASA</b><span>PvE Cluster</span></span></a>
+<nav class="nav" aria-label="Main"><a href="/servers">Servers</a><a href="/guides">Guides</a><a href="/mods">Mods</a><a href="/playtime">Leaderboard</a><a href="/community">Community</a></nav>
+<a class="helpl" href="/recovery" aria-current="page">Get help</a>
+<a class="btn go" href="https://discord.gg/adultasa">Join Discord · 18+</a>
 </div></header>
 <main id="main">
-  <section class="page-hero container recovery-intro">
-    <p class="eyebrow">PLAYER SUPPORT</p>
-    <h1>Lost something?<br><em>Tell us what happened.</em></h1>
-    <p>ARK has its moments. If a transfer, crash, or other issue cost you your gear, send us the details. We'll check what we can verify and let you know what happens next.</p>
-  </section>
-  <section class="section compact container recovery-columns">
-    <div class="recovery-card">
-      <h2>Request item recovery</h2>
-      <p>You don't need to be staff to submit a request. Please only send one report for the same incident.</p>
-      <form id="recovery-request-form" autocomplete="off" novalidate>
-        <div class="recovery-fields">
-          <label for="survivor-name">Survivor name
-            <input id="survivor-name" name="survivorName" maxlength="80" minlength="1" required placeholder="Your in-game survivor name"></label>
-          <label for="discord-contact">How can staff reach you?
-            <input id="discord-contact" name="contact" maxlength="100" required placeholder="Your Discord username"></label>
-          <label class="recovery-wide" for="map-choice">Map
-            <select id="map-choice" name="map" required>
-              <option>The Island</option><option>Scorched Earth</option><option>Aberration</option>
-              <option>Extinction</option><option>Lost Colony</option><option>Ragnarok</option>
-              <option>Valguero</option><option>The Center</option><option>Astraeos</option>
-              <option value="Genesis">Genesis 1</option><option>Bjarnheim</option><option>Dragontopia</option>
-              <option value="Unknown">Not sure</option>
-            </select></label>
-          <label class="recovery-wide" for="description">What happened, and what did you lose?
-            <textarea id="description" name="description" required minlength="15" maxlength="800" rows="6" placeholder="Tell us when it happened, what items you're missing, and anything else that might help."></textarea></label>
-          <div class="recovery-honeypot" aria-hidden="true"><label for="website">Website<input type="text" tabindex="-1" id="website" name="website"></label></div>
-          <button id="recovery-submit" type="submit" class="button button-primary">Send recovery request</button>
-          <p id="recovery-feedback" role="status" aria-live="polite" class="recovery-feedback"></p>
-        </div>
-      </form>
-    </div>
-    <aside class="recovery-steps" aria-label="What happens next">
-      <h2>What happens next?</h2>
-      <ol>
-        <li><strong>We check your report.</strong> Staff will look into the incident and any available saves.</li>
-        <li><strong>A senior staff member reviews replacements.</strong> Moderators can't approve their own requests. Staff approvals require two-factor sign-in.</li>
-        <li><strong>We arrange delivery.</strong> If replacement is approved and available, we'll contact you to get the items back to your survivor.</li>
-      </ol>
-      <p>Old saves help us investigate, but they don't always show exactly what was lost. Modded items and stored creatures may take a separate check.</p>
-      <a href="https://discord.gg/adultasa" target="_blank" rel="noopener noreferrer" class="text-link">Talk to staff on Discord</a>
-    </aside>
-  </section>
+<section class="top"><div class="wrap stack"><h1>Report an <span class="nb">in-game</span> bug loss</h1><p class="sub lead">If a bug cost you gear or creatures, tell us what happened. Staff review every report, but a replacement isn’t guaranteed.</p></div></section>
+<section class="under"><div class="wrap split form">
+<form id="recovery-request-form" class="stack loose" autocomplete="off" novalidate>
+<div class="fieldset"><div><label for="survivor-name">Your in-game name</label><input class="field" id="survivor-name" name="survivorName" maxlength="80" required></div>
+<div><label for="discord-contact">Your Discord username</label><input class="field" id="discord-contact" name="contact" maxlength="100" required></div></div>
+<div><label for="map-choice">Map</label><select class="field" id="map-choice" name="map" required><option data-key="island">The Island</option><option data-key="scorched-earth">Scorched Earth</option><option data-key="aberration">Aberration</option><option data-key="extinction">Extinction</option><option data-key="lost-colony">Lost Colony</option><option data-key="ragnarok">Ragnarok</option><option data-key="valguero">Valguero</option><option data-key="center">The Center</option><option data-key="astraeos">Astraeos</option><option data-key="genesis-1" value="Genesis">Genesis 1</option><option data-key="bjarnheim">Bjarnheim</option><option data-key="dragontopia">Dragontopia</option><option value="Unknown">Not sure</option></select></div>
+<div><label for="description">What happened, and what did you lose?</label><p class="note" id="description-hint">Include the date, the time and your time zone. Up to 800 characters.</p><textarea class="field" id="description" name="description" aria-describedby="description-hint" required minlength="15" maxlength="800" rows="7"></textarea></div>
+<div class="trap" aria-hidden="true"><label for="website">Website</label><input type="text" tabindex="-1" id="website" name="website"></div>
+<div class="row"><button id="recovery-submit" type="submit" class="btn go">Send report</button></div>
+<p id="recovery-feedback" role="status" class="feedback"></p>
+<noscript><p>This form needs JavaScript. You can open a ticket in our Discord instead.</p></noscript>
+</form>
+<div class="stack wide"><div class="stack"><h2 class="mid">What happens next</h2><ol class="plain numbers"><li>Staff check the report and any saves we have.</li><li>A senior staff member decides on a replacement.</li><li>We contact you on Discord.</li></ol><p class="note">Your report goes to our staff only. Send one report per incident.</p></div>
+<div class="stack"><h2 class="mid">Need something else?</h2><p class="sub">For questions, a blocked spot or more time away, ask staff in Discord. For donor rewards, use <a class="link" href="https://discord.com/channels/1245383723046670438/1459283951414935855">rewards tickets</a>.</p><div class="row"><a class="btn" href="https://discord.gg/adultasa">Join Discord · 18+</a></div></div></div>
+</div></section>
 </main>
-<footer class="site-footer"><div class="container footer-main"><div><a class="brand" href="/"><span class="brand-icon" aria-hidden="true">A</span><span class="brand-wordmark">ADULT ASA<small>PVE CLUSTER</small></span></a><p>ARK PvE servers. Good people. A fresh start every November.</p></div><div class="footer-links"><a href="/servers">Servers</a><a href="/meet-the-players">Players</a><a href="/mods">Mods</a><a href="/recovery.html">Get help</a><a href="/admin">Staff login</a><a href="https://discord.gg/adultasa" target="_blank" rel="noopener noreferrer">Discord</a></div></div><div class="container footer-bottom"><span>© 2026 Adult ASA. Independent community server; not affiliated with Studio Wildcard.</span></div></footer>
-</body></html>
+<footer class="ftr"><div class="wrap">
+<a class="brand" href="/" aria-label="Adult ASA home"><img src="/assets/logo-60.webp" srcset="/assets/logo-60.webp 1x, /assets/logo-120.webp 2x, /assets/logo-180.webp 3x" alt="" width="60" height="60"><span><b>Adult ASA</b><span>Your ARK, Your Adventure.</span></span></a>
+<nav aria-label="Footer"><a href="/servers">Servers</a><a href="/join">Join</a><a href="/rates">Rates</a><a href="/rules">Rules</a><a href="/faq">FAQ</a><a href="/meet-the-players">Player profiles</a><a href="/contribute">Support Adult ASA</a><a href="/recovery">Get help</a><a href="https://discord.gg/adultasa">Discord · 18+</a></nav>
+<p class="note">Independent community server. Not affiliated with Studio Wildcard.</p>
+</div></footer>
+<div class="barpos"><nav class="bar" aria-label="Quick links">
+<a href="/servers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6.5V20l6-2.5L15 20l6-2.5V4l-6 2.5L9 4ZM9 4v13.5M15 6.5V20"/></svg>Maps</a>
+<a href="/guides"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4ZM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6Z"/></svg>Guides</a>
+<a href="/#rexy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4ZM8 10h.01M12 10h.01M16 10h.01"/></svg>Ask Rexy</a>
+<a href="/playtime"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11h5v9M9.5 20V5h5v15M15 20v-6h5v6M3 20h18"/></svg>Leaders</a>
+<details class="more"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="shut">More</span><span class="open">Close</span></summary>
+<div class="sheet"><a href="/servers">Servers<span>12 maps</span></a><a href="/join">How to join<span>Four steps</span></a><a href="/mods">Mods<span>47 mods</span></a><a href="/rules">Rules<span>Discord and in-game</span></a><a href="/meet-the-players">Player profiles<span>Search survivors</span></a><a href="/community">Community<span>Markets, shop, casino</span></a><a href="/contribute">Support Adult ASA<span>Donor rewards</span></a><a href="/recovery">Get help<span>Report an in-game bug loss</span></a><a class="btn go" href="https://discord.gg/adultasa">Join Discord · 18+</a></div></details>
+</nav></div>
+</body>
+</html>
