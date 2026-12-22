@@ -13,7 +13,7 @@ Owner-authorized segmented continuation, 2026-10-15. Baseline website main:
 - Reject arbitrary paths, proxy targets, methods, redirect destinations and caller identity headers.
 - No-store private data; no credentialed CORS; bounded requests, responses and timeouts.
 - `/admin` is a new login landing page. Old admin.html and control/admin.html redirect there.
-- `/api/status`, `/api/status/legacy`, `/api/status/limited` expose an explicit aggregate projection.
+- `/api/status` returns one small player-count answer for the 12 Adult ASA maps. `/api/status/legacy` is an alias of it, and `/api/status/limited` is retired (410).
   Names, addresses, sessions, passwords and raw provider objects are not copied into it.
 - Unknown API/source requests are errors, never the static homepage.
 - Separate source updatedAt from fetchedAt; unknown or stale timestamps are not relabeled current.

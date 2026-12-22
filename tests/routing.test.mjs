@@ -5,9 +5,18 @@ import { createHandler, projectStatus, forwardedCookies, RELEASE, CANONICAL, BAC
 const nonce = 'A'.repeat(43);
 const headers = { Cookie: '__Host-rexy_console=' + nonce, Origin: CANONICAL, 'X-CSRF-Token': nonce, 'Content-Type':'application/json' };
 const request = (path, opts = {}, origin = CANONICAL) => new Request(origin + path, opts);
-const sample = { cluster: 'legacy', updatedAt: '2026-10-15T20:00:00Z', totalOnline: 2,
-  servers: [{ name: 'Adult ASA - The Island', map: 'TheIsland_WP', players: 2, maxPlayers: 26, online: true,
-    playerNames: ['not-for-public'], host: 'internal.invalid', rconPassword: 'do-not-forward', version: '94.29' }] };
+const readAt = Date.parse('2026-12-22T20:00:00Z');
+const SESSIONS = ['The Island', 'SE', 'Aberration', 'Extinction', 'Lost Colony', 'Ragnarok', 'Valguero',
+  'The Center', 'Astraeos', 'Genesis', 'Bjarnheim', 'Dragontopia'];
+const MAP_KEYS = ['island', 'scorched-earth', 'aberration', 'extinction', 'lost-colony', 'ragnarok', 'valguero',
+  'center', 'astraeos', 'genesis-1', 'bjarnheim', 'dragontopia'];
+const row = (name, players = 0, extra = {}) => ({ name: 'Adult ASA - ' + name, players, maxPlayers: 20, online: true,
+  namesReliable: true, source: 'rcon', warning: 'nitrado failed: slow', error: null,
+  playerNames: ['not-for-public'], playerDetails: [{ name: 'not-for-public', id: 'private-id' }],
+  host: 'internal.invalid', ip: 'internal.invalid:7777', rconPassword: 'do-not-forward', version: '94.29', ...extra });
+const feed = (servers, extra = {}) => ({ cluster: 'adultasa', clusterName: 'Adult ASA', totalOnline: 999,
+  updatedAt: new Date(readAt).toISOString(), servers, ...extra });
+const sample = feed(SESSIONS.map((name, i) => row(name, i % 3)));
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
 const authURL = 'https://discord.com/oauth2/authorize?' + new URLSearchParams({
   response_type: 'code', client_id: '1450621944360603820', scope: 'identify',
@@ -148,27 +157,70 @@ test('oversized logout bodies are rejected without upstream access', async () =>
   const handle = createHandler({ fetchImpl: failFetch });
   assert.equal((await handle(request('/control/api/logout', { method: 'POST', headers, body: 'x'.repeat(1025) }), env)).status, 502);
 });
-test('public status projects only aggregate fields and does not forward cookies', async () => {
-  const handle = createHandler({ now: () => Date.parse('2026-10-15T20:01:00Z'), fetchImpl: async (_, opts) => {
-    assert.equal(opts.headers.get('Cookie'), null); assert.equal(opts.headers.get('Authorization'), null); return json(sample);
+test('public status is one small Adult ASA answer without private fields or forwarded cookies', async () => {
+  const urls = [];
+  const handle = createHandler({ now: () => readAt + 60000, fetchImpl: async (url, opts) => {
+    urls.push(url); assert.equal(opts.headers.get('Cookie'), null); assert.equal(opts.headers.get('Authorization'), null); return json(sample);
   } });
-  const res = await handle(request('/api/status', { headers }), env); const raw = await res.text();
-  assert.equal(res.status, 200); noCache(res);
-  for (const value of ['not-for-public', 'internal.invalid', 'do-not-forward', 'playerNames', 'rconPassword']) assert.ok(!raw.includes(value));
-  const body = JSON.parse(raw); assert.equal(body.totalOnline, 2); assert.equal(body.servers[0].players, 2); assert.equal(body.freshness, 'recent');
-});
-test('Limited and Legacy remain separate; source-cluster conflicts fail closed', async () => {
-  const handle = createHandler({ fetchImpl: async () => json(sample) });
-  assert.equal((await handle(request('/api/status/limited'), env)).status, 502);
-  const limited = createHandler({ fetchImpl: async url => { assert.equal(url, BACKEND + '/api/status/limited'); return json({ ...sample, cluster: 'limited' }); } });
-  assert.equal((await (await limited(request('/api/status/limited'), env)).json()).cluster, 'limited');
-});
-test('fresh response cannot disguise stale/missing/future source timestamps', () => {
-  assert.equal(projectStatus(sample, 'legacy', Date.parse('2026-10-15T22:00:00Z')).freshness, 'stale');
-  for (const updatedAt of [null, 'invalid', '2040-01-01T00:00:00Z']) {
-    const result = projectStatus({ ...sample, updatedAt }, 'legacy'); assert.equal(result.updatedAt, null); assert.equal(result.freshness, 'unknown');
+  for (const path of ['/api/status', '/api/status/legacy']) {
+    const res = await handle(request(path, { headers }), env); const raw = await res.text();
+    assert.equal(res.status, 200); noCache(res);
+    for (const value of ['not-for-public', 'private-id', 'internal.invalid', 'do-not-forward', 'playerNames', 'playerDetails', 'rcon', 'nitrado', '94.29', '999']) assert.ok(!raw.includes(value), value);
+    const body = JSON.parse(raw);
+    assert.deepEqual(Object.keys(body), ['cluster', 'updatedAt', 'fetchedAt', 'freshness', 'mapsKnown', 'totalPlayers', 'maps']);
+    assert.deepEqual(body.maps.map(map => map.key), MAP_KEYS);
+    for (const map of body.maps) assert.deepEqual(Object.keys(map), ['key', 'responding', 'players']);
+    assert.equal(body.cluster, 'adultasa'); assert.equal(body.freshness, 'fresh');
+    assert.equal(body.mapsKnown, 12); assert.equal(body.totalPlayers, 12);
   }
-  assert.equal(projectStatus({ ...sample, servers: [{ name: 'X' }] }, 'legacy').servers[0].players, null);
+  // The old Legacy address reads the same source once, never a second cluster.
+  assert.deepEqual(urls, [BACKEND + '/api/status', BACKEND + '/api/status']);
+});
+test('retired Limited status answers 410 without contacting the bot service', async () => {
+  const handle = createHandler({ fetchImpl: failFetch });
+  const res = await handle(request('/api/status/limited'), env); assert.equal(res.status, 410); noCache(res);
+});
+test('a response from any other cluster fails closed', async () => {
+  for (const cluster of ['legacy', 'limited', 'primal', '', undefined]) {
+    const handle = createHandler({ fetchImpl: async () => json({ ...sample, cluster }) });
+    assert.equal((await handle(request('/api/status'), env)).status, 502, String(cluster));
+  }
+});
+test('age boundaries, missing and future times decide freshness', () => {
+  for (const [age, freshness] of [[-31, 'unknown'], [-30, 'fresh'], [0, 'fresh'], [179, 'fresh'], [180, 'stale'], [181, 'stale']])
+    assert.equal(projectStatus(sample, readAt + age * 1000).freshness, freshness, age + ' seconds');
+  for (const updatedAt of [null, 'invalid', '2040-01-01T00:00:00Z']) {
+    const result = projectStatus({ ...sample, updatedAt }, readAt);
+    assert.equal(result.updatedAt, null); assert.equal(result.freshness, 'unknown'); assert.equal(result.totalPlayers, null); assert.equal(result.mapsKnown, 0);
+  }
+});
+test('every known name for a map resolves to it, and near misses do not', () => {
+  const only = value => projectStatus(feed([value]), readAt).maps.filter(map => map.responding !== null).map(map => map.key);
+  for (const [name, key] of [['SE', 'scorched-earth'], ['se ', 'scorched-earth'], ['Scorched Earth', 'scorched-earth'], ['Genesis', 'genesis-1'],
+    ['Genesis 1', 'genesis-1'], ['Center', 'center'], ['The Center', 'center'], ['the island', 'island']]) assert.deepEqual(only(row(name)), [key], name);
+  assert.deepEqual(only(row('x', 0, { name: 'Dragontopia_WP' })), ['dragontopia']);
+  for (const name of ['Genesis 2', 'Club ARK', 'Season', 'The Island 2', '']) assert.deepEqual(only(row(name)), [], name);
+  assert.deepEqual(only(row('Ragnarok', 0, { map: 'Ragnarok_WP' })), ['ragnarok']);
+  assert.deepEqual(only(row('Ragnarok', 0, { map: 'Valguero_WP' })), [], 'conflicting name and map');
+});
+test('a failed, duplicate or impossible reading is unknown and never zero', () => {
+  const read = (...rows) => projectStatus(feed(rows), readAt);
+  const island = result => result.maps.find(map => map.key === 'island');
+  assert.deepEqual(island(read(row('The Island', 0))), { key: 'island', responding: true, players: 0 });
+  assert.deepEqual(island(read(row('The Island', 0, { namesReliable: false }))), { key: 'island', responding: true, players: null });
+  assert.deepEqual(island(read(row('The Island', 0, { online: false, source: 'offline' }))), { key: 'island', responding: null, players: null });
+  assert.deepEqual(island(read(row('The Island', 0, { online: false, source: 'nitrado-offline' }))), { key: 'island', responding: false, players: null });
+  assert.deepEqual(island(read(row('The Island', 3), row('The Island', 4))), { key: 'island', responding: null, players: null });
+  for (const players of [-1, 1.5, '4', null, 21]) assert.equal(island(read(row('The Island', players))).players, null, String(players));
+  assert.equal(island(read(row('The Island', 24, { maxPlayers: 26 }))).players, 24, 'a raised slot limit is respected');
+  assert.equal(island(read(row('The Island', 500, { maxPlayers: 9999 }))).players, null);
+  assert.equal(island(read()).players, null);
+  assert.equal(read().totalPlayers, null);
+});
+test('a partial total counts only the maps that were read', () => {
+  const servers = sample.servers.map((value, i) => i < 2 ? { ...value, online: false, players: 0, namesReliable: false, source: 'offline' } : value);
+  const result = projectStatus({ ...sample, servers }, readAt);
+  assert.equal(result.mapsKnown, 10); assert.equal(result.totalPlayers, 11);
 });
 test('malformed JSON, HTML fallbacks and oversized provider responses rejected', async () => {
   for (const res of [new Response('<html>homepage</html>', { headers: { 'Content-Type': 'text/html' } }),
