@@ -10,17 +10,30 @@ permissions:
 jobs:
   production-http:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 12
     steps:
       - name: Check current public homepage is deployed
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --location --retry 1 --max-time 25 \
-            -D /tmp/asa-headers -o /tmp/asa-home https://adult-asa.org/
+          # A merge starts this check and the Cloudflare build together, so wait for the new release.
+          for attempt in $(seq 1 20); do
+            curl --fail --silent --show-error --location --retry 1 --max-time 25 \
+              -D /tmp/asa-headers -o /tmp/asa-home https://adult-asa.org/
+            grep -qi "W3-live-count-20261222" /tmp/asa-headers && break
+            sleep 15
+          done
+          grep -qi "W3-live-count-20261222" /tmp/asa-headers
           grep -q "Build something" /tmp/asa-home
           grep -q "Get help" /tmp/asa-home
-          grep -qi "W2-rexy-recovery-request-20261101" /tmp/asa-headers
-          echo "PASS live home copy and Cloudflare worker W2 release"
+          echo "PASS live home copy and Cloudflare worker W3 release"
+      - name: Check the live player count covers all 12 maps without private fields
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --max-time 25 \
+            -o /tmp/asa-status https://adult-asa.org/api/status
+          jq -e '.cluster == "adultasa" and (.maps | length) == 12 and .mapsKnown > 0' /tmp/asa-status
+          ! grep -Eqi 'playerNames|playerDetails|"host"|"ip"|Port"' /tmp/asa-status
+          echo "PASS live player count"
       - name: Check public recovery page and assets
         run: |
           set -euo pipefail

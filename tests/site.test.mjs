@@ -5,6 +5,7 @@ import path from 'node:path';
 const root=new URL('../',import.meta.url);
 const read=(file)=>fs.readFileSync(new URL(file,root),'utf8');
 const pages=['index.html','servers.html','mods.html','meet-the-players.html','playtime.html'];
+const MAP_NAMES=['The Island','Scorched Earth','Aberration','Extinction','Lost Colony','Ragnarok','Valguero','The Center','Astraeos','Genesis 1','Bjarnheim','Dragontopia'];
 const css=read('assets/site.css'),js=read('assets/site.js'),worker=read('_worker.js');
 const siteLinks=(html)=>[...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(x=>x[1]);
 
@@ -29,11 +30,12 @@ test('no unused pages or individual movements are linked from published navigati
   }
 });
 test('live public JS accesses only approved aggregate status and archived source library',()=>{
-  assert.match(js,/fetch\(`\/api\/status\/\$\{cluster\}`/);
+  assert.equal(js.match(/fetch\(/g).length,2);
+  assert.match(js,/fetch\('\/api\/status',/);
   assert.match(js,/fetch\('\/assets\/mod-catalog\.json'/);
   assert.doesNotMatch(js,/fetch\([^)]*\/api\/(?:heatmap|players|movement|tracker|sessions)/);
   assert.doesNotMatch(js,/localStorage|sessionStorage|document\.cookie|innerHTML|eval\(/);
-  assert.match(js,/textContent/);assert.match(js,/stale/);assert.match(js,/Source time unknown/);
+  assert.match(js,/textContent/);assert.match(js,/Last reported/);assert.match(js,/Live count unavailable right now/);
 });
 test('legacy private-source paths are excluded from the asset bundle and Worker',()=>{
   const ignore=read('.assetsignore');
@@ -54,33 +56,25 @@ test('CSP allows only first-party assets and never permits credentialed CORS',()
   assert.match(worker,/img-src 'self' data:/);
   assert.doesNotMatch(read('index.html'),/<script[^>]+src="https?:/);
 });
-test('marketing accurately distinguishes snapshot counts, cluster differences and data age',()=>{
+test('public pages state the current maps, rates and yearly wipe',()=>{
   const home=read('index.html'),servers=read('servers.html');
-  assert.match(home,/No scheduled full wipes/);assert.match(home,/inactivity policy/i);
-  assert.match(home,/5× taming\*/);assert.match(home,/3× taming\*/);
+  for(const fact of ['2× XP','5× harvesting','6× taming','200× baby growth','one full wipe every November','6 AM Central'])assert.ok(home.includes(fact),fact);
+  for(const name of MAP_NAMES)assert.ok(home.includes(name),name);
+  for(const page of [...pages,'recovery.html','admin.html'])assert.doesNotMatch(read(page),/no scheduled (?:full )?wipes|15 maps/i,page);
+  for(const page of [home,servers])assert.doesNotMatch(page,/Legacy|Limited/);
   assert.match(servers,/Unknown ≠ empty/);assert.match(servers,/not a historical movement tracker/);
-  assert.match(js,/Source clock inconsistent/);
-  assert.doesNotMatch(home,/15 \/ 15 online|Players online: 999/);
 });
-
-test('activity shows full blue Legacy and gold Limited names with readable responsive labels',()=>{
-  assert.match(js,/activity-label \$\{model\.cluster\}/);
-  assert.match(js,/model\.cluster==='legacy'\?'Legacy':'Limited'/);
-  assert.doesNotMatch(js,/model\.cluster==='legacy'\?'L':'M'/);
-  assert.match(css,/\.activity-label\.legacy\{color:var\(--blue\)\}/);
-  assert.match(css,/\.activity-label\.limited\{color:var\(--gold\)\}/);
-  assert.match(css,/\.activity-label\{[^}]*white-space:normal/);
-  assert.match(css,/@media\(max-width:480px\)\{[\s\S]*?\.activity-row\{grid-template-columns:/);
-  assert.match(js,/model\.players===null\?'—':String\(model\.players\)/);
-  assert.match(js,/const meter=el\('meter','activity-meter'\)/);
-  assert.match(read('servers.html'),/Unknown ≠ empty/);
-});
-
-test('Legacy SE short server label matches Scorched Earth without loose substring matching',()=>{
-  assert.match(js,/options\.includes\('Scorched Earth'\)/);
-  assert.match(js,/\['se', 'sewp'\]\.includes\(normalize\(row\.map\)\)/);
-  assert.match(js,/Adult ASA\(\?: Legacy\)\?/);
-  assert.doesNotMatch(js,/'Scorched Earth':\['se'/);
+test('page, Worker and help form list the same 12 maps',()=>{
+  const pageMaps=[...js.matchAll(/\['([a-z0-9-]+)','([^']+)',(\d+)\]/g)].map(x=>[x[1],x[2],Number(x[3])]);
+  const workerMaps=[...worker.matchAll(/^  \['([a-z0-9-]+)', (\d+), \[/gm)].map(x=>[x[1],Number(x[2])]);
+  assert.deepEqual(pageMaps.map(x=>x[1]),MAP_NAMES);
+  assert.deepEqual(pageMaps.map(x=>[x[0],x[2]]),workerMaps);
+  assert.equal(pageMaps.reduce((sum,x)=>sum+x[2],0),270);
+  const form=read('recovery.html').match(/<select id="map-choice"[\s\S]*?<\/select>/)[0];
+  assert.deepEqual([...form.matchAll(/<option[^>]*>([^<]+)</g)].map(x=>x[1]),[...MAP_NAMES,'Not sure']);
+  // Staff tools compare these two values exactly.
+  assert.match(form,/value="Genesis">Genesis 1</);assert.match(form,/value="Unknown">Not sure</);
+  assert.doesNotMatch(read('recovery.html'),/cluster-choice/);assert.match(read('assets/recovery.js'),/cluster:'unknown'/);
 });
 test('Meet the Players hero says Stories without surveillance tagline',()=>{
   const html=read('meet-the-players.html');

@@ -25,7 +25,8 @@
             survivorName:get('survivor-name'),
             contact:get('discord-contact'),
             description,
-            cluster:get('cluster-choice'),
+            // The staff queue still knows only the old cluster names, so send no guess.
+            cluster:'unknown',
             map:get('map-choice'),
             website:get('website')
           }),

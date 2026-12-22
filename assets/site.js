@@ -2,17 +2,13 @@
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const MAPS = Object.freeze({
-    legacy:['The Island','Scorched Earth','Aberration','Extinction','Genesis','Valguero','Ragnarok','The Center','Astraeos','Lost Colony'],
-    limited:['Astraeos','Extinction','Genesis','Lost Colony','The Island'],
-  });
-  const ALIASES = Object.freeze({
-    'The Island':['theisland','islandwp','theislandwp'],
-    'Scorched Earth':['scorched','scorchedearth'],
-    Aberration:['aberration'], Extinction:['extinction'], Genesis:['genesis','genpart1','gen1'],
-    Valguero:['valguero'], Ragnarok:['ragnarok'], 'The Center':['thecenter','centerwp','center'],
-    Astraeos:['astraeos'], 'Lost Colony':['lostcolony'],
-  });
+  const MAPS = Object.freeze([
+    ['island','The Island',20], ['scorched-earth','Scorched Earth',20], ['aberration','Aberration',20],
+    ['extinction','Extinction',20], ['lost-colony','Lost Colony',26], ['ragnarok','Ragnarok',20],
+    ['valguero','Valguero',20], ['center','The Center',20], ['astraeos','Astraeos',26],
+    ['genesis-1','Genesis 1',26], ['bjarnheim','Bjarnheim',26], ['dragontopia','Dragontopia',26],
+  ].map(([key,name,slots]) => Object.freeze({key,name,slots})));
+  const STALE_AFTER_MS = 180000, FUTURE_TOLERANCE_MS = 30000, REFRESH_MS = 60000;
   const GROUPS = Object.freeze([
     ['creatures','Creatures & variants',['creatures','variants','spawns','finder','levels']],
     ['building','Building & décor',['structures','building','decoration','protection']],
@@ -29,50 +25,26 @@
     if (text !== null) node.textContent = String(text);
     return node;
   }
-  function dateLabel(iso) {
-    const n = Date.parse(iso || '');
-    if (!Number.isFinite(n)) return 'Source time unknown';
-    const minutes = Math.floor((Date.now() - n) / 60000);
-    if (minutes < -1) return 'Source clock inconsistent';
-    if (minutes < 1) return 'Source updated moments ago';
-    if (minutes < 60) return `Source updated ${minutes} min ago`;
-    if (minutes < 1440) return `Source updated ${Math.floor(minutes / 60)} hr ago`;
-    return `Source updated ${Math.floor(minutes / 1440)} d ago`;
+  const isCount = value => Number.isInteger(value) && value >= 0;
+  function safeSnapshot(raw) {
+    if (!raw || typeof raw !== 'object' || raw.cluster !== 'adultasa' || !Array.isArray(raw.maps) || raw.maps.length > 25) throw Error('Invalid response');
+    const byKey = new Map(raw.maps.filter(row => row && typeof row === 'object').map(row => [row.key,row]));
+    const maps = MAPS.map(map => {
+      const row = byKey.get(map.key);
+      return {...map,responding:typeof row?.responding === 'boolean' ? row.responding : null,players:isCount(row?.players) ? row.players : null};
+    });
+    const updated = Date.parse(raw.updatedAt || ''), fetched = Date.parse(raw.fetchedAt || '');
+    // Both times come from the server, so a wrong clock on the visitor's device cannot change the age.
+    return {maps,updated,ageAtReceipt:fetched - updated,receivedAt:Date.now()};
   }
-  function isFresh(raw) {
-    const n = Date.parse(raw?.updatedAt || '');
-    return Number.isFinite(n) && n <= Date.now() + 30000 && Date.now() - n < 180000 && raw?.freshness === 'recent';
+  function freshness(snapshot) {
+    if (!snapshot) return 'unavailable';
+    const age = snapshot.ageAtReceipt + Date.now() - snapshot.receivedAt;
+    if (!Number.isFinite(age) || age < -FUTURE_TOLERANCE_MS) return 'unavailable';
+    return age < STALE_AFTER_MS ? 'fresh' : 'stale';
   }
-  function safeSnapshot(raw, expected) {
-    if (!raw || typeof raw !== 'object' || raw.cluster !== expected || !Array.isArray(raw.servers) || raw.servers.length > 25) throw Error('Invalid response');
-    return { ...raw, servers:raw.servers.filter(row => row && typeof row === 'object') };
-  }
+  const timeLabel = ms => new Date(ms).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
   function normalize(value) { return String(value || '').toLowerCase().replace(/[^a-z0-9]/g,''); }
-  function inferMap(row, options) {
-    // Nitrado/Rexy currently lists Legacy Scorched Earth as 'Adult ASA - SE'.
-    // Match the short name exactly: never treat a generic 'se' substring as a map.
-    if (options.includes('Scorched Earth') &&
-        (/^Adult ASA(?: Legacy)?\s*-\s*SE$/i.test(String(row.name || '').trim()) ||
-         ['se', 'sewp'].includes(normalize(row.map)))) return 'Scorched Earth';
-    for (const field of [row.map, row.name]) {
-      const n = normalize(field);
-      if (!n) continue;
-      const matches = options.filter(map => ALIASES[map].some(alias => n.includes(alias)));
-      if (matches.length === 1) return matches[0];
-      if (matches.length > 1) return null;
-    }
-    return null;
-  }
-  function modelMap(cluster, map, raw) {
-    const matches = raw?.servers.filter(row => inferMap(row, MAPS[cluster]) === map) || [];
-    if (matches.length !== 1) return {cluster,map,status:'unknown',players:null,capacity:null,freshness:raw?.freshness || 'unknown',updatedAt:raw?.updatedAt || null};
-    const data=matches[0];
-    const status = data.online === true ? 'online' : data.online === false ? 'offline' : 'unknown';
-    const players = Number.isInteger(data.players) && data.players >= 0 ? data.players : null;
-    const capacity = Number.isInteger(data.maxPlayers) && data.maxPlayers > 0 ? data.maxPlayers : null;
-    return {cluster,map,status,players,capacity,freshness:isFresh(raw)?'recent':'stale',updatedAt:raw.updatedAt};
-  }
-  function allMaps(data){ return Object.entries(MAPS).flatMap(([cluster,maps]) => maps.map(map=>modelMap(cluster,map,data[cluster]))); }
   function setupNavigation() {
     const btn=document.querySelector('.menu-button'),nav=$('primary-nav');
     if(!btn || !nav)return;
@@ -82,92 +54,91 @@
     });
     nav.addEventListener('click',e=>{if(e.target.closest('a')){btn.setAttribute('aria-expanded','false');nav.classList.remove('open');}});
   }
-  async function getFleet() {
-    const result={legacy:null,limited:null};
-    await Promise.all(Object.keys(result).map(async cluster=>{
-      try {
-        const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),10000);
-        try {
-          const res=await fetch(`/api/status/${cluster}`,{method:'GET',credentials:'omit',cache:'no-store',signal:ctl.signal,headers:{Accept:'application/json'}});
-          if(!res.ok || !(res.headers.get('Content-Type')||'').includes('application/json'))throw Error('Provider unavailable');
-          result[cluster]=safeSnapshot(await res.json(),cluster);
-        } finally {clearTimeout(timer);}
-      } catch(_){result[cluster]=null;}
-    }));
-    return result;
+  let latest=null;
+  async function loadSnapshot() {
+    const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),10000);
+    try {
+      const res=await fetch('/api/status',{method:'GET',credentials:'omit',cache:'no-store',signal:ctl.signal,headers:{Accept:'application/json'}});
+      if(!res.ok || !(res.headers.get('Content-Type')||'').includes('application/json'))throw Error('Status unavailable');
+      latest=safeSnapshot(await res.json());
+    } catch(_){
+      // Keep the last good reading. It ages into "Last reported" instead of vanishing.
+    } finally {clearTimeout(timer);}
   }
-  function summary(data) {
-    const sources=Object.values(data).filter(Boolean), complete=sources.length===2;
-    const survivors=sources.length && sources.every(s=>Number.isInteger(s.totalOnline)&&s.totalOnline>=0) ? sources.reduce((sum,s)=>sum+s.totalOnline,0) : null;
-    const known=sources.flatMap(s=>s.servers).filter(row=>typeof row.online==='boolean');
-    const responding=known.filter(row=>row.online===true).length;
-    const fresh=complete&&sources.every(isFresh);
-    const unavailable=sources.length===0;
-    const maxAge=sources.length ? Math.max(...sources.map(s=>Date.now()-Date.parse(s.updatedAt || ''))) : null;
-    return {sources,complete,survivors,responding,known:known.length,fresh,unavailable,maxAge};
+  function summary(snapshot) {
+    const state=freshness(snapshot);
+    const known=state==='unavailable'?[]:snapshot.maps.filter(map=>map.players!==null);
+    const total=known.length?known.reduce((sum,map)=>sum+map.players,0):null;
+    const usable=state!=='unavailable'&&total!==null, partial=known.length<MAPS.length;
+    const coverage=partial?`${known.length} of ${MAPS.length} maps reporting`:`All ${MAPS.length} maps reporting`;
+    let note='Live count unavailable right now';
+    if(usable&&state==='fresh')note=coverage;
+    if(usable&&state==='stale')note=`Last reported ${total} at ${timeLabel(snapshot.updated)}${partial?` on ${known.length} of ${MAPS.length} maps`:''}`;
+    return {live:usable&&state==='fresh',stale:usable&&state==='stale',total,known:known.length,partial,note};
   }
-  function displayHome(data){
-    const s=summary(data);
-    $('home-survivors').textContent=s.survivors===null?'—':String(s.survivors)+(s.complete?'':'+');
-    $('home-responding').textContent=s.unavailable||!s.known?'—':`${s.responding}/${s.known}`;
-    $('home-freshness').textContent=s.unavailable?'Status source unavailable':s.fresh?'Both cluster sources recently updated':s.complete?'Source stale or incomplete':'Partial data · one cluster unavailable';
+  function displayHome(){
+    const s=summary(latest);
+    $('home-survivors').textContent=s.live?String(s.total):'—';
+    $('home-responding').textContent=s.live?`${s.known}/${MAPS.length}`:'—';
+    $('home-freshness').textContent=s.note;
   }
   function setBanner(text,sub,klass){$('fleet-banner-title').textContent=text;$('fleet-banner-sub').textContent=sub;document.querySelector('.status-light')?.setAttribute('class',`status-light ${klass}`);}
-  function stateText(model){if(model.status==='unknown')return 'Not reporting';if(model.status==='offline')return 'Not responding';return 'Responding';}
-  function createMapCard(model){
-    const card=el('article','map-card');card.dataset.cluster=model.cluster;
-    const top=el('div','map-top');const nameArea=el('div');const topLabel=el('span','cluster-mini',model.cluster==='legacy'?'Legacy cluster':'Limited cluster');
-    const h=el('h3','',model.map);nameArea.append(topLabel,h);
-    top.append(nameArea,el('span','map-icon',model.cluster==='legacy'?'✦':'⌁'));
-    const bottom=el('div','map-bottom');const countArea=el('div');const count=el('strong','',model.players===null?'—':String(model.players));const label=el('small','',` / ${model.capacity??'—'} players`);
-    countArea.append(count,label);bottom.append(countArea,el('span',`map-state ${model.status}`,stateText(model)));
-    card.append(top,bottom,el('p','map-note',model.updatedAt?dateLabel(model.updatedAt):'Source unavailable'));
+  // Only a map read in the last few minutes has a current state. Anything else is unknown, never empty or offline.
+  function currentMaps(live){ return latest&&live?latest.maps:MAPS.map(map=>({...map,responding:null,players:null})); }
+  function mapState(map){
+    if(map.players!==null)return ['online','Responding'];
+    if(map.responding===true)return ['unknown','Up, count not read'];
+    if(map.responding===false)return ['offline','Server stopped'];
+    return ['unknown','No recent reading'];
+  }
+  function mapNote(map,stale){
+    const last=stale?latest.maps.find(row=>row.key===map.key)?.players??null:null;
+    return last===null?null:`Last reported ${last} at ${timeLabel(latest.updated)}`;
+  }
+  function createMapCard({map,note}){
+    const [state,label]=mapState(map);
+    const card=el('article','map-card');
+    const top=el('div','map-top'),nameArea=el('div');
+    nameArea.append(el('span','map-slots',`${map.slots} slots`),el('h3','',map.name));
+    top.append(nameArea,el('span','map-icon','✦'));
+    const bottom=el('div','map-bottom'),countArea=el('div');
+    countArea.append(el('strong','',map.players===null?'—':String(map.players)));
+    if(map.players!==null)countArea.append(el('small','',' playing now'));
+    bottom.append(countArea,el('span',`map-state ${state}`,label));
+    card.append(top,bottom);if(note)card.append(el('p','map-note',note));
     return card;
   }
-  function activityRow(model) {
-    const row=el('div','activity-row');row.setAttribute('role','group');row.setAttribute('aria-label',`${model.cluster} ${model.map}: ${model.players===null?'unknown player count':model.players+' players'}`);
-    const label=el('span',`activity-label ${model.cluster}`,`${model.map} · ${model.cluster==='legacy'?'Legacy':'Limited'}`);
-    const track=el('div','activity-track');const fill=el('div',`activity-fill ${model.cluster==='limited'?'limited':''}`);
-    if(model.players!==null){ const meter=el('meter','activity-meter'); meter.min=0; meter.max=model.capacity||Math.max(model.players,1);meter.value=Math.min(model.players,meter.max);meter.setAttribute('aria-label',`${model.players} players currently reported`);track.append(meter);}
-    row.append(label,track,el('span','activity-count',model.players===null?'—':String(model.players)));
+  function activityRow(map) {
+    const row=el('div','activity-row');row.setAttribute('role','group');row.setAttribute('aria-label',`${map.name}: ${map.players===null?'unknown player count':map.players+' players'}`);
+    const track=el('div','activity-track');
+    if(map.players!==null){ const meter=el('meter','activity-meter'); meter.min=0; meter.max=Math.max(map.slots,map.players);meter.value=map.players;meter.setAttribute('aria-label',`${map.players} players currently reported`);track.append(meter);}
+    row.append(el('span','activity-label',map.name),track,el('span','activity-count',map.players===null?'—':String(map.players)));
     return row;
   }
   let serverUI=null;
-  function setupServers(data){
-    const s=summary(data);const sourceTimes=s.sources.map(x=>x.updatedAt).filter(Boolean);
-    $('fleet-total').textContent=s.survivors===null?'—':`${s.survivors}${s.complete?'':'+'}`;
-    $('fleet-responding').textContent=s.unavailable||!s.known?'—':`${s.responding}/${s.known}`;
-    $('fleet-health').textContent=s.unavailable?'Unavailable':s.fresh?'Recent':s.complete?'Stale or unknown':'Partial';
-    $('fleet-source-age').textContent=sourceTimes.length?dateLabel(sourceTimes.reduce((a,b)=>Date.parse(a)<Date.parse(b)?a:b)):'Source time unavailable';
-    setBanner(s.unavailable?'Server data unavailable':s.fresh?'Live status reported recently':s.complete?'Status may be stale':'Partial fleet status',s.unavailable?'Try refreshing later; player counts are intentionally unavailable.':s.complete?'Both clusters have been contacted. Check the source ages below.':'One cluster did not return data. Counts are incomplete.',s.fresh?'good':'warn');
-    const models=allMaps(data);const mapList=$('map-list'), bars=$('activity-bars');
+  function displayServers(){
+    const s=summary(latest),maps=currentMaps(s.live);
+    $('fleet-total').textContent=s.live?String(s.total):'—';
+    $('fleet-responding').textContent=s.live?`${s.known}/${MAPS.length}`:'—';
+    $('fleet-updated').textContent=s.live||s.stale?timeLabel(latest.updated):'—';
+    if(s.live)setBanner(`${s.total} playing${s.partial?` on the ${s.known} maps reporting`:' now'}`,s.partial?`No current count for ${MAPS.length-s.known} of the ${MAPS.length} maps.`:s.note,s.partial?'warn':'good');
+    else if(s.stale)setBanner(s.note,'We have not had a newer reading, so this is not the current count.','warn');
+    else setBanner(s.note,'You can still pick a map below. Try refreshing in a minute.','warn');
     if(!serverUI){
-      serverUI={cluster:new URL(location.href).searchParams.get('cluster')?.toLowerCase()||'all',status:'all',models,unavailable:s.unavailable};
-      if(!['all','legacy','limited'].includes(serverUI.cluster))serverUI.cluster='all';
-      const buttons=[...document.querySelectorAll('[data-cluster-filter]')];
-      buttons.forEach(btn=>btn.addEventListener('click',()=>{
-        serverUI.cluster=btn.dataset.clusterFilter;const url=new URL(location.href);
-        if(serverUI.cluster==='all')url.searchParams.delete('cluster');else url.searchParams.set('cluster',serverUI.cluster);
-        history.replaceState(null,'',url.pathname+url.search);renderServerMaps();
-      }));
+      serverUI={status:'all',maps:[]};
       $('map-search').addEventListener('input',renderServerMaps);
       $('map-status-filter').addEventListener('change',e=>{serverUI.status=e.target.value;renderServerMaps();});
     }
-    serverUI.models=models;serverUI.unavailable=s.unavailable;
-    bars.replaceChildren(...models.map(activityRow));renderServerMaps();
+    serverUI.maps=maps.map(map=>({map,note:mapNote(map,s.stale)}));
+    $('activity-bars').replaceChildren(...maps.map(activityRow));renderServerMaps();
   }
   function renderServerMaps(){
-    const ui=serverUI;if(!ui)return;
-    const query=normalize($('map-search').value),list=ui.models.filter(m=>
-      (ui.cluster==='all'||m.cluster===ui.cluster)&&
-      (ui.status==='all'||m.status===ui.status)&&normalize(m.map).includes(query));
+    const query=normalize($('map-search').value),list=serverUI.maps.filter(({map})=>
+      (serverUI.status==='all'||mapState(map)[0]===serverUI.status)&&
+      (normalize(map.name).includes(query)||(query==='se'&&map.key==='scorched-earth')));
     const mapList=$('map-list');mapList.replaceChildren(...list.map(createMapCard));
-    if(!list.length)mapList.append(el('p','empty-state','No worlds match those filters. Try another search.'));
-    $('map-filter-summary').textContent=`Showing ${list.length} of ${ui.models.length} configured world slots. ${ui.unavailable?'Live status currently unavailable.':'Source reports are shown where available.'}`;
-    document.querySelectorAll('[data-cluster-filter]').forEach(button=>{
-      const current=button.dataset.clusterFilter===ui.cluster;
-      button.setAttribute('aria-pressed',String(current));button.classList.toggle('active',current);
-    });
+    if(!list.length)mapList.append(el('p','empty-state','No maps match those filters. Try another search.'));
+    $('map-filter-summary').textContent=`Showing ${list.length} of ${MAPS.length} maps.`;
   }
   function groupFor(mod){const categories=Array.isArray(mod.categories)?mod.categories:[];return GROUPS.filter(g=>g[2].some(key=>categories.includes(key))).map(g=>g[0]);}
   function modCard(mod){
@@ -203,11 +174,17 @@
   setupNavigation();const page=document.body.dataset.page;
   if(page==='mods')setupMods();
   if(page==='servers'||page==='home'){
-    let loading=false;
-    async function refresh(){if(loading)return;loading=true;const button=$('refresh-status');if(button){button.disabled=true;button.textContent='Refreshing…';}
-      try{const data=await getFleet();if(page==='home')displayHome(data);else setupServers(data);}finally{loading=false;if(button){button.disabled=false;button.textContent='↻ Refresh';}}
+    const display=page==='home'?displayHome:displayServers,button=$('refresh-status');
+    let loading=false,lastAttempt=0;
+    async function refresh(){
+      if(loading)return;loading=true;lastAttempt=Date.now();
+      if(button){button.disabled=true;button.textContent='Refreshing…';}
+      try{await loadSnapshot();display();}
+      finally{loading=false;if(button){button.disabled=false;button.textContent='↻ Refresh';}}
     }
-    refresh();if(page==='servers')$('refresh-status')?.addEventListener('click',refresh);
-    window.setInterval(()=>{if(document.visibilityState==='visible')refresh();},60000);
+    const refreshIfDue=()=>{if(document.visibilityState==='visible'&&Date.now()-lastAttempt>=REFRESH_MS)refresh();};
+    refresh();button?.addEventListener('click',refresh);
+    window.setInterval(refreshIfDue,5000);
+    document.addEventListener('visibilitychange',refreshIfDue);
   }
 })();

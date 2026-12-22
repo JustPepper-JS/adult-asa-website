@@ -1,6 +1,6 @@
 // W1A: explicit public-to-private routing. Discord authorization remains in AASA.
 // This module runs in Cloudflare Pages advanced mode and Workers static assets.
-export const RELEASE = 'W2-rexy-recovery-request-20261101';
+export const RELEASE = 'W3-live-count-20261222';
 export const CANONICAL = 'https://adult-asa.org';
 export const BACKEND = 'https://aasa-discord-bot-v-20-production.up.railway.app';
 const COOKIE_NAMES = new Set(['__Host-rexy_console', '__Host-rexy_oauth']);
@@ -35,9 +35,10 @@ const CONTROL_QUERY = new Map([
 ]);
 const PLAYTIME_ROUTE = '/api/community/playtime';
 const COMMUNITY_ROUTES = new Set(['/api/community/players','/api/community/players/history',PLAYTIME_ROUTE]);
-const STATUS_ROUTES = new Map([
-  ['/api/status', 'legacy'], ['/api/status/legacy', 'legacy'], ['/api/status/limited', 'limited'],
-]);
+const STATUS_ROUTE = '/api/status';
+// The old Legacy address is an alias of the one Adult ASA answer. Limited is retired.
+const STATUS_ALIASES = new Set([STATUS_ROUTE, '/api/status/legacy']);
+const STATUS_RETIRED = '/api/status/limited';
 const PUBLIC_FILES = new Set([
   '/index.html', '/servers.html', '/meet-the-players.html', '/mods.html', '/admin.html', '/recovery.html', '/gateway.css',
   '/assets/site.css', '/assets/site.js', '/assets/players.css', '/assets/players.js',
@@ -195,22 +196,67 @@ function validQuery(url) {
 }
 const text = (value, max = 100) => typeof value === 'string' ? value.replace(/[\x00-\x1f\x7f]/g, '').slice(0, max) : '';
 const count = value => Number.isInteger(value) && value >= 0 && value <= 10000 ? value : null;
-export function projectStatus(raw, cluster, now = Date.now()) {
-  if (!raw || typeof raw !== 'object' || raw.cluster !== cluster || !Array.isArray(raw.servers) || raw.servers.length > 25) {
+// One row per map: key, configured slots, then every name the bot service may use for it.
+const STATUS_MAPS = [
+  ['island', 20, ['theisland', 'theislandwp']],
+  ['scorched-earth', 20, ['se', 'scorchedearth', 'scorchedearthwp']],
+  ['aberration', 20, ['aberration', 'aberrationwp']],
+  ['extinction', 20, ['extinction', 'extinctionwp']],
+  ['lost-colony', 26, ['lostcolony', 'lostcolonywp']],
+  ['ragnarok', 20, ['ragnarok', 'ragnarokwp']],
+  ['valguero', 20, ['valguero', 'valguerowp']],
+  ['center', 20, ['center', 'thecenter', 'thecenterwp']],
+  ['astraeos', 26, ['astraeos', 'astraeoswp']],
+  ['genesis-1', 26, ['genesis', 'genesis1', 'genesiswp']],
+  ['bjarnheim', 26, ['bjarnheim', 'bjarnheimwp']],
+  ['dragontopia', 26, ['dragontopia', 'dragontopiawp']],
+];
+const STATUS_ALIAS_KEYS = new Map(STATUS_MAPS.flatMap(([key, , names]) => names.map(name => [name, key])));
+const MAX_REPORTED_SLOTS = 200;
+const FUTURE_TOLERANCE_MS = 30000;
+const STALE_AFTER_MS = 180000;
+// Whole-name match only, so 'SE' can never match part of another map's name.
+const statusMapKey = value => STATUS_ALIAS_KEYS.get(
+  text(value).replace(/^\s*Adult ASA\s*-\s*/i, '').toLowerCase().replace(/[^a-z0-9]/g, '')) || null;
+function statusRowKey(row) {
+  const byName = statusMapKey(row?.name);
+  const byMap = row?.map ? statusMapKey(row.map) : byName;
+  return byName === byMap ? byName : null;
+}
+function statusReading(row, slots) {
+  if (row?.online !== true) {
+    // Only the host saying the server is stopped proves it is down.
+    return { responding: row?.online === false && row.source === 'nitrado-offline' ? false : null, players: null };
+  }
+  // The bot service writes 0 when it could not read a player list. Trust the
+  // number only when it also says the list itself was read.
+  const players = row.namesReliable === true ? count(row.players) : null;
+  const capacity = count(row.maxPlayers);
+  const limit = capacity !== null && capacity <= MAX_REPORTED_SLOTS ? Math.max(slots, capacity) : slots;
+  return { responding: true, players: players !== null && players <= limit ? players : null };
+}
+export function projectStatus(raw, now = Date.now()) {
+  if (!raw || typeof raw !== 'object' || raw.cluster !== 'adultasa' || !Array.isArray(raw.servers) || raw.servers.length > 25) {
     throw Error('Invalid status response');
   }
   const sourceTime = typeof raw.updatedAt === 'string' ? Date.parse(raw.updatedAt) : NaN;
-  const timestampValid = Number.isFinite(sourceTime) && sourceTime <= now + 30000;
+  const age = now - sourceTime;
+  const timeKnown = Number.isFinite(sourceTime) && age >= -FUTURE_TOLERANCE_MS;
+  const maps = STATUS_MAPS.map(([key, slots]) => {
+    const rows = raw.servers.filter(row => statusRowKey(row) === key);
+    // Two rows for one map, or a reading with no usable time, is not a reading.
+    const reading = timeKnown && rows.length === 1 ? statusReading(rows[0], slots) : { responding: null, players: null };
+    return { key, ...reading };
+  });
+  const known = maps.filter(map => map.players !== null);
   return {
-    cluster, clusterName: cluster === 'legacy' ? 'Adult ASA Legacy' : 'Adult ASA Limited',
-    totalOnline: count(raw.totalOnline), updatedAt: timestampValid ? new Date(sourceTime).toISOString() : null,
+    cluster: 'adultasa',
+    updatedAt: timeKnown ? new Date(sourceTime).toISOString() : null,
     fetchedAt: new Date(now).toISOString(),
-    freshness: !timestampValid ? 'unknown' : now - sourceTime > 180000 ? 'stale' : 'recent',
-    servers: raw.servers.map(row => ({
-      name: text(row?.name), map: text(row?.map),
-      online: typeof row?.online === 'boolean' ? row.online : null,
-      players: count(row?.players), maxPlayers: count(row?.maxPlayers), version: text(row?.version, 30) || null,
-    })),
+    freshness: !timeKnown ? 'unknown' : age < STALE_AFTER_MS ? 'fresh' : 'stale',
+    mapsKnown: known.length,
+    totalPlayers: known.length ? known.reduce((sum, map) => sum + map.players, 0) : null,
+    maps,
   };
 }
 // A second, independent Cloudflare security projection for B3-8c owner data.
@@ -436,7 +482,7 @@ export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000,
     }
     if (isControl || isApi) {
       if (isControl && url.origin !== CANONICAL) return errorResponse('USE_CANONICAL_LOGIN', 403);
-      const isStatus = STATUS_ROUTES.has(pathname);
+      const isStatus = STATUS_ALIASES.has(pathname) || pathname === STATUS_RETIRED;
       const isCommunity = COMMUNITY_ROUTES.has(pathname);
       const isLogout = pathname === '/control/api/logout';
       const isDevicePost = BEACON_DEVICE_POST.has(pathname);
@@ -461,6 +507,7 @@ export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000,
           (needsCsrf&&!/^[A-Za-z0-9_-]{43}$/.test(request.headers.get('X-CSRF-Token') || '')) ||
           !/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type') || '')))
         return errorResponse('CSRF_DENIED', 403);
+      if (pathname === STATUS_RETIRED) return errorResponse('RETIRED', 410);
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
@@ -475,7 +522,7 @@ export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000,
           }
         }
         const body = isMutation ? await boundedBytes(request.body, isPublicRecovery||isRecoveryPost?2048:1024, controller.signal) : undefined;
-        const upstream = await fetchImpl(BACKEND + pathname + url.search, {
+        const upstream = await fetchImpl(BACKEND + (isStatus ? STATUS_ROUTE : pathname) + url.search, {
           method: isStatus || isCommunity || pathname === '/control/api/beacon/host-preview' ? 'GET' : request.method, headers, body, redirect: 'manual',
           signal: controller.signal, cf: { cacheTtl: 0, cacheEverything: false },
         });
@@ -504,7 +551,7 @@ export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000,
         }
         if (isStatus) {
           if (upstream.status !== 200 || !/^application\/json\b/i.test(upstream.headers.get('Content-Type') || '')) throw Error('Status unavailable');
-          const projected = projectStatus(JSON.parse(new TextDecoder().decode(bytes)), STATUS_ROUTES.get(pathname), now());
+          const projected = projectStatus(JSON.parse(new TextDecoder().decode(bytes)), now());
           return new Response(request.method === 'HEAD' ? null : JSON.stringify(projected), {
             headers: secureHeaders({ 'Content-Type': 'application/json; charset=utf-8' }),
           });
