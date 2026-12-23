@@ -466,7 +466,7 @@
      "question": "When does the server wipe?",
      "answer": [
       {
-       "p": "There’s one full wipe every November. Everyone starts fresh, and nothing in game carries over. The exact date will be announced once it’s set."
+       "p": "There’s no guaranteed wipe. A full wipe can happen in November, but only if it’s needed, and it would be announced first. If it happens, everyone starts fresh and nothing in game carries over."
       }
      ]
     },
@@ -475,7 +475,7 @@
      "question": "When do the maps restart?",
      "answer": [
       {
-       "p": "Every map restarts daily at 6 AM Central. That’s separate from the November wipe."
+       "p": "Every map restarts daily at 6 AM Central. That’s separate from a full wipe."
       }
      ]
     },

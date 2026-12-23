@@ -60,7 +60,7 @@ const playtime = () => `<section class="top"><div class="wrap stack loose">
 <noscript><p>The leaderboard needs JavaScript. You can also see the top players in our Discord.</p></noscript>
 <table id="playtime-table" class="t ranks" hidden><caption class="hide">Survivors ranked by playtime</caption><thead><tr><th scope="col">Rank</th><th scope="col">Survivor</th><th scope="col">Playtime</th></tr></thead><tbody id="playtime-rows"></tbody></table>
 <button id="playtime-retry" class="btn" type="button" hidden>Try again</button>
-<p class="note">Leaderboard seasons can start and end outside the November wipe. Past seasons stay here after a wipe.</p>
+<p class="note">Leaderboard seasons don’t depend on a full wipe. Past seasons stay here after one.</p>
 </div></section>`;
 
 const players = () => `<section class="top"><div class="wrap stack loose">
