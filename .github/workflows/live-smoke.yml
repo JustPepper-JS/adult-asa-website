@@ -72,15 +72,16 @@ jobs:
           test "$CODE" = 401
           ! grep -q 'survivorName' /tmp/private-body
           echo "PASS anonymous staff queue denied"
-      - name: Check public intake safely rejects an invalid report without creating one
+      - name: Check a report without a connected Discord account is refused
         run: |
           set -euo pipefail
-          CODE=$(curl --silent --show-error --max-time 25 -o /tmp/invalid-report \
+          # Empty and without a session's proof, so nothing could be saved even if it got through.
+          CODE=$(curl --silent --show-error --max-time 25 -o /tmp/unverified-report \
             -w "%{http_code}" -X POST \
             -H 'Origin: https://adult-asa.org' \
             -H 'Content-Type: application/json' \
             -H 'Accept: application/json' \
             -d '{}' https://adult-asa.org/control/api/recovery/requests/public)
-          test "$CODE" = 400
-          grep -q "CHECK_REQUEST_DETAILS" /tmp/invalid-report
-          echo "PASS public recovery route validates input without creating a ticket"
+          test "$CODE" = 403
+          grep -q "CSRF_DENIED" /tmp/unverified-report
+          echo "PASS unverified reports are refused"
