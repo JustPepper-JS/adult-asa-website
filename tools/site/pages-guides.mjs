@@ -74,7 +74,7 @@ function maintenance(site) {
   return `${pageTop('Restarts, wipes and time away', 'What happens to the servers, and to your base while you’re gone.')}
 <section class="under"><div class="wrap cards3">
 <div><h2 class="mid">Every day at 6 AM Central</h2><p>Every map restarts at the same time. Your base, creatures and items stay.</p><p class="sub">Next restart: <span data-restart>6 AM Central</span></p></div>
-<div><h2 class="mid">Every November</h2>${answerOf(site, 'wipe')}<p class="sub">Leaderboards and player history on this site stay.</p></div>
+<div><h2 class="mid">Full wipes</h2>${answerOf(site, 'wipe')}<p class="sub">Leaderboards and player history on this site stay.</p></div>
 <div><h2 class="mid">After 30 days away</h2>${answerOf(site, 'inactivity')}</div>
 </div></section>
 <section class="band raised" id="performance"><div class="wrap split"><div class="stack"><h2>Make the game run smoother</h2><p class="sub">Console commands for your own game. They change nothing on the server.</p></div><div class="prose">${answerOf(site, 'performance')}</div></div></section>`;
@@ -129,7 +129,7 @@ export function guidePages(site) {
     { path: '/guides', file: 'guides.html', name: 'guides', title: 'Guides | Adult ASA', description: 'Joining, rates, breeding, crafting costs, restarts, wipes and mods on Adult ASA.', body: guides(site) },
     { path: '/guides/breeding', file: 'guides/breeding.html', section: '/guides', name: 'guide', title: 'Breeding guide | Adult ASA', description: `Breed and raise babies at ${times(r.maturation)} growth on Adult ASA, and keep clear of the offline breeding rule.`, body: breeding(site) },
     { path: '/guides/crafting', file: 'guides/crafting.html', section: '/guides', name: 'crafting', title: 'Crafting costs | Adult ASA', description: `Materials and Simple Ruby costs for ${data.recipes.length} custom recipes on Adult ASA.`, body: crafting(site) },
-    { path: '/guides/maintenance', file: 'guides/maintenance.html', section: '/guides', name: 'guide', title: 'Restarts, wipes and time away | Adult ASA', description: 'Daily restarts at 6 AM Central, one full wipe every November, and what happens to your base after 30 days away.', body: maintenance(site) },
+    { path: '/guides/maintenance', file: 'guides/maintenance.html', section: '/guides', name: 'guide', title: 'Restarts, wipes and time away | Adult ASA', description: 'Daily restarts at 6 AM Central, when a full wipe can happen, and what happens to your base after 30 days away.', body: maintenance(site) },
     { path: '/mods', file: 'mods.html', name: 'mods', title: 'Mods | Adult ASA', description: `Search the ${data.mods.length} mods on Adult ASA’s ${data.maps.length} ARK maps by name, creator, type or map.`, body: modList(site) },
     ...mods.rows.filter((mod) => mod.page).map((mod) => ({ path: `/mods/${mod.id}`, file: `mods/${mod.id}.html`, section: '/mods', name: 'mod', title: `${cleanTitle(mod.title)} | Mods on Adult ASA`, description: `${MOD_SUMMARIES[mod.id]} ${where(mod, data)}.`, body: modPage(site, mod) })),
   ];

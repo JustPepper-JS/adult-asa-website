@@ -14,7 +14,7 @@ const restart = '<b class="big" data-restart>6 AM Central</b>';
 const liveStrip = () => `<div class="live">
 <div><span class="sub small" data-average>Players online</span>${live()}<button class="linkbtn" type="button" data-live-retry hidden>Try again</button></div>
 <div><span class="sub small">Daily restart, 6 AM Central</span>${restart}<span class="note">Every map restarts at the same time.</span></div>
-<div><span class="sub small">Full wipe</span><b class="big">Every November</b><span class="note">Everyone starts fresh.</span></div>
+<div><span class="sub small">Full wipe</span><b class="big">Only if needed</b><span class="note">In November, announced first.</span></div>
 </div>`;
 
 const aliasText = (map) => [map.name, map.key, ...map.aliases].join(' ').toLowerCase();
@@ -93,7 +93,7 @@ ${rexyPanel(site)}
 <div><b>1 + 1</b><h3>bases per tribe</h3><p class="sub">One mega base across the whole cluster and one base per map.</p></div>
 <div><b>PG-13</b><h3>in global chat</h3><p class="sub">The Discord is 18+. In-game chat stays friendly.</p></div>
 </div>
-<div class="wipe"><p><strong>Full wipe every November.</strong> Everyone starts fresh and no in-game progress carries over. Leaderboards and player history on this site stay.</p><div class="row"><a class="link" href="/rules#in-game">In-game rules</a><a class="link" href="/rules#discord">Discord rules</a></div></div>
+<div class="wipe"><p><strong>Full wipes only if needed.</strong> One can happen in November, and we’d announce it first. If it happens, everyone starts fresh and no in-game progress carries over. Leaderboards and player history on this site stay.</p><div class="row"><a class="link" href="/rules#in-game">In-game rules</a><a class="link" href="/rules#discord">Discord rules</a></div></div>
 </div></section>
 <section class="band"><div class="wrap">
 <div class="head"><h2>More to do than survive.</h2><p class="sub">You earn ${data.rubies.amount} Simple Rubies every ${data.rubies.intervalMinutes} minutes, plus more for Shinies, Astrals, Enraged creatures and bosses.</p></div>
@@ -179,7 +179,7 @@ ${scopes.map(([scope, title, intro], i) => `<section class="band${i ? ' raised' 
 <div class="stack"><h2>${title}</h2><p class="sub">${intro}</p></div>
 <div class="stack wide">${sections(scope).map(([name, rows]) => `<div class="ruleset"><h3>${esc(name)}</h3><dl>${rows.map((rule) => `<div id="${rule.id}"><dt>${esc(rule.heading)}</dt><dd>${inline(rule.copy)}</dd></div>`).join('')}</dl></div>`).join('')}</div>
 </div></section>`).join('\n')}
-<section class="band" id="wipe"><div class="wrap split"><div class="stack"><h2>November wipe</h2></div><div class="stack"><p>We do one full wipe every November. Everyone starts fresh and no in-game progress carries over. The daily 6 AM Central restart is separate.</p><p class="sub">Leaderboards and player history on this site stay.</p></div></div></section>`;
+<section class="band" id="wipe"><div class="wrap split"><div class="stack"><h2>Full wipes</h2></div><div class="stack"><p>A full wipe can happen in November, but only if it’s needed, and we’d announce it first. If it happens, everyone starts fresh and no in-game progress carries over. The daily 6 AM Central restart is separate.</p><p class="sub">Leaderboards and player history on this site stay.</p></div></div></section>`;
 }
 
 export function playPages(site) {
@@ -188,13 +188,13 @@ export function playPages(site) {
   const mapNames = listOf(data.maps.map((map) => map.name));
   return [
     { path: '/', file: 'index.html', section: '', name: 'home', title: 'Adult ASA | ARK: Survival Ascended PvE crossplay servers',
-      description: `An 18+ PvE crossplay community on ${total} ARK: Survival Ascended maps. ${times(data.rates.xp)} XP, ${times(data.rates.harvest)} harvesting, ${times(data.rates.taming)} taming and a fresh start every November.`, body: home(site) },
+      description: `An 18+ PvE crossplay community on ${total} ARK: Survival Ascended maps. ${times(data.rates.xp)} XP, ${times(data.rates.harvest)} harvesting and ${times(data.rates.taming)} taming.`, body: home(site) },
     { path: '/servers', file: 'servers.html', name: 'servers', title: `Servers | Adult ASA’s ${total} ARK maps`,
       description: `Session names, slots and players online for ${mapNames}.`, body: servers(site) },
     ...data.maps.map((map) => ({ path: `/servers/${map.key}`, file: `servers/${map.key}.html`, section: '/servers', name: 'map', title: `${map.name} | Adult ASA server, rates and mods`,
       description: `Join Adult ASA on ${map.name}: session name, ${count(map.slots)} slots, ${count(map.mods.length)} mods, who can join and what’s different on this map.`, body: mapPage(site, map) })),
     { path: '/join', file: 'join.html', name: 'join', title: 'How to join | Adult ASA', description: 'Join the Discord, find Adult ASA in the Unofficial server browser and claim your starter kit.', body: join(site) },
-    { path: '/rules', file: 'rules.html', name: 'rules', title: 'Rules | Adult ASA', description: 'Adult ASA’s in-game and Discord rules, base and creature limits, and the November wipe.', body: rules(site) },
+    { path: '/rules', file: 'rules.html', name: 'rules', title: 'Rules | Adult ASA', description: 'Adult ASA’s in-game and Discord rules, base and creature limits, and full wipes.', body: rules(site) },
     { path: '/faq', file: 'faq.html', name: 'faq', section: '/guides', title: 'Player FAQ | Adult ASA', description: 'Answers about joining, rates, breeding, Shinies, Simple Rubies, travel, wipes and getting help on Adult ASA.', body: faqPage(site) },
   ];
 }
