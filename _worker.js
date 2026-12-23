@@ -1,9 +1,16 @@
 // W1A: explicit public-to-private routing. Discord authorization remains in AASA.
 // This module runs in Cloudflare Pages advanced mode and Workers static assets.
-export const RELEASE = 'W5-artwork-20261222';
+export const RELEASE = 'W5-discord-20261222';
 export const CANONICAL = 'https://adult-asa.org';
 export const BACKEND = 'https://aasa-discord-bot-v-20-production.up.railway.app';
-const COOKIE_NAMES = new Set(['__Host-rexy_console', '__Host-rexy_oauth']);
+const STAFF_COOKIES = new Set(['__Host-rexy_console', '__Host-rexy_oauth']);
+// Players connect Discord before they send a help report. Their addresses and cookies are
+// separate from the staff console's, and neither one's cookies are ever sent to the other.
+const PLAYER_COOKIES = new Set(['__Host-asa_report', '__Host-asa_report_oauth']);
+const PLAYER_CONNECT = new Set(['/control/report/connect', '/control/report/callback']);
+const PLAYER_SESSION = '/control/api/report/me';
+const PLAYER_DISCONNECT = '/control/api/report/disconnect';
+const NOT_VERIFIED = '/recovery#unavailable';
 const PRIVATE_GET = new Set([
   '/control/', '/control/login', '/control/oauth/callback', '/control/app.js',
   '/control/app.css', '/control/app.webmanifest', '/control/icon.svg',
@@ -172,12 +179,12 @@ async function notFound(request, env, url) {
 function redirect(path) {
   return new Response(null, { status: 302, headers: secureHeaders({ Location: path }) });
 }
-export function forwardedCookies(raw = '') {
+export function forwardedCookies(raw = '', names = STAFF_COOKIES) {
   if (raw.length > 4096) throw Error('Cookie header too large');
   const seen = new Set(), cookies = [];
   for (const item of raw.split(';')) {
     const [key, ...rest] = item.trim().split('=');
-    if (!COOKIE_NAMES.has(key)) continue;
+    if (!names.has(key)) continue;
     if (seen.has(key)) throw Error('Duplicate authentication cookie');
     seen.add(key);
     const value = rest.join('=');
@@ -213,18 +220,30 @@ async function boundedBytes(body, limit, signal) {
   for (const part of parts) { bytes.set(part, offset); offset += part.byteLength; }
   return bytes;
 }
+// Exactly these settings and nothing more. The names in `random` must hold fresh random values.
+function isDiscordSignIn(url, callback, extra = {}, random = ['state']) {
+  const settings = { response_type: 'code', client_id: '1450621944360603820', scope: 'identify',
+    redirect_uri: CANONICAL + callback, ...extra };
+  return url.origin === 'https://discord.com' && url.pathname === '/oauth2/authorize' &&
+    !url.username && !url.password && !url.hash &&
+    [...url.searchParams.keys()].sort().join() === [...Object.keys(settings), ...random].sort().join() &&
+    Object.entries(settings).every(([key, value]) => url.searchParams.get(key) === value) &&
+    random.every(key => /^[A-Za-z0-9_-]{43}$/.test(url.searchParams.get(key)));
+}
 function safeLocation(value) {
   const url = new URL(value, CANONICAL);
   if (url.username || url.password || url.hash) throw Error('Invalid redirect');
   if (url.origin === CANONICAL && ['/control/', '/control/login'].includes(url.pathname) && !url.search) {
     return url.pathname;
   }
-  if (url.origin === 'https://discord.com' && url.pathname === '/oauth2/authorize' &&
-      url.searchParams.get('client_id') === '1450621944360603820' &&
-      url.searchParams.get('redirect_uri') === CANONICAL + '/control/oauth/callback' &&
-      url.searchParams.get('response_type') === 'code' && url.searchParams.get('scope') === 'identify' &&
-      /^[A-Za-z0-9_-]{43}$/.test(url.searchParams.get('state') || '') &&
-      [...url.searchParams.keys()].length === 5) return url.href;
+  if (isDiscordSignIn(url, '/control/oauth/callback')) return url.href;
+  throw Error('Unexpected authentication redirect');
+}
+function playerLocation(value) {
+  if (['/recovery', '/recovery#not-connected', NOT_VERIFIED].includes(value)) return value;
+  const url = new URL(value);
+  if (isDiscordSignIn(url, '/control/report/callback', { code_challenge_method: 'S256', prompt: 'consent' },
+    ['state', 'code_challenge'])) return url.href;
   throw Error('Unexpected authentication redirect');
 }
 // External links may append analytics parameters to the private landing
@@ -274,7 +293,7 @@ function validQuery(url) {
     }
     return seen.size>=1;
   }
-  if (url.pathname !== '/control/oauth/callback') return false;
+  if (!['/control/oauth/callback', '/control/report/callback'].includes(url.pathname)) return false;
   const allowed = new Set(['state', 'code', 'error', 'error_description', 'iss']);
   const seen = new Set();
   for (const [key, value] of url.searchParams) {
@@ -586,18 +605,20 @@ export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000,
       return !url.search || isRemovableTrackingQuery(url) ? redirect('/control/') : errorResponse('INVALID_QUERY', 400);
     }
     if (isControl || isApi) {
-      if (isControl && url.origin !== CANONICAL) return errorResponse('USE_CANONICAL_LOGIN', 403);
+      if (isControl && url.origin !== CANONICAL)
+        return PLAYER_CONNECT.has(pathname) ? redirect(NOT_VERIFIED) : errorResponse('USE_CANONICAL_LOGIN', 403);
       const isStatus = pathname === STATUS_ROUTE || STATUS_RETIRED.has(pathname);
       const isCommunity = COMMUNITY_ROUTES.has(pathname);
       const isLogout = pathname === '/control/api/logout';
       const isDevicePost = BEACON_DEVICE_POST.has(pathname);
       const isPublicRecovery = pathname===PUBLIC_RECOVERY_POST;
+      const isPlayerConnect = PLAYER_CONNECT.has(pathname);
+      const isPlayer = isPlayerConnect || isPublicRecovery || pathname === PLAYER_SESSION || pathname === PLAYER_DISCONNECT;
       const isRecoveryPost = RECOVERY_POST.has(pathname)||RECOVERY_ACTION_POST.test(pathname);
-      const isMutationRoute=isLogout || isDevicePost || isRecoveryPost || isPublicRecovery;
+      const isMutationRoute=isLogout || isDevicePost || isRecoveryPost || isPublicRecovery || pathname===PLAYER_DISCONNECT;
       const isMutation=request.method==='POST'&&isMutationRoute;
       const mixedReadWrite=pathname==='/control/api/recovery/requests';
-      const needsCsrf=isMutation&&!isPublicRecovery;
-      if (!isStatus && !isCommunity && !PRIVATE_GET.has(pathname) && !isMutationRoute) return errorResponse('NOT_FOUND', 404);
+      if (!isStatus && !isCommunity && !PRIVATE_GET.has(pathname) && !isPlayer && !isMutationRoute) return errorResponse('NOT_FOUND', 404);
       const methodOK=mixedReadWrite?['GET','HEAD','POST'].includes(request.method):
         isMutationRoute?request.method==='POST':['GET','HEAD'].includes(request.method);
       if (!methodOK) return errorResponse('METHOD_NOT_ALLOWED', 405);
@@ -609,7 +630,7 @@ export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000,
       }
       if (!validQuery(url)) return errorResponse('INVALID_QUERY', 400);
       if (isMutation && (request.headers.get('Origin') !== CANONICAL ||
-          (needsCsrf&&!/^[A-Za-z0-9_-]{43}$/.test(request.headers.get('X-CSRF-Token') || '')) ||
+          !/^[A-Za-z0-9_-]{43}$/.test(request.headers.get('X-CSRF-Token') || '') ||
           !/^application\/json(?:;|$)/i.test(request.headers.get('Content-Type') || '')))
         return errorResponse('CSRF_DENIED', 403);
       if (STATUS_RETIRED.has(pathname)) return errorResponse('RETIRED', 410);
@@ -618,15 +639,15 @@ export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000,
       try {
         const headers = new Headers({ Accept: isStatus || pathname.includes('/api/') ? 'application/json' : '*/*' });
         if (isControl) {
-          const cookies = forwardedCookies(request.headers.get('Cookie') || '');
+          const cookies = forwardedCookies(request.headers.get('Cookie') || '', isPlayer ? PLAYER_COOKIES : STAFF_COOKIES);
           if (cookies) headers.set('Cookie', cookies);
           if (isMutation) {
             headers.set('Origin', CANONICAL);
-            if(needsCsrf)headers.set('X-CSRF-Token', request.headers.get('X-CSRF-Token'));
+            headers.set('X-CSRF-Token', request.headers.get('X-CSRF-Token'));
             headers.set('Content-Type', 'application/json');
           }
         }
-        const body = isMutation ? await boundedBytes(request.body, isPublicRecovery||isRecoveryPost?2048:1024, controller.signal) : undefined;
+        const body = isMutation ? await boundedBytes(request.body, isPublicRecovery?4096:isRecoveryPost?2048:1024, controller.signal) : undefined;
         const upstream = await fetchImpl(BACKEND + (isStatus ? STATUS_ROUTE : pathname) + url.search, {
           method: isStatus || isCommunity || pathname === '/control/api/beacon/host-preview' ? 'GET' : request.method, headers, body, redirect: 'manual',
           signal: controller.signal, cf: { cacheTtl: 0, cacheEverything: false },
@@ -661,22 +682,24 @@ export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000,
             headers: secureHeaders({ 'Content-Type': 'application/json; charset=utf-8' }),
           });
         }
+        // A player pressing Connect Discord always lands on a page, never on an error code.
+        if (isPlayerConnect && ![302, 303].includes(upstream.status)) return redirect(NOT_VERIFIED);
         if (pathname.includes('/api/') && !nullBody(upstream.status) &&
             !/^application\/json\b/i.test(upstream.headers.get('Content-Type') || '')) throw Error('Unexpected API response');
         const output = secureHeaders();
         for (const name of ['Content-Type', 'Content-Security-Policy', 'Retry-After']) {
           const value = upstream.headers.get(name); if (value) output.set(name, value);
         }
-        if (upstream.headers.has('Location')) output.set('Location', safeLocation(upstream.headers.get('Location')));
+        if (upstream.headers.has('Location')) output.set('Location', (isPlayer ? playerLocation : safeLocation)(upstream.headers.get('Location')));
         for (const cookie of responseCookies(upstream.headers)) {
-          if (!COOKIE_NAMES.has(cookie.split('=')[0]) || /;\s*Domain=/i.test(cookie) ||
+          if (!(isPlayer ? PLAYER_COOKIES : STAFF_COOKIES).has(cookie.split('=')[0]) || /;\s*Domain=/i.test(cookie) ||
               !/;\s*Secure(?:;|$)/i.test(cookie) || !/;\s*HttpOnly(?:;|$)/i.test(cookie) ||
               !/;\s*Path=\/(?:;|$)/i.test(cookie) || !/;\s*SameSite=Lax(?:;|$)/i.test(cookie)) throw Error('Unsafe session cookie');
           output.append('Set-Cookie', cookie);
         }
         return new Response(request.method === 'HEAD' || nullBody(upstream.status) ? null : bytes, { status: upstream.status, headers: output });
       } catch (_) {
-        return errorResponse('UPSTREAM_UNAVAILABLE', 502);
+        return isPlayerConnect ? redirect(NOT_VERIFIED) : errorResponse('UPSTREAM_UNAVAILABLE', 502);
       } finally { clearTimeout(timer); }
     }
     if (!['GET', 'HEAD'].includes(request.method)) return errorResponse('METHOD_NOT_ALLOWED', 405);

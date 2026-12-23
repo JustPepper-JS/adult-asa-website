@@ -2,56 +2,106 @@
 (()=>{
   const form=document.getElementById('recovery-request-form');
   if(!form)return;
-  const feedback=document.getElementById('recovery-feedback');
-  const button=document.getElementById('recovery-submit');
+  const $=id=>document.getElementById(id);
+  const account=$('discord-account'),status=$('discord-status'),connect=$('discord-connect'),switcher=$('discord-switch');
+  const button=$('recovery-submit'),feedback=$('recovery-feedback');
+  const STATES={
+    out:status.textContent,
+    switched:'Disconnected. Connect the account you want to use. Discord shows which one is signed in there.',
+    'not-connected':'Discord isn’t connected. Reconnect to send your report.',
+    unavailable:'We couldn’t verify your Discord account. Try again or ask staff in Discord.',
+    finish:'You’re connected. Go back to your other tab to finish your report, then close this one.',
+  };
+  // Set only while Discord is connected. It goes with every report and never leaves this page's memory.
+  let proof='',sending=false,state='out';
+  const say=(text,state='')=>{feedback.textContent=text;feedback.dataset.state=state;};
+  function show(next,player){
+    state=next;proof=player?player.csrf:'';
+    account.dataset.state=player?'connected':['not-connected','unavailable'].includes(state)?'problem':'';
+    status.textContent=player?'Connected as @'+player.username+'. Staff will use this account to follow up.':STATES[state];
+    connect.hidden=!!player||state==='finish';switcher.hidden=!player;$('discord-help').hidden=state!=='unavailable';
+    button.disabled=!player||sending;$('send-hint').textContent=player?'':'Connect Discord to send your report.';
+  }
+  async function call(url,body){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+    try{
+      const response=await fetch(url,{credentials:'same-origin',cache:'no-store',redirect:'error',signal:controller.signal,
+        headers:{Accept:'application/json',...(body&&{'Content-Type':'application/json','X-CSRF-Token':proof})},
+        ...(body&&{method:'POST',body:JSON.stringify(body)})});
+      return {status:response.status,data:await response.json().catch(()=>({}))};
+    }finally{clearTimeout(timer);}
+  }
+  async function check(){
+    const otherwise=proof?'not-connected':state;
+    const {status:code,data}=await call('/control/api/report/me').catch(()=>({}));
+    if(code!==200)return show('unavailable');
+    if(data.connected)return show('connected',data);
+    show(otherwise);
+  }
+
   // Map pages link here with their map already chosen.
   const chosen=new URLSearchParams(location.search).get('map');
-  const match=chosen&&[...document.getElementById('map-choice').options].find(option=>option.dataset.key===chosen);
+  const match=chosen&&[...$('map-choice').options].find(option=>option.dataset.key===chosen);
   if(match)match.selected=true;
-  const say=(text,state='')=>{feedback.textContent=text;feedback.dataset.state=state;};
+
+  // A report that is already started stays in this tab, so Discord opens in a new one.
+  // The two tabs only tell each other that something changed, never what was typed or who connected.
+  const started=()=>['survivor-name','description'].some(id=>$(id).value.trim())||!!$('map-choice').value;
+  const tabs='BroadcastChannel' in window?new BroadcastChannel('asa-report'):null;
+  connect.addEventListener('click',event=>{
+    if(started()&&window.open(connect.href,'_blank'))event.preventDefault();
+  });
+  if(tabs)tabs.onmessage=({data})=>{
+    if(data==='connected'&&!proof&&started()){tabs.postMessage('finish-here');check();}
+    if(data==='finish-here'&&!started()){show('finish');window.close();}
+  };
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible'&&!sending&&state!=='finish')check();
+  });
+
+  switcher.addEventListener('click',async()=>{
+    switcher.disabled=true;
+    const {status:code}=await call('/control/api/report/disconnect',{}).catch(()=>({}));
+    switcher.disabled=false;
+    if(code!==200&&code!==401)return say('We couldn’t disconnect that account. Try again.','problem');
+    say('');show('switched');connect.focus();
+  });
+
   form.addEventListener('submit',async event=>{
     event.preventDefault();
-    if(button.disabled)return;
-    const get=id=>document.getElementById(id).value.trim();
-    // The report service takes one line and no < or >, so a report typed over several lines was refused.
-    const description=get('description').replace(/\s+/g,' ').replaceAll('<','‹').replaceAll('>','›');
-    if(!get('survivor-name')||!get('discord-contact')||description.length<15){
-      say('Add your in-game name, your Discord username and at least 15 characters about what happened.','problem');
-      const missing=['survivor-name','discord-contact','description'].find(id=>get(id).length<(id==='description'?15:1));
-      document.getElementById(missing).focus();
+    if(!proof||sending)return;
+    const get=id=>$(id).value.trim();
+    const missing=['survivor-name','map-choice','description'].find(id=>get(id).length<(id==='description'?15:1));
+    if(missing){
+      say('Add your in-game name, the map and at least 15 characters about what happened.','problem');
+      $(missing).focus();
       return;
     }
-    button.disabled=true;say('Sending your report…');
-    try{
-      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
-      let response;
-      try{
-        response=await fetch('/control/api/recovery/requests/public',{
-          method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
-          headers:{'Content-Type':'application/json',Accept:'application/json'},
-          body:JSON.stringify({
-            survivorName:get('survivor-name'),
-            contact:get('discord-contact'),
-            description,
-            // The staff queue still knows only the old cluster names, so send no guess.
-            cluster:'unknown',
-            map:get('map-choice'),
-            website:get('website')
-          }),
-          signal:controller.signal
-        });
-      }finally{clearTimeout(timer);}
-      const data=await response.json().catch(()=>({}));
-      if(response.ok&&data.id){
-        say('Report sent. Your receipt is '+data.id.slice(0,8)+'. Staff will review it and contact you on Discord.','sent');
-        form.reset();
-      }else if(response.status===429){
-        say('Too many reports from this connection. Try again later, or ask staff in Discord.','problem');
-      }else{
-        say('That didn’t send. Try again, or ask staff in Discord.','problem');
-      }
-    }catch(_){
-      say('The connection dropped, so we can’t tell if your report arrived. Check with staff in Discord before you send it again.','problem');
-    }finally{button.disabled=false;}
+    sending=button.disabled=true;say('Sending your report…');
+    const {status:code,data}=await call('/control/api/recovery/requests/public',{
+      survivorName:get('survivor-name'),description:get('description'),cluster:'adultasa',map:get('map-choice'),website:get('website'),
+    }).catch(()=>({}));
+    sending=button.disabled=false;
+    if(code===201&&data.receipt){
+      say('Report saved. Your receipt is '+data.receipt+'. Keep it for follow-up.','sent');
+      form.reset();
+    }else if(code===401||code===403){
+      say('');show('not-connected');status.focus();
+    }else if(code===429){
+      say('You’ve sent several reports in the last hour. Try again later, or ask staff in Discord.','problem');
+    }else if(code===400){
+      say('Check your in-game name and what happened, then try again. Names can’t include < or >.','problem');
+    }else if(code){
+      say('We couldn’t save your report. Try again, or ask staff in Discord.','problem');
+    }else{
+      say('The connection dropped. Send it again: the same report is only saved once.','problem');
+    }
+  });
+
+  const problem=['not-connected','unavailable'].find(state=>location.hash==='#'+state);
+  if(problem){state=problem;history.replaceState(null,'',location.pathname+location.search);}
+  check().then(()=>{
+    if(proof)tabs?.postMessage('connected');
+    else if(problem)status.focus();
   });
 })();

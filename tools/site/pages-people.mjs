@@ -1,5 +1,5 @@
 // Community, contributions, leaderboard, player profiles and Get Help.
-import { discordButton, esc, pageTop } from './layout.mjs';
+import { DISCORD, discordButton, esc, pageTop } from './layout.mjs';
 import { answerHtml, count } from './facts.mjs';
 import { roles } from './pages-play.mjs';
 
@@ -85,12 +85,14 @@ function recovery({ data }) {
   return `${pageTop('Report an <span class="nb">in-game</span> bug loss', 'If a bug cost you gear or creatures, tell us what happened. Staff review every report, but a replacement isn’t guaranteed.')}
 <section class="under"><div class="wrap split form">
 <form id="recovery-request-form" class="stack loose" autocomplete="off" novalidate>
+<div class="account" id="discord-account"><p id="discord-status" role="status" tabindex="-1">Connect your Discord so our moderators know who to contact about this report.</p>
+<div class="row"><a class="btn" id="discord-connect" href="/control/report/connect">Connect Discord</a><button type="button" class="linkbtn" id="discord-switch" hidden>Switch account</button><a class="link" id="discord-help" href="${DISCORD}" hidden>Ask staff in Discord</a></div>
+<p class="note">We keep your username and account ID, and only our staff see them.</p></div>
 <div class="fieldset"><div><label for="survivor-name">Your in-game name</label><input class="field" id="survivor-name" name="survivorName" maxlength="80" required></div>
-<div><label for="discord-contact">Your Discord username</label><input class="field" id="discord-contact" name="contact" maxlength="100" required></div></div>
-<div><label for="map-choice">Map</label><select class="field" id="map-choice" name="map" required>${options}<option value="Unknown">Not sure</option></select></div>
+<div><label for="map-choice">Map</label><select class="field" id="map-choice" name="map" required><option value="">Choose a map</option>${options}<option value="Unknown">Not sure</option></select></div></div>
 <div><label for="description">What happened, and what did you lose?</label><p class="note" id="description-hint">Include the date, the time and your time zone. Up to 800 characters.</p><textarea class="field" id="description" name="description" aria-describedby="description-hint" required minlength="15" maxlength="800" rows="7"></textarea></div>
 <div class="trap" aria-hidden="true"><label for="website">Website</label><input type="text" tabindex="-1" id="website" name="website"></div>
-<div class="row"><button id="recovery-submit" type="submit" class="btn go">Send report</button></div>
+<div class="row"><button id="recovery-submit" type="submit" class="btn go" aria-describedby="send-hint" disabled>Send report</button><p class="note" id="send-hint">Connect Discord to send your report.</p></div>
 <p id="recovery-feedback" role="status" class="feedback"></p>
 <noscript><p>This form needs JavaScript. You can open a ticket in our Discord instead.</p></noscript>
 </form>

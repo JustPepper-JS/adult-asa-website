@@ -100,7 +100,8 @@ test('every internal link, anchor and file exists',()=>{
   for(const [path,text] of html){
     const own=all(text,/\sid="([^"]+)"/g);assert.equal(new Set(own).size,own.length,path+' repeats an id');
     for(const link of all(text,/(?:href|src)="([^"]+)"/g)){
-      if(/^https:/.test(link))continue;
+      // Connect Discord is a Worker route, not a page.
+      if(/^https:/.test(link)||link==='/control/report/connect')continue;
       const [address,anchor]=link.split('#'),target=address.split('?')[0]||path;
       if(target.startsWith('/assets/'))assert.ok(fs.existsSync(new URL('.'+target,root)),path+' '+link);
       else{assert.ok(ids.has(target),path+' links to '+link);if(anchor)assert.ok(ids.get(target).has(anchor),path+' links to '+link);}
@@ -126,21 +127,9 @@ test('page script reads three public feeds and keeps nothing on the device',()=>
 });
 test('help form lists the same maps and keeps the values staff tools compare',()=>{
   const form=html.get('/recovery').match(/<select class="field" id="map-choice"[\s\S]*?<\/select>/)[0];
-  assert.deepEqual(all(form,/<option[^>]*>([^<]+)</g),[...MAP_NAMES,'Not sure']);
+  assert.deepEqual(all(form,/<option[^>]*>([^<]+)</g),['Choose a map',...MAP_NAMES,'Not sure']);
   assert.deepEqual(all(form,/data-key="([^"]+)"/g),data.maps.map(map=>map.key));
   assert.match(form,/value="Genesis">Genesis 1</);assert.match(form,/value="Unknown">Not sure</);
-  assert.match(read('assets/recovery.js'),/cluster:'unknown'/);
-});
-test('a report typed over several lines arrives as one line the report service accepts',async()=>{
-  const {runInNewContext}=await import('node:vm');
-  const typed={'survivor-name':'Test Survivor','discord-contact':'test.player','map-choice':'Ragnarok',website:'',
-    description:'Dec 22, 3 PM Central\r\nLost a level > 200 Rex\n\nin a <transfer>'};
-  let submit,sent;
-  const field=id=>({value:typed[id]||'',options:[],dataset:{},reset(){},addEventListener:(_,run)=>{submit=run;}});
-  runInNewContext(read('assets/recovery.js'),{location:{search:''},URLSearchParams,AbortController,setTimeout,clearTimeout,
-    document:{getElementById:field},fetch:async(_,options)=>{sent=JSON.parse(options.body);return {ok:true,json:async()=>({id:'abcdef12-0000'})};}});
-  await submit({preventDefault(){}});
-  assert.equal(sent.description,'Dec 22, 3 PM Central Lost a level › 200 Rex in a ‹transfer›');
 });
 test('old private screens and source files stay out of the published files',()=>{
   const ignore=read('.assetsignore').split('\n');

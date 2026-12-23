@@ -76,7 +76,8 @@
     const total = known.reduce((sum, value) => sum + value, 0), partial = known.length < MAP_COUNT;
     let title = 'Live count unavailable right now', note = 'You can still pick a map and join.';
     if (known.length && state === 'fresh') {
-      title = partial ? `${total} playing on the ${known.length} maps reporting` : `${total} playing now`;
+      const where = known.length === 1 ? 'one map reporting' : `${known.length} maps reporting`;
+      title = partial ? `${total} playing on the ${where}` : `${total} playing now`;
       note = `Counts read at ${clock(latest.updated)}.`;
     } else if (known.length && state === 'stale') {
       title = `Last reported ${total} at ${clock(latest.updated)}`;
