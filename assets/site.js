@@ -58,7 +58,8 @@
     if (raw?.cluster !== 'adultasa' || !Array.isArray(raw.maps) || raw.maps.length > 25) throw Error('Invalid response');
     const updated = Date.parse(raw.updatedAt || ''), fetched = Date.parse(raw.fetchedAt || '');
     // Both times come from the server, so a wrong clock on the visitor's device cannot change the age.
-    return { players: new Map(raw.maps.map((row) => [row?.key, isCount(row?.players) ? row.players : null])), updated, ageAtReceipt: fetched - updated, receivedAt: Date.now() };
+    return { players: new Map(raw.maps.map((row) => [row?.key, isCount(row?.players) ? row.players : null])),
+      names: new Map(raw.maps.map((row) => [row?.key, Array.isArray(row?.names) ? row.names : []])), updated, ageAtReceipt: fetched - updated, receivedAt: Date.now() };
   }
   function freshness(snapshot) {
     if (!snapshot) return 'unavailable';
@@ -106,6 +107,42 @@
     });
     showPick();
     applyMapTools();
+    showOnline();
+  }
+
+  // ---------- everyone who is on, map by map
+  const make = (tag, text, cls) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text) node.textContent = text;
+    return node;
+  };
+  function showOnline() {
+    const list = $('[data-online]');
+    if (!list) return;
+    const maps = $$('.tile[data-map]').map((tile) => ({ key: tile.dataset.map, name: tile.dataset.name, href: tile.getAttribute('href'), count: playing(tile.dataset.map) }));
+    const busy = maps.filter((map) => map.count > 0).sort((a, b) => b.count - a.count);
+    list.replaceChildren(...busy.map((map) => {
+      const names = latest.names.get(map.key), item = make('li'), top = make('p', '', 'by'), link = make('a', map.name);
+      link.href = map.href;
+      top.append(link, make('span', `${map.count} playing`));
+      const people = make('ul', '', 'people');
+      people.append(...names.map((name) => make('li', name)));
+      if (map.count > names.length) people.append(make('li', names.length ? `and ${map.count - names.length} more` : `${map.count} without a readable name`, 'rest'));
+      item.append(top, people);
+      return item;
+    }));
+    list.hidden = !busy.length;
+    const empty = maps.filter((map) => map.count === 0).length, unknown = maps.length - busy.length - empty;
+    const parts = [];
+    if (unknown === maps.length) parts.push('We can’t see who’s on right now.');
+    else {
+      if (!busy.length) parts.push(unknown ? 'Nobody on the maps we could read.' : 'All quiet. Every map is yours.');
+      else if (empty) parts.push(`${empty === 1 ? 'One other map is' : `${empty} other maps are`} empty right now.`);
+      if (unknown) parts.push(`No reading from ${unknown === 1 ? 'one map' : `${unknown} maps`}.`);
+    }
+    put('[data-online-note]', parts.join(' '));
+    $('[data-online-note]').hidden = !parts.length;
   }
 
   if ($('[data-live],[data-map-line]')) {
@@ -128,6 +165,63 @@
     $$('[data-live-retry]').forEach((node) => node.addEventListener('click', refresh));
     setInterval(refreshIfDue, 5000);
     document.addEventListener('visibilitychange', refreshIfDue);
+  }
+
+  // ---------- in-game chat and #general on the home page
+  const CHAT_REFRESH_MS = 15000, panels = $$('[data-chat]');
+  function saidAt(iso) {
+    const date = new Date(iso), today = new Date().toDateString() === date.toDateString();
+    return date.toLocaleString([], { ...(today ? {} : { weekday: 'short' }), hour: 'numeric', minute: '2-digit' });
+  }
+  function chatLine(row) {
+    const line = make('li', '', row.kind === 'chat' ? '' : `event ${row.kind}`), time = make('time', saidAt(row.at));
+    time.dateTime = row.at;
+    if (row.kind !== 'chat') {
+      const words = { joined: [row.name, ` joined ${row.place}`], left: [row.name, ` left ${row.place}`], shiny: [`Shiny ${row.name}`, ` spotted on ${row.place}`] }[row.kind];
+      const text = make('p');
+      text.append(make('b', words[0]), words[1]);
+      line.append(text, time);
+      return line;
+    }
+    const top = make('p', '', 'by');
+    top.append(make('b', row.name));
+    if (row.place) top.append(make('span', row.place, 'from'));
+    top.append(time);
+    line.append(top);
+    if (row.text) line.append(make('p', row.text, 'said'));
+    if (row.pictures) line.append(make('p', row.pictures === 1 ? 'Shared a picture or file' : `Shared ${row.pictures} pictures or files`, 'note'));
+    return line;
+  }
+  function showChat(panel, channel) {
+    const lines = $('[data-chat-lines]', panel), note = $('[data-chat-note]', panel), rows = channel?.messages || [];
+    const shown = rows.map((row) => row.id + row.text).join();
+    note.textContent = !channel || channel.state === 'unavailable' ? 'The chat isn’t loading right now.' : channel.state === 'starting' ? 'Loading the chat…' : 'Quiet for now. Come say hi.';
+    note.hidden = rows.length > 0;
+    lines.hidden = !rows.length;
+    if (panel.dataset.shown === shown) return;
+    // Follow the newest message, unless someone scrolled up to read.
+    const following = !panel.dataset.shown || lines.scrollHeight - lines.scrollTop - lines.clientHeight < 60;
+    panel.dataset.shown = shown;
+    lines.replaceChildren(...rows.map(chatLine));
+    if (following) lines.scrollTop = lines.scrollHeight;
+  }
+  if (panels.length) {
+    let chatAt = 0, lastGood = 0;
+    const refreshChat = async () => {
+      if (document.visibilityState !== 'visible' || Date.now() - chatAt < CHAT_REFRESH_MS) return;
+      chatAt = Date.now();
+      try {
+        const chat = await getJson('/api/community/chat');
+        lastGood = Date.now();
+        panels.forEach((panel) => showChat(panel, chat[panel.dataset.chat]));
+      } catch {
+        // One missed check changes nothing. After two minutes, old messages would no longer be "live".
+        if (Date.now() - lastGood > 120000) panels.forEach((panel) => showChat(panel, null));
+      }
+    };
+    refreshChat();
+    setInterval(refreshChat, 3000);
+    document.addEventListener('visibilitychange', refreshChat);
   }
 
   // The average stays hidden until the bot service has six days of readings.

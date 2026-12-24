@@ -48,6 +48,25 @@ const rexyPanel = ({ faq, answers }) => {
 </div></section>`;
 };
 
+const chatPanel = (key, title, note) => `<section class="feed" data-chat="${key}" aria-labelledby="chat-${key}">
+<div class="feedtop"><h3 id="chat-${key}">${title}</h3><p class="note">${note}</p></div>
+<ol class="lines" tabindex="0" role="log" aria-live="off" aria-labelledby="chat-${key}" data-chat-lines></ol>
+<p class="note empty" data-chat-note>Loading the chat…<noscript> It needs JavaScript.</noscript></p>
+</section>`;
+
+/** Who is playing and what people are saying, straight after the opening. */
+const rightNow = () => `<section class="band raised now-on" id="now"><div class="wrap">
+<div class="head"><h2>See who’s on.</h2><p class="sub">Live from our maps and our Discord. Jump in whenever you like.</p></div>
+<div class="feeds">
+<section class="feed who-on" aria-labelledby="who-on"><div class="feedtop"><h3 id="who-on" data-live="total">Players online</h3><p class="note" data-live="note">Counts refresh every minute.</p></div>
+<ul class="lines" tabindex="0" aria-labelledby="who-on" data-online></ul>
+<p class="note empty" data-online-note>Checking the maps…<noscript> The list needs JavaScript.</noscript></p></section>
+${chatPanel('game', 'In-game chat', 'All maps share one chat.')}
+${chatPanel('general', '#general', 'What our Discord is talking about.')}
+</div>
+<div class="row gap">${discordButton()}<a class="btn" href="/updates">Read the latest updates</a></div>
+</div></section>`;
+
 function home(site) {
   const { data } = site;
   const pick = data.maps.find((map) => map.key === 'valguero');
@@ -61,6 +80,7 @@ function home(site) {
 <p class="small"><a class="link" href="/rules">Read the rules</a> before you join.</p></div>
 </div></div></section>
 ${rateStrip(data.rates)}
+${rightNow()}
 <section class="band" id="maps"><div class="wrap">
 <div class="head"><h2>Pick a map, copy the name, get in.</h2><p class="sub">Same rates and one community on all ${total}. Choose a map to see its exact session name.</p></div>
 ${liveStrip()}

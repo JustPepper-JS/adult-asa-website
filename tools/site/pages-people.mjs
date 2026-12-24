@@ -78,6 +78,15 @@ const players = () => `<section class="top"><div class="wrap stack loose">
 <section class="band raised"><div class="wrap split"><div class="stack"><h2>About these records</h2></div>
 <div class="prose"><p>A profile is an in-game name, not a verified person. Someone who changed their name can appear twice, and two people can share one.</p><p>We only show what was recorded while tracking was running. Gaps stay blank, so older hours can be missing. Bjarnheim and Dragontopia visits aren’t in the history.</p><div id="player-coverage"></div></div></div></section>`;
 
+const updates = () => `<section class="top"><div class="wrap stack"><h1>Updates</h1><p class="sub lead">Everything Pepper has posted in our Discord’s updates channel, newest first.</p>
+<p class="note" id="updates-status" role="status">Loading the updates…</p>
+<noscript><p>The updates need JavaScript. You can also read them in our Discord.</p></noscript></div></section>
+<section class="under"><div class="wrap stack loose">
+<div class="posts" id="updates-list"></div>
+<button id="updates-more" class="btn" type="button" hidden>Show older updates</button>
+<div class="row" id="updates-retry" hidden><button class="btn" type="button">Try again</button>${discordButton('btn')}</div>
+</div></section>`;
+
 // Staff tools compare these two values exactly, so their labels and values differ.
 const HELP_VALUES = { 'genesis-1': 'Genesis' };
 function recovery({ data }) {
@@ -106,6 +115,7 @@ export function peoplePages(site) {
     { path: '/community', file: 'community.html', name: 'community', title: 'Community | Adult ASA', description: 'Starter kits, Simple Rubies, player markets, the Admin Shop and the Valguero casino on Adult ASA.', body: community(site) },
     { path: '/contribute', file: 'contribute.html', section: '/community', name: 'contribute', title: 'Support Adult ASA', description: 'Help fund the Adult ASA servers and choose creatures, boss packs or Simple Rubies as a thank-you.', body: contribute(site) },
     { path: '/playtime', file: 'playtime.html', name: 'playtime', title: 'Playtime leaderboard | Adult ASA', description: 'Every Adult ASA survivor and their playtime, for this season and past ones.', scripts: ['/assets/playtime.js'], body: playtime() },
+    { path: '/updates', file: 'updates.html', name: 'updates', title: 'Updates | Adult ASA', description: 'Every Adult ASA announcement and server update from Pepper, straight from our Discord.', scripts: ['/assets/updates.js'], body: updates() },
     { path: '/meet-the-players', file: 'meet-the-players.html', section: '/playtime', name: 'meet-players', title: 'Meet the players | Adult ASA', description: 'Look up Adult ASA survivors and see their recorded hours, favorite maps and visits.', scripts: ['/assets/players.js'], body: players() },
     { path: '/recovery', file: 'recovery.html', name: 'recovery', title: 'Get help | Adult ASA', description: 'Report gear or creatures lost to an in-game bug to Adult ASA staff.', scripts: ['/assets/recovery.js'], body: recovery(site) },
   ];

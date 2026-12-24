@@ -73,7 +73,7 @@ test('mods, answers and rewards are complete',()=>{
   assert.equal(all(html.get('/guides/crafting'),/<li id="([^"]+)" data-filter-row/g).length,21);
 });
 test('no private identifiers, password or staff details reach a public file',()=>{
-  const files=[...pages.map(page=>page.file),'404.html','sitemap.xml','data/site.json','data/faq.json','data/content.mjs','assets/site.js','assets/players.js','assets/playtime.js','assets/recovery.js'];
+  const files=[...pages.map(page=>page.file),'404.html','sitemap.xml','data/site.json','data/faq.json','data/content.mjs','assets/site.js','assets/players.js','assets/playtime.js','assets/updates.js','assets/recovery.js'];
   for(const file of files){
     // Long numbers are Discord IDs. The one public link that contains them is the rewards ticket channel.
     const text=read(file).replaceAll(data.contributions.rewardTickets,'');
@@ -90,7 +90,7 @@ test('every page has a title, description, address, share card and the same menu
     assert.match(text,/property="og:image" content="https:\/\/adult-asa\.org\/assets\/share\.jpg"/);
     assert.equal(all(text,/<(h1)[ >]/g).length,1,page.path+' needs one main heading');
     assert.match(text,/^<!doctype html>\n<html lang="en">/);assert.match(text,/class="skip" href="#main"/);assert.match(text,/<nav class="nav" aria-label="Main">/);
-    for(const link of ['/servers','/guides','/mods','/playtime','/community','/recovery','/rules','/faq'])assert.ok(text.includes(`href="${link}"`),page.path+' '+link);
+    for(const link of ['/servers','/guides','/mods','/playtime','/community','/recovery','/rules','/faq','/updates'])assert.ok(text.includes(`href="${link}"`),page.path+' '+link);
     assert.ok(read('sitemap.xml').includes(`<loc>https://adult-asa.org${page.path}</loc>`),page.path);
   }
   assert.equal(titles.size,pages.length);assert.equal(descriptions.size,pages.length);
@@ -119,8 +119,8 @@ test('nothing the security policy blocks: no inline styles, scripts or outside f
   assert.match(worker,/default-src 'none'; script-src 'self'/);
   assert.doesNotMatch(worker,/Access-Control-Allow-Origin', '\*'/);
 });
-test('page script reads three public feeds and keeps nothing on the device',()=>{
-  assert.deepEqual([...new Set(all(js,/'(\/api\/[^']+)'/g))].sort(),['/api/community/activity','/api/community/playtime','/api/status']);
+test('page script reads four public feeds and keeps nothing on the device',()=>{
+  assert.deepEqual([...new Set(all(js,/'(\/api\/[^']+)'/g))].sort(),['/api/community/activity','/api/community/chat','/api/community/playtime','/api/status']);
   assert.equal(all(js,/(fetch\()/g).length,1);
   assert.doesNotMatch(js,/localStorage|sessionStorage|document\.cookie|innerHTML|eval\(/);
   for(const words of ['Last reported','Live count unavailable right now','Unknown','maps reporting'])assert.ok(js.includes(words),words);

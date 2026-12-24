@@ -12,7 +12,7 @@ const MAP_KEYS = ['island', 'scorched-earth', 'aberration', 'extinction', 'lost-
   'center', 'astraeos', 'genesis-1', 'bjarnheim', 'dragontopia'];
 const row = (name, players = 0, extra = {}) => ({ name: 'Adult ASA - ' + name, players, maxPlayers: 20, online: true,
   namesReliable: true, source: 'rcon', warning: 'nitrado failed: slow', error: null,
-  playerNames: ['not-for-public'], playerDetails: [{ name: 'not-for-public', id: 'private-id' }],
+  playerNames: Array.from({ length: players }, (_, i) => 'Test Survivor ' + (i + 1)), playerDetails: [{ name: 'not-for-public', id: 'private-id' }],
   host: 'internal.invalid', ip: 'internal.invalid:7777', rconPassword: 'do-not-forward', version: '94.29', ...extra });
 const feed = (servers, extra = {}) => ({ cluster: 'adultasa', clusterName: 'Adult ASA', totalOnline: 999,
   updatedAt: new Date(readAt).toISOString(), servers, ...extra });
@@ -41,12 +41,12 @@ test('admin aliases reach the dedicated login landing page', async () => {
 test('only redesigned public files are served, with safe legacy redirects', async () => {
   const handle = createHandler({ fetchImpl: failFetch });
   assert.equal(await (await handle(request('/'), env)).text(), 'asset:/index.html');
-  for (const path of ['/mods','/servers','/meet-the-players','/mods.html','/servers.html','/meet-the-players.html','/gateway.css','/assets/site.css','/assets/site.js','/assets/players.js','/assets/playtime.js','/assets/recovery.js','/robots.txt','/sitemap.xml']) {
+  for (const path of ['/mods','/servers','/meet-the-players','/mods.html','/servers.html','/meet-the-players.html','/gateway.css','/assets/site.css','/assets/site.js','/assets/players.js','/assets/playtime.js','/assets/updates.js','/assets/recovery.js','/robots.txt','/sitemap.xml']) {
     const res = await handle(request(path), env); assert.equal(res.status, 200, path); noCache(res);
   }
   // Every built page answers at its own address; fonts and pictures may be kept for a day.
   const listed = [...fs.readFileSync(new URL('../sitemap.xml', import.meta.url), 'utf8').matchAll(/<loc>https:\/\/adult-asa\.org([^<]+)</g)].map(x => x[1]);
-  assert.equal(listed.length, 70);
+  assert.equal(listed.length, 71);
   for (const path of listed) {
     const res = await handle(request(path), env); assert.equal(res.status, 200, path); noCache(res);
     assert.match(res.headers.get('Content-Security-Policy'), /script-src 'self'/, path);
@@ -187,7 +187,8 @@ test('public status is one small Adult ASA answer without private fields or forw
   const body = JSON.parse(raw);
   assert.deepEqual(Object.keys(body), ['cluster', 'updatedAt', 'fetchedAt', 'freshness', 'mapsKnown', 'totalPlayers', 'maps']);
   assert.deepEqual(body.maps.map(map => map.key), MAP_KEYS);
-  for (const map of body.maps) assert.deepEqual(Object.keys(map), ['key', 'responding', 'players']);
+  for (const map of body.maps) assert.deepEqual(Object.keys(map), ['key', 'responding', 'players', 'names']);
+  assert.deepEqual(body.maps.map(map => map.names.length), body.maps.map(map => map.players));
   assert.equal(body.cluster, 'adultasa'); assert.equal(body.freshness, 'fresh');
   assert.equal(body.mapsKnown, 12); assert.equal(body.totalPlayers, 12);
   assert.deepEqual(urls, [BACKEND + '/api/status']);
@@ -224,16 +225,22 @@ test('every known name for a map resolves to it, and near misses do not', () => 
 test('a failed, duplicate or impossible reading is unknown and never zero', () => {
   const read = (...rows) => projectStatus(feed(rows), readAt);
   const island = result => result.maps.find(map => map.key === 'island');
-  assert.deepEqual(island(read(row('The Island', 0))), { key: 'island', responding: true, players: 0 });
-  assert.deepEqual(island(read(row('The Island', 0, { namesReliable: false }))), { key: 'island', responding: true, players: null });
-  assert.deepEqual(island(read(row('The Island', 0, { online: false, source: 'offline' }))), { key: 'island', responding: null, players: null });
-  assert.deepEqual(island(read(row('The Island', 0, { online: false, source: 'nitrado-offline' }))), { key: 'island', responding: false, players: null });
-  assert.deepEqual(island(read(row('The Island', 3), row('The Island', 4))), { key: 'island', responding: null, players: null });
+  assert.deepEqual(island(read(row('The Island', 0))), { key: 'island', responding: true, players: 0, names: [] });
+  assert.deepEqual(island(read(row('The Island', 0, { namesReliable: false }))), { key: 'island', responding: true, players: null, names: [] });
+  assert.deepEqual(island(read(row('The Island', 0, { online: false, source: 'offline' }))), { key: 'island', responding: null, players: null, names: [] });
+  assert.deepEqual(island(read(row('The Island', 0, { online: false, source: 'nitrado-offline' }))), { key: 'island', responding: false, players: null, names: [] });
+  assert.deepEqual(island(read(row('The Island', 3), row('The Island', 4))), { key: 'island', responding: null, players: null, names: [] });
   for (const players of [-1, 1.5, '4', null, 21]) assert.equal(island(read(row('The Island', players))).players, null, String(players));
   assert.equal(island(read(row('The Island', 24, { maxPlayers: 26 }))).players, 24, 'a raised slot limit is respected');
   assert.equal(island(read(row('The Island', 500, { maxPlayers: 9999 }))).players, null);
   assert.equal(island(read()).players, null);
   assert.equal(read().totalPlayers, null);
+});
+test('names are listed only with a confirmed count, and an ID or address is never shown as a name', () => {
+  const island = (players, extra) => projectStatus(feed([row('The Island', players, extra)]), readAt).maps[0];
+  const mixed = island(6, { playerNames: ['zed', ' Amy ', '12345678901234567', '10.1.2.3', 'EOS_abc', '<b>x</b>'] });
+  assert.equal(mixed.players, 6); assert.deepEqual(mixed.names, ['Amy', 'zed']);
+  for (const extra of [{ namesReliable: false }, { online: false }, { playerNames: null }, { playerNames: [7, {}] }]) assert.deepEqual(island(2, extra).names, []);
 });
 test('a partial total counts only the maps that were read', () => {
   const servers = sample.servers.map((value, i) => i < 2 ? { ...value, online: false, players: 0, namesReliable: false, source: 'offline' } : value);

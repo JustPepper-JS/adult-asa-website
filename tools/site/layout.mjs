@@ -20,7 +20,7 @@ export const copyButton = (text, label = 'Copy', cls = 'btn go') =>
 export const mapArt = (key, { large = false, lazy = true } = {}) =>
   `<img class="art" src="/assets/maps/${key}${large ? '' : '-card'}.webp" alt="" ${large ? 'width="872" height="445"' : 'width="432" height="220"'}${lazy ? ' loading="lazy"' : ''}>`;
 
-const NAV = [['Servers', '/servers'], ['Guides', '/guides'], ['Mods', '/mods'], ['Leaderboard', '/playtime'], ['Community', '/community']];
+const NAV = [['Servers', '/servers'], ['Guides', '/guides'], ['Mods', '/mods'], ['Leaderboard', '/playtime'], ['Updates', '/updates'], ['Community', '/community']];
 const brand = (line) => `<a class="brand" href="/" aria-label="Adult ASA home"><img src="/assets/logo-60.webp" srcset="/assets/logo-60.webp 1x, /assets/logo-120.webp 2x, /assets/logo-180.webp 3x" alt="" width="60" height="60"><span><b>Adult ASA</b><span>${line}</span></span></a>`;
 const icon = (path) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
 const current = (page, href) => (page === href ? ' aria-current="page"' : '');
@@ -33,7 +33,7 @@ ${brand('PvE Cluster')}
 ${discordButton()}
 </div></header>`;
 
-const FOOTER = [['Servers', '/servers'], ['Join', '/join'], ['Rates', '/rates'], ['Rules', '/rules'], ['FAQ', '/faq'],
+const FOOTER = [['Updates', '/updates'], ['Servers', '/servers'], ['Join', '/join'], ['Rates', '/rates'], ['Rules', '/rules'], ['FAQ', '/faq'],
   ['Player profiles', '/meet-the-players'], ['Support Adult ASA', '/contribute'], ['Get help', '/recovery']];
 const footer = (data) => `<footer class="ftr"><div class="wrap">
 ${brand(esc(data.identity.tagline))}
@@ -42,7 +42,7 @@ ${brand(esc(data.identity.tagline))}
 </div></footer>`;
 
 const phoneBar = (section, data) => {
-  const more = [['Servers', '/servers', `${data.maps.length} maps`], ['How to join', '/join', 'Four steps'], ['Mods', '/mods', `${data.mods.length} mods`],
+  const more = [['Updates', '/updates', 'News from Pepper'], ['Servers', '/servers', `${data.maps.length} maps`], ['How to join', '/join', 'Four steps'], ['Mods', '/mods', `${data.mods.length} mods`],
     ['Rules', '/rules', 'Discord and in-game'], ['Player profiles', '/meet-the-players', 'Search survivors'],
     ['Community', '/community', 'Markets, shop, casino'], ['Support Adult ASA', '/contribute', 'Donor rewards'], ['Get help', '/recovery', 'Report an in-game bug loss']];
   return `<div class="barpos"><nav class="bar" aria-label="Quick links">
