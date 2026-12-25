@@ -1,6 +1,6 @@
 // W1A: explicit public-to-private routing. Discord authorization remains in AASA.
 // This module runs in Cloudflare Pages advanced mode and Workers static assets.
-export const RELEASE = 'W5-wipes-20261223';
+export const RELEASE = 'W6-discord-20261224';
 export const CANONICAL = 'https://adult-asa.org';
 export const BACKEND = 'https://aasa-discord-bot-v-20-production.up.railway.app';
 const STAFF_COOKIES = new Set(['__Host-rexy_console', '__Host-rexy_oauth']);
@@ -42,7 +42,11 @@ const CONTROL_QUERY = new Map([
 ]);
 const PLAYTIME_ROUTE = '/api/community/playtime';
 const ACTIVITY_ROUTE = '/api/community/activity';
-const COMMUNITY_ROUTES = new Set(['/api/community/players','/api/community/players/history',PLAYTIME_ROUTE,ACTIVITY_ROUTE]);
+const CHAT_ROUTE = '/api/community/chat';
+const UPDATES_ROUTE = '/api/community/updates';
+const UPDATE_IMAGE_ROUTE = '/api/community/updates/image';
+const COMMUNITY_ROUTES = new Set(['/api/community/players','/api/community/players/history',PLAYTIME_ROUTE,ACTIVITY_ROUTE,
+  CHAT_ROUTE,UPDATES_ROUTE,UPDATE_IMAGE_ROUTE]);
 const STATUS_ROUTE = '/api/status';
 const STATUS_RETIRED = new Set(['/api/status/legacy', '/api/status/limited']);
 // BEGIN GENERATED PAGES: run `npm run build` to change this block.
@@ -115,6 +119,7 @@ const PAGES = new Map([
   ['/community', '/community.html'],
   ['/contribute', '/contribute.html'],
   ['/playtime', '/playtime.html'],
+  ['/updates', '/updates.html'],
   ['/meet-the-players', '/meet-the-players.html'],
   ['/recovery', '/recovery.html'],
 ]);
@@ -129,7 +134,7 @@ const CACHED_FILES = new Set([
 ]);
 const PUBLIC_FILES = new Set([
   ...PAGES.values(), ...CACHED_FILES, '/admin.html', '/gateway.css',
-  '/assets/site.css', '/assets/site.js', '/assets/players.js', '/assets/playtime.js', '/assets/recovery.js',
+  '/assets/site.css', '/assets/site.js', '/assets/players.js', '/assets/playtime.js', '/assets/recovery.js', '/assets/updates.js',
   '/robots.txt', '/sitemap.xml',
 ]);
 const PAGE_FILES = new Set(PAGES.values());
@@ -265,7 +270,9 @@ function isRemovableTrackingQuery(url) {
 }
 function validCommunityQuery(url){
   if(url.search.length>220)return false;
-  if(url.pathname===ACTIVITY_ROUTE)return !url.search;
+  if(url.pathname===ACTIVITY_ROUTE||url.pathname===CHAT_ROUTE)return !url.search;
+  if(url.pathname===UPDATES_ROUTE)return !url.search||/^\?page=[1-9][0-9]{0,3}$/.test(url.search);
+  if(url.pathname===UPDATE_IMAGE_ROUTE)return /^\?post=[0-9a-f]{16}&n=[0-9]$/.test(url.search);
   if(url.pathname===PLAYTIME_ROUTE)return !url.search||/^\?season=[1-9][0-9]{0,2}$/.test(url.search);
   const history=url.pathname==='/api/community/players/history';
   const allowed=new Set(history?['id','page']:['page','q','cluster']);
@@ -337,14 +344,22 @@ function statusRowKey(row) {
 function statusReading(row, slots) {
   if (row?.online !== true) {
     // Only the host saying the server is stopped proves it is down.
-    return { responding: row?.online === false && row.source === 'nitrado-offline' ? false : null, players: null };
+    return { responding: row?.online === false && row.source === 'nitrado-offline' ? false : null, players: null, names: [] };
   }
   // The bot service writes 0 when it could not read a player list. Trust the
   // number only when it also says the list itself was read.
   const players = row.namesReliable === true ? count(row.players) : null;
   const capacity = count(row.maxPlayers);
   const limit = capacity !== null && capacity <= MAX_REPORTED_SLOTS ? Math.max(slots, capacity) : slots;
-  return { responding: true, players: players !== null && players <= limit ? players : null };
+  const known = players !== null && players <= limit;
+  return { responding: true, players: known ? players : null, names: known ? rosterNames(row.playerNames, players) : [] };
+}
+// In-game names of the people on a map, never an account number or address used as a name.
+// A name we leave out still counts, so the page can say how many more are on.
+function rosterNames(names, players) {
+  return (Array.isArray(names) ? names : []).map(name => typeof name === 'string' ? name.trim() : '')
+    .filter(name => publicName(name) && !/^(?:unknown|none|null|undefined|[-_.]|\d{15,20}|EOS_[a-z0-9_-]+|(?:\d{1,3}\.){3}\d{1,3})$/i.test(name))
+    .slice(0, players).sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
 }
 export function projectStatus(raw, now = Date.now()) {
   if (!raw || typeof raw !== 'object' || raw.cluster !== 'adultasa' || !Array.isArray(raw.servers) || raw.servers.length > 25) {
@@ -356,7 +371,7 @@ export function projectStatus(raw, now = Date.now()) {
   const maps = STATUS_MAPS.map(([key, slots]) => {
     const rows = raw.servers.filter(row => statusRowKey(row) === key);
     // Two rows for one map, or a reading with no usable time, is not a reading.
-    const reading = timeKnown && rows.length === 1 ? statusReading(rows[0], slots) : { responding: null, players: null };
+    const reading = timeKnown && rows.length === 1 ? statusReading(rows[0], slots) : { responding: null, players: null, names: [] };
     return { key, ...reading };
   });
   const known = maps.filter(map => map.players !== null);
@@ -590,6 +605,52 @@ export function projectActivity(raw){
   return {status:ready?'ready':'collecting',averageOnline:ready?raw.averageOnline:null,windowEnd:raw.windowEnd};
 }
 
+// Words from Discord. They stay plain text all the way to the page, which never treats them as HTML.
+const FEED_STATES=new Set(['starting','ready','unavailable']);
+const FEED_ID=/^[0-9a-f]{16}$/;
+const MAX_IMAGE_BYTES=12*1024*1024;
+function feedText(value,max,lines=false){
+  if(typeof value!=='string'||value.length>max||(lines?/[\x00-\x09\x0b-\x1f\x7f]/:/[\x00-\x1f\x7f]/).test(value))
+    throw Error('Invalid feed text');
+  // A Discord account, channel or message number never belongs on the site.
+  return value.replace(/<(?:@[!&]?|#|a?:\w+:)\d{15,20}>/g,'');
+}
+function projectChannel(raw){
+  if(!raw||!FEED_STATES.has(raw.state)||!Array.isArray(raw.messages)||raw.messages.length>50)throw Error('Invalid channel');
+  return {state:raw.state,messages:raw.messages.map(row=>{
+    if(!row||!FEED_ID.test(row.id)||!safeIso(row.at)||!['chat','joined','left','shiny'].includes(row.kind)||
+      !row.name||!intWithin(row.pictures,20))throw Error('Invalid chat message');
+    return {id:row.id,at:row.at,kind:row.kind,name:feedText(row.name,80),place:feedText(row.place,40),
+      text:feedText(row.text,300),pictures:row.pictures};
+  })};
+}
+export function projectChat(raw){
+  if(!raw||raw.schema!=='adult-asa.community.v1.chat'||!safeIso(raw.updatedAt))throw Error('Invalid chat');
+  return {updatedAt:raw.updatedAt,general:projectChannel(raw.general),game:projectChannel(raw.game)};
+}
+export function projectUpdates(raw){
+  if(!raw||raw.schema!=='adult-asa.community.v1.updates'||!FEED_STATES.has(raw.state)||safeIso(raw.checkedAt)===undefined||
+    !intWithin(raw.total,1e5)||!intWithin(raw.page,9999)||raw.page<1||!intWithin(raw.totalPages,9999)||
+    !Array.isArray(raw.posts)||raw.posts.length>20||raw.posts.length>raw.total)throw Error('Invalid updates');
+  const side=value=>intWithin(value,20000)&&value>0?value:null;
+  return {state:raw.state,checkedAt:raw.checkedAt,total:raw.total,page:raw.page,totalPages:raw.totalPages,posts:raw.posts.map(row=>{
+    if(!row||!FEED_ID.test(row.id)||!safeIso(row.at)||safeIso(row.editedAt)===undefined||!row.author||
+      !intWithin(row.files,1000)||!Array.isArray(row.images)||row.images.length>10)throw Error('Invalid update');
+    return {id:row.id,at:row.at,editedAt:row.editedAt,author:feedText(row.author,80),text:feedText(row.text,12000,true),files:row.files,
+      images:row.images.map(image=>({width:side(image?.width),height:side(image?.height)}))};
+  })};
+}
+function imageResponse(upstream,method){
+  const type=(upstream.headers.get('Content-Type')||'').split(';')[0].trim().toLowerCase();
+  if(upstream.status===404)return errorResponse('NOT_FOUND',404);
+  if(upstream.status!==200||!['image/png','image/jpeg','image/webp','image/gif'].includes(type)||
+    Number(upstream.headers.get('Content-Length')||0)>MAX_IMAGE_BYTES)return errorResponse('UPSTREAM_UNAVAILABLE',502);
+  const headers=secureHeaders({'Content-Type':type});
+  // Kept for an hour at most, so a picture removed in Discord is soon gone here too.
+  headers.set('Cache-Control','public, max-age=3600');
+  return new Response(method==='HEAD'?null:upstream.body,{status:200,headers});
+}
+
 export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000, now = Date.now } = {}) {
   return async function handle(request, env) {
     const url = new URL(request.url), pathname = url.pathname;
@@ -652,6 +713,7 @@ export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000,
           method: isStatus || isCommunity || pathname === '/control/api/beacon/host-preview' ? 'GET' : request.method, headers, body, redirect: 'manual',
           signal: controller.signal, cf: { cacheTtl: 0, cacheEverything: false },
         });
+        if (pathname === UPDATE_IMAGE_ROUTE) return imageResponse(upstream, request.method);
         const bytes = await boundedBytes(upstream.body, 1024 * 1024, controller.signal);
         if(pathname==='/control/api/beacon/host-preview'){
           if(upstream.status===401||upstream.status===403)
@@ -669,7 +731,8 @@ export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000,
           if(upstream.status!==200||!/^application\/json\b/i.test(upstream.headers.get('Content-Type')||''))
             return errorResponse('UPSTREAM_UNAVAILABLE',502);
           const raw=JSON.parse(new TextDecoder().decode(bytes));
-          const projected=pathname===PLAYTIME_ROUTE?projectPlaytime(raw):pathname===ACTIVITY_ROUTE?projectActivity(raw):
+          const projected=pathname===CHAT_ROUTE?projectChat(raw):pathname===UPDATES_ROUTE?projectUpdates(raw):
+            pathname===PLAYTIME_ROUTE?projectPlaytime(raw):pathname===ACTIVITY_ROUTE?projectActivity(raw):
             pathname==='/api/community/players'?projectPublicRoster(raw):projectPublicHistory(raw);
           return new Response(request.method==='HEAD'?null:JSON.stringify(projected),{
             status:200,headers:secureHeaders({'Content-Type':'application/json; charset=utf-8'}),
