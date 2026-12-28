@@ -123,7 +123,18 @@ test('page script reads four public feeds and keeps nothing on the device',()=>{
   assert.deepEqual([...new Set(all(js,/'(\/api\/[^']+)'/g))].sort(),['/api/community/activity','/api/community/chat','/api/community/playtime','/api/status']);
   assert.equal(all(js,/(fetch\()/g).length,1);
   assert.doesNotMatch(js,/localStorage|sessionStorage|document\.cookie|innerHTML|eval\(/);
-  for(const words of ['Last reported','Live count unavailable right now','Unknown','maps reporting'])assert.ok(js.includes(words),words);
+  for(const words of ['Last reported','Live count unavailable right now','Unknown','servers are online'])assert.ok(js.includes(words),words);
+});
+test('a map without a player count is still shown as an online server',()=>{
+  const source=js.match(/function describeGaps\(maps\) \{[\s\S]*?\n  \}/)[0],describeGaps=new Function(source+';return describeGaps;')();
+  const fleet=(...changes)=>[...MAP_NAMES.map(name=>({name,players:0,responding:true}))].map(map=>({...map,...changes.find(change=>change.name===map.name)}));
+  assert.equal(describeGaps(fleet()),'');
+  assert.equal(describeGaps(fleet({name:'Valguero',players:null})),'All 12 servers are online. Still waiting on the player count for Valguero.');
+  assert.equal(describeGaps(fleet({name:'Valguero',players:null},{name:'Ragnarok',players:null})),'All 12 servers are online. Still waiting on the player count for Ragnarok and Valguero.');
+  // Never call a server online without proof, and only call it offline when the host says so.
+  assert.equal(describeGaps(fleet({name:'Valguero',players:null,responding:null})),'We can’t reach Valguero right now.');
+  assert.equal(describeGaps(fleet({name:'Valguero',players:null,responding:false},{name:'Ragnarok',players:null})),'Valguero is offline. Still waiting on the player count for Ragnarok.');
+  assert.doesNotMatch(js,/maps reporting/);
 });
 test('help form lists the same maps and keeps the values staff tools compare',()=>{
   const form=html.get('/recovery').match(/<select class="field" id="map-choice"[\s\S]*?<\/select>/)[0];
