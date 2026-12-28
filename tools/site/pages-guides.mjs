@@ -1,7 +1,7 @@
 // Rates, guides and the mod directory.
 import { INGREDIENTS, MOD_CATEGORIES, MOD_SUMMARIES, RECIPES, RECIPE_GROUPS } from '../../data/content.mjs';
 import { esc, pageTop } from './layout.mjs';
-import { answerHtml, cleanTitle, count, times, where } from './facts.mjs';
+import { answerHtml, cleanTitle, count, reviewed, times, where } from './facts.mjs';
 
 const answerOf = ({ answers }, id) => answerHtml(answers.flatMap((section) => section.items).find((item) => item.id === id).answer);
 
@@ -23,7 +23,7 @@ function rates(site) {
 <section class="band raised" id="wild-levels"><div class="wrap split"><div class="stack"><h2>Highest wild levels</h2></div><div class="prose">${answerOf(site, 'wild-level')}</div></div></section>`;
 }
 
-function guides({ data }) {
+function guides({ data, mods }) {
   const rows = [
     ['/join', 'How to join', 'Four steps, plus what to check if you can’t find us.'],
     ['/rates', 'Rates and wild levels', 'Every boosted setting and how high wild creatures go.'],
@@ -31,7 +31,7 @@ function guides({ data }) {
     ['/guides/crafting', 'Crafting costs', `All ${data.recipes.length} recipes that use Simple Rubies.`],
     ['/guides/maintenance', 'Restarts, wipes and time away', 'When maps restart, what a wipe clears and how long your base stays.'],
     ['/community#starter-kit', 'Starter kit, rubies and shops', 'Claim your kit, earn Simple Rubies and find the casino.'],
-    ['/mods', 'Mods', `What the ${data.mods.length} mods do and where each one runs.`],
+    ['/mods', 'Mods', `What the ${mods.rows.length} mods do and where each one runs.`],
     ['/faq', 'Player FAQ', 'Short answers to everything else.'],
   ];
   return `${pageTop('Guides', 'How things work on Adult ASA, and where we differ from official servers.')}
@@ -80,6 +80,9 @@ function maintenance(site) {
 <section class="band raised" id="performance"><div class="wrap split"><div class="stack"><h2>Make the game run smoother</h2><p class="sub">Console commands for your own game. They change nothing on the server.</p></div><div class="prose">${answerOf(site, 'performance')}</div></div></section>`;
 }
 
+const PAUSED_NOTE = 'It’s off every map until the mod itself is fixed.';
+const TRIAL_NOTE = 'We’re trying this mod out. If it causes problems, we’ll remove it.';
+
 function modList({ data, mods }) {
   const rows = [...mods.rows].sort((a, b) => cleanTitle(a.title).localeCompare(cleanTitle(b.title)));
   const categories = [...new Set(rows.filter((mod) => mod.page).map((mod) => MOD_CATEGORIES[mod.category]))].sort();
@@ -90,12 +93,13 @@ function modList({ data, mods }) {
 <div><label class="note" for="mod-map">Map</label><select class="field" id="mod-map" data-filter-map><option value="">Every map</option>${data.maps.map((map) => `<option value="${map.key}">${esc(map.name)}</option>`).join('')}</select></div>
 <div><label class="note" for="mod-category">Type</label><select class="field" id="mod-category" data-filter-category><option value="">Every type</option>${categories.map((name) => `<option>${esc(name)}</option>`).join('')}<option>Server tools</option></select></div></div>
 <p class="note" role="status" data-filter-count>${rows.length} mods</p>
+${mods.paused.map((mod) => `<p class="notice"><b>${esc(cleanTitle(mod.title))} is temporarily off.</b> ${PAUSED_NOTE} <a class="link" href="/mods/${mod.id}">About this mod</a></p>`).join('')}
 <ul class="mods">${rows.map((mod) => `<li data-filter-row data-find="${esc(find(mod))}" data-maps="${mod.maps.length === data.maps.length ? 'all' : mod.maps.map((map) => map.key).join(' ')}" data-category="${mod.page ? esc(MOD_CATEGORIES[mod.category]) : 'Server tools'}">
 <div><h2>${mod.page ? `<a href="/mods/${mod.id}">${esc(cleanTitle(mod.title))}</a>` : esc(cleanTitle(mod.title))}</h2><p class="note">by ${esc(mod.author)}</p></div>
 <p>${mod.page ? esc(MOD_SUMMARIES[mod.id]) : 'Helps staff run the servers.'}</p>
-<p class="note">${esc(where(mod, data))}<br><a class="link" href="${mod.url}">CurseForge page</a></p></li>`).join('\n')}</ul>
+<p class="note">${esc(where(mod, data))}${mod.trial ? '<br><b class="tag">On trial</b>' : ''}<br><a class="link" href="${mod.url}">CurseForge page</a></p></li>`).join('\n')}</ul>
 <p class="sub" data-filter-empty hidden>No mod matches that. Clear a filter to see more.</p>
-<p class="note">Mod lists checked December 22, 2026. A listed mod is set up on that map. This page doesn’t check whether it’s running right now.</p>
+<p class="note">Mod lists updated ${reviewed(data)}. A listed mod is set up on that map. This page doesn’t check whether it’s running right now.</p>
 </div></section>`;
 }
 
@@ -110,14 +114,14 @@ function modPage({ data, mods }, mod) {
   const everywhere = mod.maps.length === data.maps.length;
   const related = RELATED[mod.id];
   const similar = mods.rows.filter((row) => row.page && row !== mod && MOD_CATEGORIES[row.category] === MOD_CATEGORIES[mod.category]).slice(0, 5);
-  return `<section class="top"><div class="wrap stack"><a class="link small" href="/mods">All ${data.mods.length} mods</a><h1 class="long">${esc(cleanTitle(mod.title))}</h1><p class="sub lead">${esc(MOD_SUMMARIES[mod.id])}</p>
+  return `<section class="top"><div class="wrap stack"><a class="link small" href="/mods">All ${mods.rows.length} mods</a><h1 class="long">${esc(cleanTitle(mod.title))}</h1><p class="sub lead">${esc(MOD_SUMMARIES[mod.id])}</p>
 <div class="row"><a class="btn go" href="${mod.url}">Read more on CurseForge</a>${related ? `<a class="btn" href="${related[0]}">${related[1]}</a>` : ''}</div></div></section>
 <section class="under"><div class="wrap split">
 <dl class="facts one"><div><dt>Creator</dt><dd>${esc(mod.author)}</dd></div><div><dt>Type</dt><dd>${esc(MOD_CATEGORIES[mod.category])}</dd></div><div><dt>Mod number</dt><dd>${mod.id}</dd></div></dl>
-<div class="stack loose"><h2 class="mid">${everywhere ? `Listed on all ${data.maps.length} maps` : `Listed on ${mod.maps.length} of ${data.maps.length} maps`}</h2>
-<ul class="chips">${mod.maps.map((map) => `<li><a class="chip" href="/servers/${map.key}">${esc(map.name)}</a></li>`).join('')}</ul>
+<div class="stack loose">${mod.trial ? `<p class="notice"><b>On trial.</b> ${TRIAL_NOTE}</p>` : ''}${mod.paused ? `<p class="notice"><b>Temporarily off.</b> ${PAUSED_NOTE}</p>` : `<h2 class="mid">${everywhere ? `Listed on all ${data.maps.length} maps` : `Listed on ${mod.maps.length} of ${data.maps.length} maps`}</h2>
+<ul class="chips">${mod.maps.map((map) => `<li><a class="chip" href="/servers/${map.key}">${esc(map.name)}</a></li>`).join('')}</ul>`}
 ${similar.length ? `<h2 class="mid">Similar mods</h2><ul class="plain links">${similar.map((row) => `<li><a class="link" href="/mods/${row.id}">${esc(cleanTitle(row.title))}</a></li>`).join('')}</ul>` : ''}
-<p class="note">Mod lists checked December 22, 2026.</p></div>
+<p class="note">Mod lists updated ${reviewed(data)}.</p></div>
 </div></section>`;
 }
 
@@ -130,7 +134,7 @@ export function guidePages(site) {
     { path: '/guides/breeding', file: 'guides/breeding.html', section: '/guides', name: 'guide', title: 'Breeding guide | Adult ASA', description: `Breed and raise babies at ${times(r.maturation)} growth on Adult ASA, and keep clear of the offline breeding rule.`, body: breeding(site) },
     { path: '/guides/crafting', file: 'guides/crafting.html', section: '/guides', name: 'crafting', title: 'Crafting costs | Adult ASA', description: `Materials and Simple Ruby costs for ${data.recipes.length} custom recipes on Adult ASA.`, body: crafting(site) },
     { path: '/guides/maintenance', file: 'guides/maintenance.html', section: '/guides', name: 'guide', title: 'Restarts, wipes and time away | Adult ASA', description: 'Daily restarts at 6 AM Central, when a full wipe can happen, and what happens to your base after 30 days away.', body: maintenance(site) },
-    { path: '/mods', file: 'mods.html', name: 'mods', title: 'Mods | Adult ASA', description: `Search the ${data.mods.length} mods on Adult ASA’s ${data.maps.length} ARK maps by name, creator, type or map.`, body: modList(site) },
-    ...mods.rows.filter((mod) => mod.page).map((mod) => ({ path: `/mods/${mod.id}`, file: `mods/${mod.id}.html`, section: '/mods', name: 'mod', title: `${cleanTitle(mod.title)} | Mods on Adult ASA`, description: `${MOD_SUMMARIES[mod.id]} ${where(mod, data)}.`, body: modPage(site, mod) })),
+    { path: '/mods', file: 'mods.html', name: 'mods', title: 'Mods | Adult ASA', description: `Search the ${mods.rows.length} mods on Adult ASA’s ${data.maps.length} ARK maps by name, creator, type or map.`, body: modList(site) },
+    ...[...mods.rows, ...mods.paused].filter((mod) => mod.page).map((mod) => ({ path: `/mods/${mod.id}`, file: `mods/${mod.id}.html`, section: '/mods', name: 'mod', title: `${cleanTitle(mod.title)} | Mods on Adult ASA`, description: `${MOD_SUMMARIES[mod.id]} ${where(mod, data)}.`, body: modPage(site, mod) })),
   ];
 }

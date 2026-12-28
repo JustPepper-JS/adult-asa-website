@@ -66,6 +66,27 @@ const RATES = {
 // Newer than the registry file: the owner set base XP back to 1x on 2026-12-22. Double XP is only a temporary event.
 const OWNER_RATES = { xp: 1 };
 
+// Newer than the registry file: Update 14.8, posted by the owner on 2026-12-28.
+const CF = 'https://www.curseforge.com/ark-survival-ascended/mods/';
+const ADDED_MODS = [ // on every map; trial mods go if they cause problems
+  { id: '966079', title: 'JVH Garden Decor', author: 'JVHModding', url: `${CF}jvh-garden-decor`, category: 'Building', page: true },
+  { id: '937184', title: 'JVH Landscaping', author: 'JVHModding', url: `${CF}jvh-landscaping-mod`, category: 'Building', page: true },
+  { id: '1421976', title: 'Moro\'s Supercephalosornis (Freemium)', author: 'MoroNada', url: `${CF}moros-supercephalosornis`, category: 'Creatures', page: true, trial: true },
+  { id: '999254', title: 'Xyphias\' Creatures: Hatzegopteryx', author: 'Xyphias', url: `${CF}xyphias-creatures-hatzegopteryx`, category: 'Creatures', page: true, trial: true },
+];
+// Off every map for now. Delete the id from this list, rebuild, and the mod is back on the maps it was on.
+const PAUSED_MODS = ['927090']; // Winter Wonderland: the mod itself is corrupt
+
+/** Applies the owner's mod changes on top of the checked registry. */
+function applyModUpdates(maps, mods) {
+  for (const mod of ADDED_MODS) check(MOD_URL.test(mod.url) && !mods.some((row) => row.id === mod.id), `added mod ${mod.id}`);
+  for (const id of PAUSED_MODS) check(mods.some((row) => row.id === id), `paused mod ${id}`);
+  return {
+    maps: maps.map((map) => ({ ...map, mods: [...map.mods.filter((id) => !PAUSED_MODS.includes(id)), ...ADDED_MODS.map((mod) => mod.id)] })),
+    mods: [...mods.map((mod) => (PAUSED_MODS.includes(mod.id) ? { ...mod, paused: true } : mod)), ...ADDED_MODS],
+  };
+}
+
 function publicRules(rules) {
   return rules.map((rule) => {
     check(['discord', 'in-game'].includes(rule.scope), `rule ${rule.id} scope`);
@@ -135,7 +156,7 @@ export function buildPublicData(registry) {
   const limit = registry.editorial.rules.find((rule) => rule.id === 'game-offline-limit');
   const data = {
     schemaVersion: 1,
-    reviewedOn: '2026-12-22',
+    reviewedOn: '2026-12-28',
     identity: { name: registry.identity.cluster, tagline: registry.identity.tagline, discord: registry.identity.discord },
     restart: pick(registry.schedule.dailyRestart, ['localTime', 'timeZone'], 'restart'),
     join: pick(join, ['tab', 'search', 'enable'], 'join'),
@@ -143,7 +164,7 @@ export function buildPublicData(registry) {
     rubies: pick(economy.periodic, ['amount', 'intervalMinutes'], 'rubies'),
     offlineCreatureCap: limit.maxCreaturesOutWhileOffline,
     rates: { ...Object.fromEntries(Object.entries(RATES).map(([name, key]) => [name, number(registry.sharedConfigStrings[key], key)])), ...OWNER_RATES },
-    maps, mods, recipes, rules,
+    ...applyModUpdates(maps, mods), recipes, rules,
     contributions: publicContributions(registry.contributions, registry.community),
   };
   assertPublic(JSON.stringify(data));

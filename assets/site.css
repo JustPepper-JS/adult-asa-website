@@ -262,6 +262,10 @@ textarea.field { resize: vertical; line-height: 1.5; }
 .steps h2 { font-size: 20px; font-weight: 720; line-height: 1.2; letter-spacing: 0; }
 .steps .btn { margin-top: auto; }
 
+.password { margin: 0 0 32px; padding: 20px 24px; border-radius: 12px; background: var(--ember-ink); color: #ffe9d2; font-size: 19px; }
+.password b { display: block; color: #fff; font-size: 25px; font-stretch: 118%; line-height: 1.18; margin-bottom: 4px; }
+.password strong { color: var(--gold); }
+
 /* ---------- Rexy's saved answers: radio buttons, so they work without JavaScript */
 .rexy { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 48px; align-items: start; }
 .qs { margin: 0; padding: 0; border: 0; border-top: 1px solid #2c556c; }
@@ -354,6 +358,8 @@ section > h2.mid + .faq, section > h2.mid + .recipes { margin-top: 16px; }
 .parts { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 32px; color: var(--soft); }
 .parts li { break-inside: avoid; padding: 2px 0; }
 .parts b { color: var(--text); font-variant-numeric: tabular-nums; }
+.notice { padding: 14px 18px; border-left: 3px solid var(--gold); background: var(--panel); }
+.notice b, .tag { color: var(--gold); }
 .mods { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .mods > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 170px; gap: 8px 36px; padding: 20px 0; border-bottom: 1px solid var(--line); }
 .mods h2 { font-size: 19px; line-height: 1.25; letter-spacing: 0; font-stretch: 108%; }

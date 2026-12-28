@@ -42,7 +42,7 @@ ${brand(esc(data.identity.tagline))}
 </div></footer>`;
 
 const phoneBar = (section, data) => {
-  const more = [['Updates', '/updates', 'News from Pepper'], ['Servers', '/servers', `${data.maps.length} maps`], ['How to join', '/join', 'Four steps'], ['Mods', '/mods', `${data.mods.length} mods`],
+  const more = [['Updates', '/updates', 'News from Pepper'], ['Servers', '/servers', `${data.maps.length} maps`], ['How to join', '/join', 'Four steps'], ['Mods', '/mods', `${data.mods.filter((mod) => !mod.paused).length} mods`],
     ['Rules', '/rules', 'Discord and in-game'], ['Player profiles', '/meet-the-players', 'Search survivors'],
     ['Community', '/community', 'Markets, shop, casino'], ['Support Adult ASA', '/contribute', 'Donor rewards'], ['Get help', '/recovery', 'Report an in-game bug loss']];
   return `<div class="barpos"><nav class="bar" aria-label="Quick links">

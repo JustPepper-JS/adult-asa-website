@@ -46,7 +46,7 @@ test('only redesigned public files are served, with safe legacy redirects', asyn
   }
   // Every built page answers at its own address; fonts and pictures may be kept for a day.
   const listed = [...fs.readFileSync(new URL('../sitemap.xml', import.meta.url), 'utf8').matchAll(/<loc>https:\/\/adult-asa\.org([^<]+)</g)].map(x => x[1]);
-  assert.equal(listed.length, 71);
+  assert.equal(listed.length, 75);
   for (const path of listed) {
     const res = await handle(request(path), env); assert.equal(res.status, 200, path); noCache(res);
     assert.match(res.headers.get('Content-Security-Policy'), /script-src 'self'/, path);

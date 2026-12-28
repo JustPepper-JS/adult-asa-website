@@ -29,10 +29,11 @@ ${[['xp', 'XP'], ['harvest', 'Harvesting'], ['taming', 'Taming'], ['maturation',
 const kitControls = (data) => listOf(Object.entries(data.starterKit.holdRadial).map(([platform, button], i) => `${i ? '' : 'Hold '}${button} on ${platform}`)).replace(/ and (?=[^,]+$)/, ' or ');
 const kitMenu = (data) => data.starterKit.menu.join(', ');
 
-const steps = (data, heading = 'h3') => `<ol class="steps">
-<li><${heading}>Join the Discord</${heading}><p>You need to be 18 or older. The current server password is in #ark-server-info.</p>${discordButton('btn dark')}</li>
+const steps = (data, heading = 'h3') => `<p class="password"><b>You need a password to join.</b> <span>It’s in our Discord, in <strong class="nb">#ark-server-info</strong>. Type it exactly as it’s written there.</span></p>
+<ol class="steps">
+<li><${heading}>Join the Discord</${heading}><p>You need to be 18 or older. The server password is in <strong class="nb">#ark-server-info</strong>.</p>${discordButton('btn dark')}</li>
 <li><${heading}>Open the server browser</${heading}><p>Launch ARK: Survival Ascended, open the browser and choose ${esc(data.join.tab)}.</p></li>
-<li><${heading}>Search for us</${heading}><p>Turn on ${esc(data.join.enable)}, then search this name.</p>${copyButton(data.join.search, `Copy “${data.join.search}”`, 'btn dark')}</li>
+<li><${heading}>Search for us</${heading}><p>Turn on ${esc(data.join.enable)}, then search this name. Pick a map and enter the password.</p>${copyButton(data.join.search, `Copy “${data.join.search}”`, 'btn dark')}</li>
 <li><${heading}>Grab your starter kit</${heading}><p>${kitControls(data)}. Then ${kitMenu(data)}.</p></li>
 </ol>`;
 

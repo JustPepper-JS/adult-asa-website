@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "reviewedOn": "2026-12-22",
+ "reviewedOn": "2026-12-28",
  "identity": {
   "name": "Adult ASA",
   "tagline": "Your ARK, Your Adventure.",
@@ -105,7 +105,10 @@
     "1324337",
     "951574",
     "1330214",
-    "927090"
+    "966079",
+    "937184",
+    "1421976",
+    "999254"
    ]
   },
   {
@@ -160,7 +163,10 @@
     "951574",
     "1330214",
     "1163881",
-    "927090"
+    "966079",
+    "937184",
+    "1421976",
+    "999254"
    ]
   },
   {
@@ -209,7 +215,10 @@
     "1324337",
     "951574",
     "1330214",
-    "927090"
+    "966079",
+    "937184",
+    "1421976",
+    "999254"
    ]
   },
   {
@@ -259,7 +268,10 @@
     "1324337",
     "951574",
     "1330214",
-    "927090"
+    "966079",
+    "937184",
+    "1421976",
+    "999254"
    ]
   },
   {
@@ -310,7 +322,10 @@
     "951574",
     "1330214",
     "1163881",
-    "927090"
+    "966079",
+    "937184",
+    "1421976",
+    "999254"
    ]
   },
   {
@@ -361,7 +376,10 @@
     "1330214",
     "959521",
     "1163881",
-    "927090"
+    "966079",
+    "937184",
+    "1421976",
+    "999254"
    ]
   },
   {
@@ -411,7 +429,11 @@
     "928824",
     "1179640",
     "1324337",
-    "951574"
+    "951574",
+    "966079",
+    "937184",
+    "1421976",
+    "999254"
    ]
   },
   {
@@ -464,7 +486,11 @@
     "1179640",
     "1324337",
     "951574",
-    "1330214"
+    "1330214",
+    "966079",
+    "937184",
+    "1421976",
+    "999254"
    ]
   },
   {
@@ -515,7 +541,10 @@
     "1324337",
     "951574",
     "1330214",
-    "927090"
+    "966079",
+    "937184",
+    "1421976",
+    "999254"
    ]
   },
   {
@@ -569,7 +598,10 @@
     "1324337",
     "951574",
     "1330214",
-    "927090"
+    "966079",
+    "937184",
+    "1421976",
+    "999254"
    ]
   },
   {
@@ -621,7 +653,10 @@
     "951574",
     "1163881",
     "1330214",
-    "927090"
+    "966079",
+    "937184",
+    "1421976",
+    "999254"
    ]
   },
   {
@@ -668,7 +703,11 @@
     "1179640",
     "1324337",
     "951574",
-    "1330214"
+    "1330214",
+    "966079",
+    "937184",
+    "1421976",
+    "999254"
    ]
   }
  ],
@@ -687,7 +726,8 @@
    "author": "StudioWildcardMods",
    "url": "https://www.curseforge.com/ark-survival-ascended/mods/winter-wonderland",
    "category": "Events",
-   "page": true
+   "page": true,
+   "paused": true
   },
   {
    "id": "928501",
@@ -1043,6 +1083,40 @@
    "url": "https://www.curseforge.com/ark-survival-ascended/mods/feras-creatures-orca",
    "category": "Creatures",
    "page": true
+  },
+  {
+   "id": "966079",
+   "title": "JVH Garden Decor",
+   "author": "JVHModding",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/jvh-garden-decor",
+   "category": "Building",
+   "page": true
+  },
+  {
+   "id": "937184",
+   "title": "JVH Landscaping",
+   "author": "JVHModding",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/jvh-landscaping-mod",
+   "category": "Building",
+   "page": true
+  },
+  {
+   "id": "1421976",
+   "title": "Moro's Supercephalosornis (Freemium)",
+   "author": "MoroNada",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/moros-supercephalosornis",
+   "category": "Creatures",
+   "page": true,
+   "trial": true
+  },
+  {
+   "id": "999254",
+   "title": "Xyphias' Creatures: Hatzegopteryx",
+   "author": "Xyphias",
+   "url": "https://www.curseforge.com/ark-survival-ascended/mods/xyphias-creatures-hatzegopteryx",
+   "category": "Creatures",
+   "page": true,
+   "trial": true
   }
  ],
  "recipes": [
