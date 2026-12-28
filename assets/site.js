@@ -42,7 +42,7 @@
   }
 
   // ---------- live player count
-  const STALE_AFTER_MS = 180000, FUTURE_TOLERANCE_MS = 30000, REFRESH_MS = 60000, MAP_COUNT = 12;
+  const STALE_AFTER_MS = 180000, FUTURE_TOLERANCE_MS = 30000, REFRESH_MS = 60000;
   const isCount = (value) => Number.isInteger(value) && value >= 0;
   let latest = null;
 
@@ -59,6 +59,7 @@
     const updated = Date.parse(raw.updatedAt || ''), fetched = Date.parse(raw.fetchedAt || '');
     // Both times come from the server, so a wrong clock on the visitor's device cannot change the age.
     return { players: new Map(raw.maps.map((row) => [row?.key, isCount(row?.players) ? row.players : null])),
+      responding: new Map(raw.maps.map((row) => [row?.key, typeof row?.responding === 'boolean' ? row.responding : null])),
       names: new Map(raw.maps.map((row) => [row?.key, Array.isArray(row?.names) ? row.names : []])), updated, ageAtReceipt: fetched - updated, receivedAt: Date.now() };
   }
   function freshness(snapshot) {
@@ -71,15 +72,31 @@
   // Only a map read in the last few minutes has a current count. Anything else is unknown, never zero.
   const playing = (key) => (freshness(latest) === 'fresh' ? latest.players.get(key) ?? null : null);
 
+  // A server can be up while its player list can't be read. Say which one it is, so it never looks like a missing server.
+  function describeGaps(maps) {
+    const list = (rows) => (rows.length > 3 ? `${rows.length} maps` : rows.map((map) => map.name).join(', ').replace(/, ([^,]*)$/, ' and $1'));
+    const unread = maps.filter((map) => map.players === null);
+    const catching = unread.filter((map) => map.responding === true), offline = unread.filter((map) => map.responding === false);
+    const unreachable = unread.filter((map) => map.responding === null), parts = [];
+    if (!unread.length) return '';
+    if (catching.length === unread.length) parts.push(`All ${maps.length} servers are online.`);
+    if (offline.length) parts.push(`${list(offline)} ${offline.length === 1 ? 'is' : 'are'} offline.`);
+    if (unreachable.length) parts.push(`We can’t reach ${list(unreachable)} right now.`);
+    if (catching.length) parts.push(`Still waiting on the player count for ${list(catching)}.`);
+    return parts.join(' ');
+  }
+  const mapName = (key) => $$('[data-map]').find((node) => node.dataset.map === key)?.dataset.name
+    || $$('[data-bar]').find((node) => node.dataset.bar === key)?.querySelector('a')?.textContent || 'one map';
+
   function showLive() {
     const state = freshness(latest);
     const known = state === 'unavailable' ? [] : [...latest.players.values()].filter((value) => value !== null);
-    const total = known.reduce((sum, value) => sum + value, 0), partial = known.length < MAP_COUNT;
+    const total = known.reduce((sum, value) => sum + value, 0);
     let title = 'Live count unavailable right now', note = 'You can still pick a map and join.';
     if (known.length && state === 'fresh') {
-      const where = known.length === 1 ? 'one map reporting' : `${known.length} maps reporting`;
-      title = partial ? `${total} playing on the ${where}` : `${total} playing now`;
-      note = `Counts read at ${clock(latest.updated)}.`;
+      const gaps = describeGaps([...latest.players].map(([key, players]) => ({ name: mapName(key), players, responding: latest.responding.get(key) })));
+      title = `${total} playing now`;
+      note = `${gaps ? `${gaps} ` : ''}Counts read at ${clock(latest.updated)}.`;
     } else if (known.length && state === 'stale') {
       title = `Last reported ${total} at ${clock(latest.updated)}`;
       note = 'We haven’t had a newer reading.';
@@ -97,7 +114,8 @@
     });
     $$('[data-map-line]').forEach((node) => {
       const value = playing(node.dataset.mapLine);
-      node.textContent = value === null ? 'No current player count for this map.' : `${value} playing now`;
+      node.textContent = value !== null ? `${value} playing now`
+        : freshness(latest) === 'fresh' && latest.responding.get(node.dataset.mapLine) === true ? 'Online. Still waiting on the player count.' : 'No current player count for this map.';
     });
     const most = Math.max(1, ...$$('[data-bar]').map((node) => playing(node.dataset.bar) || 0));
     $$('[data-bar]').forEach((node) => {
@@ -139,7 +157,6 @@
     else {
       if (!busy.length) parts.push(unknown ? 'Nobody on the maps we could read.' : 'All quiet. Every map is yours.');
       else if (empty) parts.push(`${empty === 1 ? 'One other map is' : `${empty} other maps are`} empty right now.`);
-      if (unknown) parts.push(`No reading from ${unknown === 1 ? 'one map' : `${unknown} maps`}.`);
     }
     put('[data-online-note]', parts.join(' '));
     $('[data-online-note]').hidden = !parts.length;
