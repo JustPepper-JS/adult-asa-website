@@ -1,6 +1,6 @@
 // W1A: explicit public-to-private routing. Discord authorization remains in AASA.
 // This module runs in Cloudflare Pages advanced mode and Workers static assets.
-export const RELEASE = 'W6-discord-20261224';
+export const RELEASE = 'W6-mods-14-8-20261228';
 export const CANONICAL = 'https://adult-asa.org';
 export const BACKEND = 'https://aasa-discord-bot-v-20-production.up.railway.app';
 const STAFF_COOKIES = new Set(['__Host-rexy_console', '__Host-rexy_oauth']);
@@ -75,7 +75,6 @@ const PAGES = new Map([
   ['/guides/maintenance', '/guides/maintenance.html'],
   ['/mods', '/mods.html'],
   ['/mods/912815', '/mods/912815.html'],
-  ['/mods/927090', '/mods/927090.html'],
   ['/mods/928501', '/mods/928501.html'],
   ['/mods/928548', '/mods/928548.html'],
   ['/mods/928621', '/mods/928621.html'],
@@ -116,6 +115,11 @@ const PAGES = new Map([
   ['/mods/1380284', '/mods/1380284.html'],
   ['/mods/1445744', '/mods/1445744.html'],
   ['/mods/1603078', '/mods/1603078.html'],
+  ['/mods/966079', '/mods/966079.html'],
+  ['/mods/937184', '/mods/937184.html'],
+  ['/mods/1421976', '/mods/1421976.html'],
+  ['/mods/999254', '/mods/999254.html'],
+  ['/mods/927090', '/mods/927090.html'],
   ['/community', '/community.html'],
   ['/contribute', '/contribute.html'],
   ['/playtime', '/playtime.html'],

@@ -49,12 +49,16 @@ export function answerHtml(answer) {
 
 export function modFacts(data) {
   const rows = data.mods.map((mod) => ({ ...mod, maps: data.maps.filter((map) => map.mods.includes(mod.id)) }));
-  return { rows, byId: new Map(rows.map((mod) => [mod.id, mod])) };
+  // rows are the mods running now. A paused mod keeps its page but is on no map and in no count.
+  return { rows: rows.filter((mod) => !mod.paused), paused: rows.filter((mod) => mod.paused), byId: new Map(rows.map((mod) => [mod.id, mod])) };
 }
 /** "On all 12 maps", "On 9 of 12 maps", "Only on Valguero". */
 export function where(mod, data) {
+  if (mod.paused) return 'Temporarily off every map';
   if (mod.maps.length === data.maps.length) return `On all ${data.maps.length} maps`;
   if (mod.maps.length === 1) return `Only on ${mod.maps[0].name}`;
   return `On ${mod.maps.length} of ${data.maps.length} maps`;
 }
+/** The date the mod lists were last changed or checked, such as "December 28, 2026". */
+export const reviewed = (data) => new Date(`${data.reviewedOn}T12:00:00Z`).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 export const cleanTitle = (title) => title.replace(/\s*\[UPDATE NOV 2024\]/, '').replace(/\s*\|\s*Gaia Studios$/, '');

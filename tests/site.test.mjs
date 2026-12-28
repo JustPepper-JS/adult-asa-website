@@ -60,9 +60,9 @@ test('main facts are on the home page',()=>{
   for(const [path,page] of html)assert.doesNotMatch(page,/no scheduled (?:full )?wipes|every November|November wipe|15 maps|\bLegacy\b|undefined|NaN|\[object/,path);
 });
 test('mods, answers and rewards are complete',()=>{
-  assert.equal(data.mods.length,47);
-  assert.equal(all(html.get('/mods'),/<li data-filter-row[^>]*data-category="([^"]+)"/g).length,47);
-  assert.equal(pages.filter(page=>page.path.startsWith('/mods/')).length,42);
+  assert.equal(data.mods.length,51);
+  assert.equal(all(html.get('/mods'),/<li data-filter-row[^>]*data-category="([^"]+)"/g).length,50);
+  assert.equal(pages.filter(page=>page.path.startsWith('/mods/')).length,46);
   const ids=faq.sections.flatMap(section=>section.items.map(item=>item.id));
   assert.equal(ids.length,46);
   for(const id of ids)assert.ok(html.get('/faq').includes(`<details class="qa" id="${id}">`),id);
@@ -71,6 +71,22 @@ test('mods, answers and rewards are complete',()=>{
   assert.deepEqual(all(html.get('/contribute'),/class="amt">\$(\d+)</g),['5','10','25','50','75','100']);
   for(const role of ['Monthly Contributor','Contributor'])assert.ok(html.get('/contribute').includes(role));
   assert.equal(all(html.get('/guides/crafting'),/<li id="([^"]+)" data-filter-row/g).length,21);
+});
+test('Update 14.8: four mods added everywhere, two on trial, Winter Wonderland off for now',()=>{
+  const added=['966079','937184','1421976','999254'],list=html.get('/mods');
+  for(const map of data.maps){
+    for(const id of added)assert.ok(map.mods.includes(id),map.name+' '+id);
+    assert.ok(!map.mods.includes('927090'),map.name);
+    assert.doesNotMatch(html.get(`/servers/${map.key}`),/Winter Wonderland/,map.name);
+  }
+  assert.deepEqual(data.mods.filter(mod=>mod.trial).map(mod=>mod.id),['1421976','999254']);
+  assert.equal(all(list,/class="(tag)">On trial</g).length,2);
+  for(const id of ['1421976','999254'])assert.match(html.get('/mods/'+id),/On trial\./);
+  assert.match(list,/50 mods are listed/);assert.match(list,/Winter Wonderland is temporarily off\./);
+  assert.match(html.get('/mods/927090'),/Temporarily off\./);assert.doesNotMatch(html.get('/mods/927090'),/Listed on/);
+});
+test('the join steps say where the password is',()=>{
+  for(const path of ['/','/join'])assert.match(html.get(path),/class="password"><b>You need a password to join\.<\/b>[^\n]*#ark-server-info/,path);
 });
 test('no private identifiers, password or staff details reach a public file',()=>{
   const files=[...pages.map(page=>page.file),'404.html','sitemap.xml','data/site.json','data/faq.json','data/content.mjs','assets/site.js','assets/players.js','assets/playtime.js','assets/updates.js','assets/recovery.js'];
