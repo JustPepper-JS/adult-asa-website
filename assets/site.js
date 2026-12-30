@@ -387,6 +387,13 @@
     if (map?.value) apply();
   }
 
+  // ---------- casino preview: shown only when the video really loads
+  const casino = $('[data-casino]');
+  if (casino) {
+    const reveal = () => { casino.hidden = false; };
+    if (casino.readyState > 0) reveal(); else casino.addEventListener('loadedmetadata', reveal, { once: true });
+  }
+
   // ---------- FAQ search, and links that open one answer
   const faqSearch = $('[data-faq-search]');
   faqSearch?.addEventListener('input', () => {

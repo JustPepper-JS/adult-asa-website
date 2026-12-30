@@ -18,7 +18,7 @@ export const MAP_NOTES = {
   extinction: ['Better Horde Mode changes the encounters around orbital supply drops and element veins.'],
   'lost-colony': ['Better Outposts changes outpost fights and resource caches.', 'Better Horde Mode changes the encounters around orbital supply drops and element veins.'],
   ragnarok: ['Griffins live here.', 'Better Horde Mode changes the encounters around orbital supply drops and element veins.'],
-  valguero: ['The casino is here.'],
+  valguero: ['The casino is here. Open the Teleporter List and choose AASA Casino.'],
   center: ['In the server browser the name ends in “Center”, not “The Center”.', 'Better Horde Mode changes the encounters around orbital supply drops and element veins.'],
   astraeos: ['Griffins live here.', 'You can build a trireme, a Greek ship with a deck you can build on.'],
   'genesis-1': ['There are no obelisks, so bring an Awesome Teleporter and its remote to leave.'],

@@ -70,64 +70,48 @@ export function blocks(text) {
   return out;
 }
 
+/** Pieces from blocks() as page elements. Words only ever become text. */
+export function toNode(part) {
+  if (typeof part === 'string') return document.createTextNode(part);
+  const node = document.createElement(part.tag);
+  if (part.tag === 'a') { node.href = part.href; node.className = 'link'; node.rel = 'noopener nofollow'; }
+  if (part.start > 1) node.start = part.start;
+  node.append(...part.children.map(toNode));
+  return node;
+}
+
 export const imageUrl = (post, n) => `/api/community/updates/image?post=${post}&n=${n}`;
 
-function init() {
-  const $ = (id) => document.getElementById(id);
-  const list = $('updates-list'), status = $('updates-status'), more = $('updates-more'), retry = $('updates-retry');
+export function make(tag, words = '', className = '') {
+  const node = document.createElement(tag);
+  if (words) node.textContent = words;
+  if (className) node.className = className;
+  return node;
+}
+export const dayOf = (at) => new Date(at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+/** Loads posts page by page, keeps checking for new ones, and shows them newest first.
+    `name` starts the ids of the list, status, button and retry row. */
+export function feedPage({ name, address, card, words }) {
+  const $ = (part) => document.getElementById(`${name}-${part}`);
+  const list = $('list'), status = $('status'), more = $('more'), retry = $('retry');
   const posts = new Map();
   let total = 0, busy = false, lastTry = 0;
 
-  function toNode(part) {
-    if (typeof part === 'string') return document.createTextNode(part);
-    const node = document.createElement(part.tag);
-    if (part.tag === 'a') { node.href = part.href; node.className = 'link'; node.rel = 'noopener nofollow'; }
-    if (part.start > 1) node.start = part.start;
-    node.append(...part.children.map(toNode));
-    return node;
-  }
-  function card(post) {
-    const node = document.createElement('article'), when = document.createElement('div'), body = document.createElement('div');
-    const date = new Date(post.at), day = document.createElement('b'), note = document.createElement('span');
-    node.className = 'post'; when.className = 'when'; body.className = 'prose'; note.className = 'note';
-    day.textContent = date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-    note.textContent = `${post.author}, ${date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}${post.editedAt ? ' (edited)' : ''}`;
-    when.append(day, note);
-    body.append(...blocks(post.text).map(toNode));
-    if (post.images.length) {
-      const shots = document.createElement('div');
-      shots.className = 'shots';
-      shots.append(...post.images.map((image, n) => {
-        const picture = document.createElement('img');
-        picture.loading = 'lazy';
-        picture.alt = `Picture ${n + 1} from this update`;
-        if (image.width && image.height) { picture.width = image.width; picture.height = image.height; }
-        picture.addEventListener('error', () => picture.remove());
-        picture.src = imageUrl(post.id, n);
-        return picture;
-      }));
-      body.append(shots);
-    }
-    if (post.files) {
-      const files = document.createElement('p');
-      files.className = 'note';
-      files.textContent = post.files === 1 ? 'This update also has a video or file. Open it in our Discord.' : `This update also has ${post.files} videos or files. Open them in our Discord.`;
-      body.append(files);
-    }
-    node.append(when, body);
-    return node;
-  }
   const get = async (number) => {
-    const response = await fetch('/api/community/updates' + (number > 1 ? `?page=${number}` : ''), { credentials: 'omit', cache: 'no-store', headers: { Accept: 'application/json' } });
-    if (!response.ok) throw new Error('Updates unavailable');
+    const response = await fetch(address + (number > 1 ? `?page=${number}` : ''), { credentials: 'omit', cache: 'no-store', headers: { Accept: 'application/json' } });
+    if (!response.ok) throw new Error('Posts unavailable');
     const data = await response.json();
-    if (data.state !== 'ready') throw new Error('Updates not ready');
+    if (data.state !== 'ready') throw new Error('Posts not ready');
     return data;
   };
   function show() {
     const wanted = [...posts.values()].sort((a, b) => b.post.at.localeCompare(a.post.at)).map((item) => item.node);
-    if (list.children.length !== wanted.length || wanted.some((node, i) => list.children[i] !== node)) list.replaceChildren(...wanted);
-    status.textContent = total ? `${total.toLocaleString('en-US')} ${total === 1 ? 'update' : 'updates'}. New ones show up here on their own.` : 'No updates yet.';
+    // Posts already in place are never moved: moving one would stop a video someone is watching.
+    const keep = new Set(wanted);
+    for (const node of [...list.children]) if (!keep.has(node)) node.remove();
+    wanted.forEach((node, i) => { if (list.children[i] !== node) list.insertBefore(node, list.children[i] || null); });
+    status.textContent = total ? words.count(total) : words.none;
     more.hidden = posts.size >= total;
     retry.hidden = true;
   }
@@ -153,8 +137,8 @@ function init() {
     } catch { whenItFails(); }
     finally { busy = false; more.disabled = false; }
   }
-  const first = () => load(1, () => { status.textContent = 'The updates aren’t loading right now. They’re also in our Discord.'; retry.hidden = false; });
-  const older = () => load(Math.floor(posts.size / PAGE_SIZE) + 1, () => { status.textContent = 'Older updates aren’t loading right now. Try again in a minute.'; });
+  const first = () => load(1, () => { status.textContent = words.failed; retry.hidden = false; });
+  const older = () => load(Math.floor(posts.size / PAGE_SIZE) + 1, () => { status.textContent = words.olderFailed; });
   const check = () => { if (posts.size && document.visibilityState === 'visible' && Date.now() - lastTry >= REFRESH_MS) load(1); };
   more.addEventListener('click', older);
   retry.querySelector('button').addEventListener('click', first);
@@ -162,4 +146,34 @@ function init() {
   document.addEventListener('visibilitychange', check);
   first();
 }
-if (typeof document !== 'undefined' && document.body?.dataset.page === 'updates') init();
+
+function updateCard(post) {
+  const node = make('article', '', 'post'), when = make('div', '', 'when'), body = make('div', '', 'prose');
+  when.append(make('b', dayOf(post.at)),
+    make('span', `${post.author}, ${new Date(post.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}${post.editedAt ? ' (edited)' : ''}`, 'note'));
+  body.append(...blocks(post.text).map(toNode));
+  if (post.images.length) {
+    const shots = make('div', '', 'shots');
+    shots.append(...post.images.map((image, n) => {
+      const picture = make('img');
+      picture.loading = 'lazy';
+      picture.alt = `Picture ${n + 1} from this update`;
+      if (image.width && image.height) { picture.width = image.width; picture.height = image.height; }
+      picture.addEventListener('error', () => picture.remove());
+      picture.src = imageUrl(post.id, n);
+      return picture;
+    }));
+    body.append(shots);
+  }
+  if (post.files) body.append(make('p', post.files === 1 ? 'This update also has a video or file. Open it in our Discord.' : `This update also has ${post.files} videos or files. Open them in our Discord.`, 'note'));
+  node.append(when, body);
+  return node;
+}
+if (typeof document !== 'undefined' && document.body?.dataset.page === 'updates') {
+  feedPage({ name: 'updates', address: '/api/community/updates', card: updateCard, words: {
+    count: (total) => `${total.toLocaleString('en-US')} ${total === 1 ? 'update' : 'updates'}. New ones show up here on their own.`,
+    none: 'No updates yet.',
+    failed: 'The updates aren’t loading right now. They’re also in our Discord.',
+    olderFailed: 'Older updates aren’t loading right now. Try again in a minute.',
+  } });
+}

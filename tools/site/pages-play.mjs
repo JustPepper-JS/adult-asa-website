@@ -119,7 +119,7 @@ ${rexyPanel(site)}
 </div></section>
 <section class="band"><div class="wrap">
 <div class="head"><h2>More to do than survive.</h2><p class="sub">You earn ${data.rubies.amount} Simple Rubies every ${data.rubies.intervalMinutes} minutes, plus more for Shinies, Astrals, Enraged creatures and bosses.</p></div>
-<div class="com"><div><h3>Player markets</h3><p class="sub">Players create and run their own markets in game.</p></div><div><h3>Admin Shop</h3><p class="sub">Offers every creature in the game.</p></div><div><h3>The casino</h3><p class="sub">The casino is on <a class="link" href="/servers/valguero">Valguero</a>.</p></div></div>
+<div class="com"><div><h3>Player markets</h3><p class="sub">Players create and run their own markets in game.</p></div><div><h3>Admin Shop</h3><p class="sub">Offers every creature in the game.</p></div><div><h3>The casino</h3><p class="sub">Open now on <a class="link" href="/servers/valguero">Valguero</a>. <a class="link" href="/community#casino">Watch the preview</a>.</p></div></div>
 <div class="support"><div class="stack"><h2>Help keep Adult ASA online</h2><p class="sub">Pepper funds the servers out of pocket. Contributions are optional, and donors receive a special Discord role.</p></div>
 <div class="stack loose"><div class="row">${roles(data)}</div><div class="row"><a class="btn" href="/contribute">See the rewards</a></div></div></div>
 </div></section>`;
