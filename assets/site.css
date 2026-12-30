@@ -187,6 +187,12 @@ textarea.field { resize: vertical; line-height: 1.5; }
 .facts.one { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .facts.totals { gap: 24px; padding: 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .facts.totals dd { font-size: 34px; font-stretch: 112%; }
+.busiest { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.busiest a { display: grid; grid-template-columns: 116px minmax(0, 1fr); align-items: center; gap: 16px; height: 100%; padding: 12px; border-radius: 12px; background: var(--raised); text-decoration: none; }
+.busiest a:hover { background: var(--panel); }
+.busiest .art { border-radius: 8px; }
+.busiest .what > * { display: block; }
+.busiest b { font-size: 18px; line-height: 1.25; }
 .roster { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .roster > li { display: grid; grid-template-columns: 136px minmax(0, 1fr) minmax(0, 1.15fr) 136px; gap: 24px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .roster .art { border-radius: 9px; }
@@ -487,6 +493,7 @@ form label + .note { margin-bottom: 8px; }
   .rates .wrap { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 12px; }
   .rates b, .rates.strong b { font-size: 32px; }
   .rates span { font-size: 15px; }
+  .busiest { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .live { grid-template-columns: minmax(0, 1fr); }
   .live > div, .live > div + div { padding: 18px 0; border-left: 0; }
   .live > div + div { border-top: 1px solid var(--line); }

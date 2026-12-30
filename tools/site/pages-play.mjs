@@ -126,10 +126,16 @@ ${rexyPanel(site)}
 
 export const roles = (data) => data.contributions.roles.map((name, i) => `<span class="role ${i ? 'c' : 'm'}"><i></i>${esc(name)}</span>`).join('');
 
+// Filled in by site.js, and hidden until the bot has a full week of readings for every map.
+const busiestMaps = () => `<section class="stack" aria-labelledby="busiest" data-busiest hidden>
+<div class="row apart"><h2 class="mid" id="busiest">Most active maps</h2><p class="note">Time played over the last 7 days.</p></div>
+<ol class="busiest" data-busiest-list></ol></section>`;
+
 function servers({ data }) {
   return `${pageTop('Servers', `All ${data.maps.length} maps share one community, the same rates and the same shops. Copy a session name and paste it into the server browser.`)}
 <section class="under"><div class="wrap stack loose">
 ${liveStrip()}
+${busiestMaps()}
 ${mapTools('server-map-search')}
 <ul class="roster" data-map-list>${data.maps.map((map) => `<li ${mapData(map)}>${mapArt(map.key)}
 <div class="who"><h2><a href="/servers/${map.key}">${esc(map.name)}</a></h2><p class="note">${esc(ACCESS[map.key] || FREE_ACCESS)}</p></div>
