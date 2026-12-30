@@ -1,6 +1,6 @@
 // W1A: explicit public-to-private routing. Discord authorization remains in AASA.
 // This module runs in Cloudflare Pages advanced mode and Workers static assets.
-export const RELEASE = 'W6-mods-14-8-20261228';
+export const RELEASE = 'W7-server-media-20261230';
 export const CANONICAL = 'https://adult-asa.org';
 export const BACKEND = 'https://aasa-discord-bot-v-20-production.up.railway.app';
 const STAFF_COOKIES = new Set(['__Host-rexy_console', '__Host-rexy_oauth']);
@@ -45,8 +45,11 @@ const ACTIVITY_ROUTE = '/api/community/activity';
 const CHAT_ROUTE = '/api/community/chat';
 const UPDATES_ROUTE = '/api/community/updates';
 const UPDATE_IMAGE_ROUTE = '/api/community/updates/image';
+const MEDIA_ROUTE = '/api/community/media';
+const MEDIA_IMAGE_ROUTE = '/api/community/media/image';
+const MEDIA_VIDEO_ROUTE = '/api/community/media/video';
 const COMMUNITY_ROUTES = new Set(['/api/community/players','/api/community/players/history',PLAYTIME_ROUTE,ACTIVITY_ROUTE,
-  CHAT_ROUTE,UPDATES_ROUTE,UPDATE_IMAGE_ROUTE]);
+  CHAT_ROUTE,UPDATES_ROUTE,UPDATE_IMAGE_ROUTE,MEDIA_ROUTE,MEDIA_IMAGE_ROUTE,MEDIA_VIDEO_ROUTE]);
 const STATUS_ROUTE = '/api/status';
 const STATUS_RETIRED = new Set(['/api/status/legacy', '/api/status/limited']);
 // BEGIN GENERATED PAGES: run `npm run build` to change this block.
@@ -124,6 +127,7 @@ const PAGES = new Map([
   ['/contribute', '/contribute.html'],
   ['/playtime', '/playtime.html'],
   ['/updates', '/updates.html'],
+  ['/media', '/media.html'],
   ['/meet-the-players', '/meet-the-players.html'],
   ['/recovery', '/recovery.html'],
 ]);
@@ -138,7 +142,7 @@ const CACHED_FILES = new Set([
 ]);
 const PUBLIC_FILES = new Set([
   ...PAGES.values(), ...CACHED_FILES, '/admin.html', '/gateway.css',
-  '/assets/site.css', '/assets/site.js', '/assets/players.js', '/assets/playtime.js', '/assets/recovery.js', '/assets/updates.js',
+  '/assets/site.css', '/assets/site.js', '/assets/players.js', '/assets/playtime.js', '/assets/recovery.js', '/assets/updates.js', '/assets/media.js',
   '/robots.txt', '/sitemap.xml',
 ]);
 const PAGE_FILES = new Set(PAGES.values());
@@ -152,7 +156,7 @@ const LEGACY_REDIRECTS = new Map([
   ['/staff.html', '/'], ['/tribe.html', '/'], ['/boss-roles.html', '/'],
   ['/assets/share.png', '/assets/share.jpg'],
 ]);
-const PUBLIC_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'";
+const PUBLIC_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'";
 const ADMIN_ALIASES = new Set(['/admin.html', '/admin/', '/control/admin.html', '/staff-whitelist.html']);
 const CSP = "default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
 const nullBody = status => status === 204 || status === 205 || status === 304;
@@ -275,8 +279,8 @@ function isRemovableTrackingQuery(url) {
 function validCommunityQuery(url){
   if(url.search.length>220)return false;
   if(url.pathname===ACTIVITY_ROUTE||url.pathname===CHAT_ROUTE)return !url.search;
-  if(url.pathname===UPDATES_ROUTE)return !url.search||/^\?page=[1-9][0-9]{0,3}$/.test(url.search);
-  if(url.pathname===UPDATE_IMAGE_ROUTE)return /^\?post=[0-9a-f]{16}&n=[0-9]$/.test(url.search);
+  if(url.pathname===UPDATES_ROUTE||url.pathname===MEDIA_ROUTE)return !url.search||/^\?page=[1-9][0-9]{0,3}$/.test(url.search);
+  if([UPDATE_IMAGE_ROUTE,MEDIA_IMAGE_ROUTE,MEDIA_VIDEO_ROUTE].includes(url.pathname))return /^\?post=[0-9a-f]{16}&n=[0-9]$/.test(url.search);
   if(url.pathname===PLAYTIME_ROUTE)return !url.search||/^\?season=[1-9][0-9]{0,2}$/.test(url.search);
   const history=url.pathname==='/api/community/players/history';
   const allowed=new Set(history?['id','page']:['page','q','cluster']);
@@ -632,17 +636,44 @@ export function projectChat(raw){
   if(!raw||raw.schema!=='adult-asa.community.v1.chat'||!safeIso(raw.updatedAt))throw Error('Invalid chat');
   return {updatedAt:raw.updatedAt,general:projectChannel(raw.general),game:projectChannel(raw.game)};
 }
-export function projectUpdates(raw){
-  if(!raw||raw.schema!=='adult-asa.community.v1.updates'||!FEED_STATES.has(raw.state)||safeIso(raw.checkedAt)===undefined||
+const side=value=>intWithin(value,20000)&&value>0?value:null;
+function projectPosts(raw,schema,shape){
+  if(!raw||raw.schema!==schema||!FEED_STATES.has(raw.state)||safeIso(raw.checkedAt)===undefined||
     !intWithin(raw.total,1e5)||!intWithin(raw.page,9999)||raw.page<1||!intWithin(raw.totalPages,9999)||
-    !Array.isArray(raw.posts)||raw.posts.length>20||raw.posts.length>raw.total)throw Error('Invalid updates');
-  const side=value=>intWithin(value,20000)&&value>0?value:null;
+    !Array.isArray(raw.posts)||raw.posts.length>20||raw.posts.length>raw.total)throw Error('Invalid posts');
   return {state:raw.state,checkedAt:raw.checkedAt,total:raw.total,page:raw.page,totalPages:raw.totalPages,posts:raw.posts.map(row=>{
-    if(!row||!FEED_ID.test(row.id)||!safeIso(row.at)||safeIso(row.editedAt)===undefined||!row.author||
-      !intWithin(row.files,1000)||!Array.isArray(row.images)||row.images.length>10)throw Error('Invalid update');
-    return {id:row.id,at:row.at,editedAt:row.editedAt,author:feedText(row.author,80),text:feedText(row.text,12000,true),files:row.files,
-      images:row.images.map(image=>({width:side(image?.width),height:side(image?.height)}))};
+    if(!row||!FEED_ID.test(row.id)||!safeIso(row.at)||safeIso(row.editedAt)===undefined||!row.author)throw Error('Invalid post');
+    return {id:row.id,at:row.at,editedAt:row.editedAt,author:feedText(row.author,80),text:feedText(row.text,12000,true),...shape(row)};
   })};
+}
+export const projectUpdates=raw=>projectPosts(raw,'adult-asa.community.v1.updates',row=>{
+  if(!intWithin(row.files,1000)||!Array.isArray(row.images)||row.images.length>10)throw Error('Invalid update');
+  return {files:row.files,images:row.images.map(image=>({width:side(image?.width),height:side(image?.height)}))};
+});
+export const projectMedia=raw=>projectPosts(raw,'adult-asa.community.v1.media',row=>{
+  if(!Array.isArray(row.items)||!row.items.length||row.items.length>10)throw Error('Invalid media post');
+  return {items:row.items.map(item=>{
+    const size={width:side(item?.width),height:side(item?.height)};
+    if(item?.kind==='image')return {kind:'image',...size};
+    if(item?.kind==='video')return {kind:'video',...size,poster:item.poster===true,playable:item.playable===true};
+    if(item?.kind!=='link'||typeof item.url!=='string'||item.url.length>1000||new URL(item.url).protocol!=='https:'||!item.site)throw Error('Invalid media item');
+    return {kind:'link',...size,poster:item.poster===true,url:new URL(item.url).href,site:feedText(item.site,40),title:feedText(item.title,200)};
+  })};
+});
+// A video goes on piece by piece as the player asks for it, and is never read into memory here.
+function videoResponse(upstream,method){
+  if(upstream.status===404)return errorResponse('NOT_FOUND',404);
+  const type=(upstream.headers.get('Content-Type')||'').split(';')[0].trim().toLowerCase(),range=upstream.headers.get('Content-Range')||'';
+  const headers=secureHeaders({'Accept-Ranges':'bytes'});
+  if(/^bytes (?:\d+-\d+|\*)\/(?:\d+|\*)$/.test(range))headers.set('Content-Range',range);
+  if(upstream.status===416)return new Response(null,{status:416,headers});
+  if(![200,206].includes(upstream.status)||!['video/mp4','video/webm','video/quicktime'].includes(type)||
+    (upstream.status===206&&!headers.has('Content-Range')))return errorResponse('UPSTREAM_UNAVAILABLE',502);
+  headers.set('Content-Type',type);
+  const length=upstream.headers.get('Content-Length')||'';
+  if(/^\d+$/.test(length))headers.set('Content-Length',length);
+  headers.set('Cache-Control','public, max-age=3600');
+  return new Response(method==='HEAD'?null:upstream.body,{status:upstream.status,headers});
 }
 function imageResponse(upstream,method){
   const type=(upstream.headers.get('Content-Type')||'').split(';')[0].trim().toLowerCase();
@@ -712,12 +743,15 @@ export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000,
             headers.set('Content-Type', 'application/json');
           }
         }
+        const range = pathname === MEDIA_VIDEO_ROUTE ? request.headers.get('Range') || '' : '';
+        if (/^bytes=(?:\d{1,12}-\d{0,12}|-\d{1,12})$/.test(range)) headers.set('Range', range);
         const body = isMutation ? await boundedBytes(request.body, isPublicRecovery?4096:isRecoveryPost?2048:1024, controller.signal) : undefined;
         const upstream = await fetchImpl(BACKEND + (isStatus ? STATUS_ROUTE : pathname) + url.search, {
           method: isStatus || isCommunity || pathname === '/control/api/beacon/host-preview' ? 'GET' : request.method, headers, body, redirect: 'manual',
           signal: controller.signal, cf: { cacheTtl: 0, cacheEverything: false },
         });
-        if (pathname === UPDATE_IMAGE_ROUTE) return imageResponse(upstream, request.method);
+        if (pathname === MEDIA_VIDEO_ROUTE) return videoResponse(upstream, request.method);
+        if (pathname === UPDATE_IMAGE_ROUTE || pathname === MEDIA_IMAGE_ROUTE) return imageResponse(upstream, request.method);
         const bytes = await boundedBytes(upstream.body, 1024 * 1024, controller.signal);
         if(pathname==='/control/api/beacon/host-preview'){
           if(upstream.status===401||upstream.status===403)
@@ -735,7 +769,7 @@ export function createHandler({ fetchImpl = globalThis.fetch, timeoutMs = 12000,
           if(upstream.status!==200||!/^application\/json\b/i.test(upstream.headers.get('Content-Type')||''))
             return errorResponse('UPSTREAM_UNAVAILABLE',502);
           const raw=JSON.parse(new TextDecoder().decode(bytes));
-          const projected=pathname===CHAT_ROUTE?projectChat(raw):pathname===UPDATES_ROUTE?projectUpdates(raw):
+          const projected=pathname===CHAT_ROUTE?projectChat(raw):pathname===UPDATES_ROUTE?projectUpdates(raw):pathname===MEDIA_ROUTE?projectMedia(raw):
             pathname===PLAYTIME_ROUTE?projectPlaytime(raw):pathname===ACTIVITY_ROUTE?projectActivity(raw):
             pathname==='/api/community/players'?projectPublicRoster(raw):projectPublicHistory(raw);
           return new Response(request.method==='HEAD'?null:JSON.stringify(projected),{

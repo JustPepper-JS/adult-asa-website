@@ -89,7 +89,7 @@ test('the join steps say where the password is',()=>{
   for(const path of ['/','/join'])assert.match(html.get(path),/class="password"><b>You need a password to join\.<\/b>[^\n]*#ark-server-info/,path);
 });
 test('no private identifiers, password or staff details reach a public file',()=>{
-  const files=[...pages.map(page=>page.file),'404.html','sitemap.xml','data/site.json','data/faq.json','data/content.mjs','assets/site.js','assets/players.js','assets/playtime.js','assets/updates.js','assets/recovery.js'];
+  const files=[...pages.map(page=>page.file),'404.html','sitemap.xml','data/site.json','data/faq.json','data/content.mjs','assets/site.js','assets/players.js','assets/playtime.js','assets/updates.js','assets/media.js','assets/recovery.js'];
   for(const file of files){
     // Long numbers are Discord IDs. The one public link that contains them is the rewards ticket channel.
     const text=read(file).replaceAll(data.contributions.rewardTickets,'');
@@ -106,7 +106,7 @@ test('every page has a title, description, address, share card and the same menu
     assert.match(text,/property="og:image" content="https:\/\/adult-asa\.org\/assets\/share\.jpg"/);
     assert.equal(all(text,/<(h1)[ >]/g).length,1,page.path+' needs one main heading');
     assert.match(text,/^<!doctype html>\n<html lang="en">/);assert.match(text,/class="skip" href="#main"/);assert.match(text,/<nav class="nav" aria-label="Main">/);
-    for(const link of ['/servers','/guides','/mods','/playtime','/community','/recovery','/rules','/faq','/updates'])assert.ok(text.includes(`href="${link}"`),page.path+' '+link);
+    for(const link of ['/servers','/guides','/mods','/playtime','/community','/recovery','/rules','/faq','/updates','/media'])assert.ok(text.includes(`href="${link}"`),page.path+' '+link);
     assert.ok(read('sitemap.xml').includes(`<loc>https://adult-asa.org${page.path}</loc>`),page.path);
   }
   assert.equal(titles.size,pages.length);assert.equal(descriptions.size,pages.length);
@@ -117,7 +117,7 @@ test('every internal link, anchor and file exists',()=>{
     const own=all(text,/\sid="([^"]+)"/g);assert.equal(new Set(own).size,own.length,path+' repeats an id');
     for(const link of all(text,/(?:href|src)="([^"]+)"/g)){
       // Connect Discord is a Worker route, not a page.
-      if(/^https:/.test(link)||link==='/control/report/connect')continue;
+      if(/^https:/.test(link)||link==='/control/report/connect'||link.startsWith('/api/community/media/'))continue;
       const [address,anchor]=link.split('#'),target=address.split('?')[0]||path;
       if(target.startsWith('/assets/'))assert.ok(fs.existsSync(new URL('.'+target,root)),path+' '+link);
       else{assert.ok(ids.has(target),path+' links to '+link);if(anchor)assert.ok(ids.get(target).has(anchor),path+' links to '+link);}

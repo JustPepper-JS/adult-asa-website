@@ -41,12 +41,12 @@ test('admin aliases reach the dedicated login landing page', async () => {
 test('only redesigned public files are served, with safe legacy redirects', async () => {
   const handle = createHandler({ fetchImpl: failFetch });
   assert.equal(await (await handle(request('/'), env)).text(), 'asset:/index.html');
-  for (const path of ['/mods','/servers','/meet-the-players','/mods.html','/servers.html','/meet-the-players.html','/gateway.css','/assets/site.css','/assets/site.js','/assets/players.js','/assets/playtime.js','/assets/updates.js','/assets/recovery.js','/robots.txt','/sitemap.xml']) {
+  for (const path of ['/mods','/servers','/meet-the-players','/mods.html','/servers.html','/meet-the-players.html','/gateway.css','/assets/site.css','/assets/site.js','/assets/players.js','/assets/playtime.js','/assets/updates.js','/assets/media.js','/assets/recovery.js','/robots.txt','/sitemap.xml']) {
     const res = await handle(request(path), env); assert.equal(res.status, 200, path); noCache(res);
   }
   // Every built page answers at its own address; fonts and pictures may be kept for a day.
   const listed = [...fs.readFileSync(new URL('../sitemap.xml', import.meta.url), 'utf8').matchAll(/<loc>https:\/\/adult-asa\.org([^<]+)</g)].map(x => x[1]);
-  assert.equal(listed.length, 75);
+  assert.equal(listed.length, 76);
   for (const path of listed) {
     const res = await handle(request(path), env); assert.equal(res.status, 200, path); noCache(res);
     assert.match(res.headers.get('Content-Security-Policy'), /script-src 'self'/, path);
