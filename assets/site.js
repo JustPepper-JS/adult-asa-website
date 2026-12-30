@@ -242,10 +242,12 @@
   }
 
   // The average stays hidden until the bot service has six days of readings.
-  // The three maps with the most time played this week, at the top of the Servers page.
+  // The three maps with the most players over the last 24 hours, at the top of the Servers page.
   function showBusiest(maps) {
     const section = $('[data-busiest]');
-    if (!section || !maps?.length) return;
+    if (!section) return;
+    section.hidden = !maps?.length;
+    if (section.hidden) return;
     $('[data-busiest-list]').replaceChildren(...maps.map(({ key, hours }, i) => {
       const item = make('li'), link = make('a'), art = make('img', '', 'art'), text = make('span', '', 'what');
       link.href = `/servers/${key}`;
@@ -255,14 +257,22 @@
       item.append(link);
       return item;
     }));
-    section.hidden = false;
   }
   if ($('[data-average]')) {
-    getJson('/api/community/activity').then((data) => {
-      if (data.status !== 'ready' || !(data.averageOnline >= 0)) return;
-      showBusiest(data.busiest);
-      $$('[data-average]').forEach((node) => { node.textContent = `7-day average: ${Math.round(data.averageOnline)} online`; node.hidden = false; });
-    }).catch(() => {});
+    let activityAt = 0;
+    const refreshActivity = () => {
+      // The bot moves both on once an hour, so a page left open checks every ten minutes.
+      if (document.visibilityState !== 'visible' || Date.now() - activityAt < 600000) return;
+      activityAt = Date.now();
+      getJson('/api/community/activity').then((data) => {
+        showBusiest(data.busiest);
+        if (data.status !== 'ready' || !(data.averageOnline >= 0)) return;
+        $$('[data-average]').forEach((node) => { node.textContent = `7-day average: ${Math.round(data.averageOnline)} online`; node.hidden = false; });
+      }).catch(() => {});
+    };
+    refreshActivity();
+    setInterval(refreshActivity, 60000);
+    document.addEventListener('visibilitychange', refreshActivity);
   }
 
   // ---------- map search, sorting and the chooser on the home page

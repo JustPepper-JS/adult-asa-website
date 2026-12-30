@@ -607,16 +607,16 @@ export function projectActivity(raw){
   if(ready&&(typeof raw.averageOnline!=='number'||!(raw.averageOnline>=0&&raw.averageOnline<=270)))
     throw Error('Invalid activity average');
   return {status:ready?'ready':'collecting',averageOnline:ready?raw.averageOnline:null,windowEnd:raw.windowEnd,
-    busiest:ready?projectBusiest(raw.mapAverages):[]};
+    busiest:projectBusiest(raw.mapsLastDay)};
 }
-// The three maps with the most time played over the same 7 days. An older bot release sends no
+// The three maps with the most players over the last 24 hours. A map the bot couldn't read has no average. An older bot release sends no
 // per-map numbers, and a wrong list is dropped whole, so the site-wide average still shows.
 function projectBusiest(rows){
   if(!Array.isArray(rows)||rows.length!==STATUS_MAPS.length)return [];
   const maps=rows.map(row=>({key:statusMapKey(row?.name),average:row?.averageOnline}));
   if(new Set(maps.map(map=>map.key)).size!==STATUS_MAPS.length||
-    !maps.every(map=>map.key&&typeof map.average==='number'&&map.average>=0&&map.average<=MAX_REPORTED_SLOTS))return [];
-  return maps.map(map=>({key:map.key,hours:Math.round(map.average*168)})).filter(map=>map.hours>0)
+    !maps.every(map=>map.key&&(map.average===null||typeof map.average==='number'&&map.average>=0&&map.average<=MAX_REPORTED_SLOTS)))return [];
+  return maps.map(map=>({key:map.key,hours:Math.round(map.average*24)})).filter(map=>map.hours>0)
     .sort((a,b)=>b.hours-a.hours).slice(0,3);
 }
 
