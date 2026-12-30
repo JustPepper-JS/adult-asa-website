@@ -242,9 +242,25 @@
   }
 
   // The average stays hidden until the bot service has six days of readings.
+  // The three maps with the most time played this week, at the top of the Servers page.
+  function showBusiest(maps) {
+    const section = $('[data-busiest]');
+    if (!section || !maps?.length) return;
+    $('[data-busiest-list]').replaceChildren(...maps.map(({ key, hours }, i) => {
+      const item = make('li'), link = make('a'), art = make('img', '', 'art'), text = make('span', '', 'what');
+      link.href = `/servers/${key}`;
+      Object.assign(art, { alt: '', width: 432, height: 220, src: `/assets/maps/${key}-card.webp` });
+      text.append(make('b', `${i + 1}. ${mapName(key)}`), make('span', `About ${hours.toLocaleString('en-US')} ${hours === 1 ? 'hour' : 'hours'} played`, 'note'));
+      link.append(art, text);
+      item.append(link);
+      return item;
+    }));
+    section.hidden = false;
+  }
   if ($('[data-average]')) {
     getJson('/api/community/activity').then((data) => {
       if (data.status !== 'ready' || !(data.averageOnline >= 0)) return;
+      showBusiest(data.busiest);
       $$('[data-average]').forEach((node) => { node.textContent = `7-day average: ${Math.round(data.averageOnline)} online`; node.hidden = false; });
     }).catch(() => {});
   }
