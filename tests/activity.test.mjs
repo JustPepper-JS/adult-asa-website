@@ -1,6 +1,7 @@
 // 7-day average: one rounded number for visitors, and only when it can be trusted.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {createHandler,projectActivity,CANONICAL,BACKEND} from '../_worker.js';
 const ready={schemaVersion:'adult-asa.community.v1.activity',status:'ready',averageOnline:6.4,windowStart:'2026-12-15T15:00:00.000Z',
   windowEnd:'2026-12-22T15:00:00.000Z',hoursCovered:150,hoursRequired:144,maps:12,playerNames:['PRIVATE']};
@@ -24,6 +25,11 @@ test('a wrong or impossible answer is refused, never shown as zero',async()=>{
     assert.throws(()=>projectActivity({...ready,...change}),undefined,JSON.stringify(change));
   assert.equal((await get('/api/community/activity',reply({...ready,averageOnline:-1}))).status,502);
   assert.notEqual((await get('/api/community/activity',reply({error:'x'},503))).status,200);
+});
+test('the ranking sits right under the opening of the home page and on the Servers page',()=>{
+  const home=readFileSync(new URL('../index.html',import.meta.url),'utf8'),servers=readFileSync(new URL('../servers.html',import.meta.url),'utf8');
+  for(const page of [home,servers])assert.equal(page.match(/data-busiest hidden/g)?.length,1);
+  assert.ok(home.indexOf('data-busiest hidden')<home.indexOf('class="rates"'));
 });
 test('takes no query',async()=>{
   assert.equal((await get('/api/community/activity?days=30',async()=>{throw Error('must not be called');})).status,400);

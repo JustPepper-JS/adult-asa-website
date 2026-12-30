@@ -80,6 +80,7 @@ function home(site) {
 <div class="status"><div class="now"><span class="count"><i class="dot" data-live="dot"></i><span data-live="total">${total} maps, one community</span></span>${average('avg')}</div>
 <p class="small"><a class="link" href="/rules">Read the rules</a> before you join.</p></div>
 </div></div></section>
+${busiestMaps('hot', 'wrap stack')}
 ${rateStrip(data.rates)}
 ${rightNow()}
 <section class="band" id="maps"><div class="wrap">
@@ -127,9 +128,9 @@ ${rexyPanel(site)}
 export const roles = (data) => data.contributions.roles.map((name, i) => `<span class="role ${i ? 'c' : 'm'}"><i></i>${esc(name)}</span>`).join('');
 
 // Filled in by site.js, and hidden until the bot sends a ranking.
-const busiestMaps = () => `<section class="stack" aria-labelledby="busiest" data-busiest hidden>
+const busiestMaps = (outer = 'stack', inner = '') => `<section class="${outer}" aria-labelledby="busiest" data-busiest hidden>${inner && `<div class="${inner}">`}
 <div class="row apart"><h2 class="mid" id="busiest">Most active maps</h2><p class="note">Top 3 by players over the last 24 hours.</p></div>
-<ol class="busiest" data-busiest-list></ol></section>`;
+<ol class="busiest" data-busiest-list></ol>${inner && '</div>'}</section>`;
 
 function servers({ data }) {
   return `${pageTop('Servers', `All ${data.maps.length} maps share one community, the same rates and the same shops. Copy a session name and paste it into the server browser.`)}
