@@ -5,6 +5,10 @@ import { roles } from './pages-play.mjs';
 
 const answerOf = ({ answers }, id) => answerHtml(answers.flatMap((section) => section.items).find((item) => item.id === id).answer);
 
+// The casino's preview: Pepper's TikTok, and the public code of the post in the server media channel.
+// If that post holds an uploaded video, site.js shows it in the page. Otherwise only the link shows.
+const CASINO = { tiktok: 'https://www.tiktok.com/t/ZPFn2Y42k/', post: '4bb059bcec5de447' };
+
 function community(site) {
   const { data } = site;
   return `${pageTop('Community', 'Trade with other survivors, earn Simple Rubies and settle in.', `<div class="row">${discordButton()}<a class="btn" href="/meet-the-players">Player profiles</a></div>`)}
@@ -13,14 +17,17 @@ function community(site) {
 <section class="band raised" id="economy"><div class="wrap split"><div class="stack"><h2>Earn Simple Rubies</h2><p class="sub">Our in-game currency.</p></div>
 <div class="stack loose"><p class="figure"><b>${data.rubies.amount} Rubies</b> every ${data.rubies.intervalMinutes} minutes you play</p><p>You also earn them from kills, bosses, beaver dams and loot drops. Shinies, Astrals and Enraged creatures count too.</p><p><a class="link" href="/guides/crafting">See what you can craft with them</a></p></div></div></section>
 <section class="band" id="shops"><div class="wrap"><div class="head"><h2>Buy, sell and trade</h2><p class="sub">Open the radial menu, then Simple Trade.</p></div>
-<div class="com"><div><h3>Player markets</h3><p class="sub">Survivors create and run their own markets in game, and set their own prices.</p></div>
-<div><h3>Admin Shop</h3><p class="sub">Offers every creature in the game.</p></div>
-<div id="casino"><h3>The casino</h3><p class="sub">The casino is on <a class="link" href="/servers/valguero">Valguero</a>.</p></div></div>
+<div class="two"><div><h3>Player markets</h3><p class="sub">Survivors create and run their own markets in game, and set their own prices.</p></div>
+<div><h3>Admin Shop</h3><p class="sub">Offers every creature in the game.</p></div></div>
 <div class="faq gap">${[['buy-market', 'How do I buy from the market?'], ['sell-currency', 'Can I ask for something other than Rubies when I sell?'], ['breed-bought', 'Can I breed creatures I buy?'], ['boss-packs', 'What are boss packs?']].map(([id, question]) => `<details class="qa"><summary>${question}</summary><div class="prose">${answerOf(site, id)}</div></details>`).join('')}</div>
 </div></section>
-<section class="band raised" id="rexy"><div class="wrap split"><div class="stack"><h2>Say hi to Rexy</h2><p class="sub">Our AI assistant in Discord.</p></div>
+<section class="band raised" id="casino"><div class="wrap casino"><div class="stack loose"><h2>The casino is open</h2>
+<p class="lead">It’s on <a class="link" href="/servers/valguero">Valguero</a>. Open the Teleporter List and choose <strong>AASA Casino</strong>.</p>
+<div class="row"><a class="btn go" href="${CASINO.tiktok}">Watch the preview on TikTok</a><a class="btn" href="/media">See all server media</a></div></div>
+<video data-casino controls playsinline preload="metadata" src="/api/community/media/video?post=${CASINO.post}&amp;n=0" aria-label="Preview of the Adult ASA casino" hidden></video></div></section>
+<section class="band" id="rexy"><div class="wrap split"><div class="stack"><h2>Say hi to Rexy</h2><p class="sub">Our AI assistant in Discord.</p></div>
 <div class="prose">${answerOf(site, 'ask-rexy')}<h3>Link your ARK name</h3>${answerOf(site, 'link-name')}<p><a class="link" href="/#rexy">Try eight common questions here</a></p></div></div></section>
-<section class="band"><div class="wrap"><div class="support flush"><div class="stack"><h2>Help keep Adult ASA online</h2><p class="sub">Pepper funds the servers out of pocket. Contributions are optional, and donors receive a special Discord role: ${data.contributions.roles.map(esc).join(' or ')}.</p></div>
+<section class="band raised"><div class="wrap"><div class="support flush"><div class="stack"><h2>Help keep Adult ASA online</h2><p class="sub">Pepper funds the servers out of pocket. Contributions are optional, and donors receive a special Discord role: ${data.contributions.roles.map(esc).join(' or ')}.</p></div>
 <div class="stack loose"><div class="row">${roles(data)}</div><div class="row"><a class="btn" href="/contribute">See the rewards</a></div></div></div></div></section>`;
 }
 
@@ -78,6 +85,15 @@ const players = () => `<section class="top"><div class="wrap stack loose">
 <section class="band raised"><div class="wrap split"><div class="stack"><h2>About these records</h2></div>
 <div class="prose"><p>A profile is an in-game name, not a verified person. Someone who changed their name can appear twice, and two people can share one.</p><p>We only show what was recorded while tracking was running. Gaps stay blank, so older hours can be missing. Bjarnheim and Dragontopia visits aren’t in the history.</p><div id="player-coverage"></div></div></div></section>`;
 
+const media = () => `<section class="top"><div class="wrap stack"><h1>Server media</h1><p class="sub lead">Pictures and videos from our Discord’s server media channel, newest first.</p>
+<p class="note" id="media-status" role="status">Loading pictures and videos…</p>
+<noscript><p>This page needs JavaScript. You can also see everything in our Discord.</p></noscript></div></section>
+<section class="under"><div class="wrap stack loose">
+<div class="clips" id="media-list"></div>
+<button id="media-more" class="btn" type="button" hidden>Show older posts</button>
+<div class="row" id="media-retry" hidden><button class="btn" type="button">Try again</button>${discordButton('btn')}</div>
+</div></section>`;
+
 const updates = () => `<section class="top"><div class="wrap stack"><h1>Updates</h1><p class="sub lead">Everything Pepper has posted in our Discord’s updates channel, newest first.</p>
 <p class="note" id="updates-status" role="status">Loading the updates…</p>
 <noscript><p>The updates need JavaScript. You can also read them in our Discord.</p></noscript></div></section>
@@ -116,6 +132,7 @@ export function peoplePages(site) {
     { path: '/contribute', file: 'contribute.html', section: '/community', name: 'contribute', title: 'Support Adult ASA', description: 'Help fund the Adult ASA servers and choose creatures, boss packs or Simple Rubies as a thank-you.', body: contribute(site) },
     { path: '/playtime', file: 'playtime.html', name: 'playtime', title: 'Playtime leaderboard | Adult ASA', description: 'Every Adult ASA survivor and their playtime, for this season and past ones.', scripts: ['/assets/playtime.js'], body: playtime() },
     { path: '/updates', file: 'updates.html', name: 'updates', title: 'Updates | Adult ASA', description: 'Every Adult ASA announcement and server update from Pepper, straight from our Discord.', scripts: ['/assets/updates.js'], body: updates() },
+    { path: '/media', file: 'media.html', name: 'media', title: 'Server media | Adult ASA', description: 'Pictures and videos from the Adult ASA servers, straight from our Discord.', scripts: ['/assets/media.js'], body: media() },
     { path: '/meet-the-players', file: 'meet-the-players.html', section: '/playtime', name: 'meet-players', title: 'Meet the players | Adult ASA', description: 'Look up Adult ASA survivors and see their recorded hours, favorite maps and visits.', scripts: ['/assets/players.js'], body: players() },
     { path: '/recovery', file: 'recovery.html', name: 'recovery', title: 'Get help | Adult ASA', description: 'Report gear or creatures lost to an in-game bug to Adult ASA staff.', scripts: ['/assets/recovery.js'], body: recovery(site) },
   ];

@@ -128,13 +128,14 @@ textarea.field { resize: vertical; line-height: 1.5; }
 
 /* ---------- header */
 .hdr { position: sticky; top: 0; z-index: 30; background: var(--deep); border-bottom: 1px solid #1d3b4d; }
-.hdr .in { display: flex; align-items: center; gap: 26px; min-height: 80px; }
+.hdr .in { display: flex; align-items: center; gap: 18px; min-height: 80px; }
+.hdr .btn { flex: none; white-space: nowrap; }
 .brand { display: flex; align-items: center; gap: 12px; flex: none; min-height: 56px; text-decoration: none; }
 .brand img { width: 60px; height: 60px; }
 .brand b { display: block; font-stretch: 118%; font-weight: 800; font-size: 18px; line-height: 1.1; }
 .brand span span { display: block; font-size: 13px; color: #ffb466; font-weight: 640; }
-.nav { display: flex; gap: 4px; margin: 0 auto; }
-.nav a, .helpl { display: flex; align-items: center; min-height: 44px; padding: 0 13px; border-radius: 8px; color: #c6dbe6; font-weight: 600; font-size: 16px; text-decoration: none; white-space: nowrap; }
+.nav { display: flex; gap: 0; margin: 0 auto; }
+.nav a, .helpl { display: flex; align-items: center; min-height: 44px; padding: 0 11px; border-radius: 8px; color: #c6dbe6; font-weight: 600; font-size: 16px; text-decoration: none; white-space: nowrap; }
 .nav a:hover, .helpl:hover { background: #12303f; color: #fff; }
 .nav [aria-current=page], .helpl[aria-current=page] { color: var(--sky); }
 
@@ -258,6 +259,23 @@ textarea.field { resize: vertical; line-height: 1.5; }
 .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 760px; }
 .shots:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
 .shots img { width: 100%; height: auto; max-height: 620px; object-fit: contain; object-position: left top; border-radius: 10px; }
+
+/* ---------- server media */
+.clips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 24px; }
+.clip { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.clip .prose { overflow-wrap: anywhere; gap: 6px; }
+.clip .prose h2, .clip .prose h3 { margin: 0; font-size: 20px; line-height: 1.2; letter-spacing: 0; }
+.frames { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; border-radius: 12px; overflow: hidden; }
+.frame { position: relative; aspect-ratio: 4 / 3; background: var(--well); }
+.frame:is(:only-child, .video, .link, :first-child:nth-last-child(odd)) { grid-column: 1 / -1; }
+.frame > a { display: block; height: 100%; }
+.frame :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.frame video { object-fit: contain; }
+.frame .gone { display: grid; place-items: center; height: 100%; padding: 24px; color: var(--soft); text-align: center; }
+.watch { position: absolute; left: 14px; bottom: 14px; padding: 9px 16px; border-radius: 9px; background: var(--ember); color: var(--ember-ink); font-weight: 660; font-size: 16px; }
+.casino { display: flex; align-items: center; justify-content: space-between; gap: 32px 72px; }
+.casino .stack { flex: 1 1 0; max-width: 620px; }
+.casino video { flex: none; display: block; max-width: min(100%, 560px); max-height: 620px; border-radius: 12px; background: var(--well); }
 
 /* ---------- joining */
 .join { background: var(--ember); color: var(--ember-ink); }
@@ -441,11 +459,17 @@ form label + .note { margin-bottom: 8px; }
 }
 
 /* ---------- smaller screens */
-@media (max-width: 1080px) {
+@media (max-width: 1240px) {
   .hdr .in { gap: 12px; }
-  .hdr .btn { flex: none; padding: 10px 14px; }
-  .nav { gap: 0; }
+  .hdr .btn { padding: 10px 14px; }
   .nav a, .helpl { padding: 0 8px; font-size: 15px; }
+}
+@media (max-width: 1120px) {
+  .hdr .in { gap: 6px; }
+  .hdr .btn { padding: 10px; font-size: 15px; }
+  .nav a, .helpl { padding: 0 6px; font-size: 14px; }
+}
+@media (max-width: 1080px) {
   .maps { grid-template-columns: minmax(0, 1fr) 330px; }
   .grid, .steps, .rules, .tiers, .profiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .roster > li { grid-template-columns: 116px minmax(0, 1fr) 120px; }
@@ -453,17 +477,17 @@ form label + .note { margin-bottom: 8px; }
   .roster .art { grid-row: span 2; align-self: start; }
   .feeds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .feed { height: 440px; }
+  .clips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .who-on { grid-column: 1 / -1; height: auto; max-height: 440px; }
   .split { gap: 32px 48px; }
 }
 @media (max-width: 1000px) {
-  .hdr .in { gap: 6px; }
-  .hdr .btn { padding: 10px; font-size: 15px; }
   .brand img { width: 50px; height: 50px; }
   .brand b { font-size: 16px; }
-  .nav a, .helpl { padding: 0 5px; font-size: 14px; }
+  .nav a, .helpl { padding: 0 5px; }
 }
 @media (max-width: 940px) {
+  .hdr .brand > span { display: none; }
   /* Text first in its own dark panel, then the picture. Nothing overlaps. */
   .hero { flex-direction: column; align-items: stretch; min-height: 0; }
   .hero picture { order: 1; }
@@ -473,6 +497,7 @@ form label + .note { margin-bottom: 8px; }
   .hero .copy { width: auto; max-width: 640px; }
 }
 @media (max-width: 860px) {
+  .hdr .brand > span { display: block; }
   html { scroll-padding-top: 88px; }
   h1 { font-size: 34px; }
   .wrap { padding: 0 20px; }
@@ -503,6 +528,8 @@ form label + .note { margin-bottom: 8px; }
   .pick { order: -1; position: static; scroll-margin-top: 84px; }
   .steps, .rules, .tiers, .profiles, .feeds, .post { grid-template-columns: minmax(0, 1fr); }
   .post { padding: 28px 0; }
+  .casino { flex-direction: column; align-items: flex-start; }
+  .casino .stack { flex: none; }
   .feed { height: 380px; }
   .who-on { height: auto; }
   .feedtop, .lines, .empty { padding-left: 18px; padding-right: 18px; }
@@ -535,6 +562,7 @@ form label + .note { margin-bottom: 8px; }
   .t.special :is(th, td):nth-child(2) { display: none; } /* the creator is on the mod's own page */
   .t.ranks :is(td, thead th):first-child { width: 52px; }
   .find { flex-basis: 100%; }
+  .clips { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .tools > div:not(.row, .grow, .find) { flex: 1 1 140px; min-width: 0; }
   .parts { columns: 1; }
   .b { grid-template-columns: 104px minmax(0, 1fr) 68px; gap: 10px; }
