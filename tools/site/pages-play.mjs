@@ -126,9 +126,9 @@ ${rexyPanel(site)}
 
 export const roles = (data) => data.contributions.roles.map((name, i) => `<span class="role ${i ? 'c' : 'm'}"><i></i>${esc(name)}</span>`).join('');
 
-// Filled in by site.js, and hidden until the bot has a full week of readings for every map.
+// Filled in by site.js, and hidden until the bot sends a ranking.
 const busiestMaps = () => `<section class="stack" aria-labelledby="busiest" data-busiest hidden>
-<div class="row apart"><h2 class="mid" id="busiest">Most active maps</h2><p class="note">Time played over the last 7 days.</p></div>
+<div class="row apart"><h2 class="mid" id="busiest">Most active maps</h2><p class="note">Top 3 by players over the last 24 hours.</p></div>
 <ol class="busiest" data-busiest-list></ol></section>`;
 
 function servers({ data }) {
